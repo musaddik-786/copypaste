@@ -1,27 +1,13 @@
-JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ cd ~/Agent_Verse_Guidewire_AI_AMS
-git branch --show-current
-git diff --stat
-feature/sai/l0-l3-resolution-workflow
- retrieval_agent/kb_resolver.py |  8 +++++++-
- scripts/kb_load.py             |  8 +++++---
- tests/test_fix_workflow.py     | 17 +++++++++++++++++
- 3 files changed, 29 insertions(+), 4 deletions(-)
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ 
-^[[200~git add retrieval_agent/kb_resolver.py scripts/kb_load.py tests/test_fix_workflow.py
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git add retrieval_agent/kb_resolver.py scripts/kb_load.py tests/test_fix_workflow.pyrkflow.py
-git commit -m "WIP: KB resolver, kb_load and fix workflow test updates"
-git log --oneline -2
-[feature/sai/l0-l3-resolution-workflow 869f228] WIP: KB resolver, kb_load and fix workflow test updates
- 3 files changed, 29 insertions(+), 4 deletions(-)
-869f228 (HEAD -> feature/sai/l0-l3-resolution-workflow) WIP: KB resolver, kb_load and fix workflow test updates
-e36c253 (origin/feature/sai/l0-l3-resolution-workflow, feature/kavitha/deployment) Chat: contextual reply box placeholder
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ cd ~/Agent_Verse_Musaddique_GW_UI
-git clone --single-branch --branch "$(git -C ~/Agent_Verse_Guidewire_AI_AMS branch --show-current)" ~/Agent_Verse_Guidewire_AI_AMS ~/Agent_Verse_Musaddique_GW_UI/sai-code
-Cloning into '/home/JarvisClaims/Agent_Verse_Musaddique_GW_UI/sai-code'...
-done.
-JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ cd ~/Agent_Verse_Musaddique_GW_UI/sai-code
-git log --oneline -3
-869f228 (HEAD -> feature/sai/l0-l3-resolution-workflow, origin/feature/sai/l0-l3-resolution-workflow, origin/HEAD) WIP: KB resolver, kb_load and fix workflow test updates
-e36c253 Chat: contextual reply box placeholder
-213cb2c Separate KB card embedding dimension (3072) from ticket dimension (1536)
-JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI/sai-code$ 
+So now we have one solution which is working present at /home/azureuser/Ramakrishna/Agent_Verse_Rohan_GW_End_to_end now this solution uses the os ticket service as well with the code present at /home/azureuser/Ramakrishna/osticket so basically we start the application at 
+/home/azureuser/Ramakrishna/Agent_Verse_Rohan_GW_End_to_end via this below command 
+
+cd ui && npm ci && npm run build && cd ..
+uvicorn app.main:app --port 8000
+
+Also the os ticket which is been used by the above application locally we start the php server using this below command as php -S 127.0.0.1:8081 -t ~/osticket now this command is localhost command 
+
+
+So now we need to deploy this 2 applications the same way via the docker compose.yml approach also the OS ticket code which we are accessing at 8081 present at via locally /home/azureuser/Ramakrishna/osticket
+
+
+This port 8081 locally currently we access via the "+New TIcket" button from the UI so we need to deploy this 8081 os ticket stuff as well seperate and then we need to call that deployed URL from the frontend before deploying this solution at /home/azureuser/Ramakrishna/Agent_Verse_Rohan_GW_End_to_end so now for this 2 sepearate docker compose.yml do we need or how we will do first you analyse the entire code of both the folders and then let me know accordingly first in chat the step by step what are the steps for deploying and don't change any code if you want to create the compose file then include that as well in the step by step procedure so that can review it once
