@@ -1,19 +1,15 @@
-JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ cd ~/Agent_Verse_Musaddique_GW_UI
-git checkout --ours ui/client/src/components/similar-tickets-panel.tsx ui/client/src/components/ticket-detail-dialog.tsx ui/client/src/lib/types.ts
-git add ui/client/src/components/similar-tickets-panel.tsx ui/client/src/components/ticket-detail-dialog.tsx ui/client/src/lib/types.ts
-Updated 3 paths from the index
-JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ git status --short
-M  retrieval_agent/tests.py
-M  scripts/load_new_db.sh
-?? "Agent_MCP_Agent_Matrix 1.xlsx"
-?? NEW_AMS_END_TO_END/
-JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ git add retrieval_agent/tests.py scripts/load_new_db.sh
-git commit -m "Merge sai resolution workflow into my branch"
-git push origin "$(git branch --show-current)"
-[features/musaddique/my_l0-l3-resolution-workflow 3a5ae6a] Merge sai resolution workflow into my branch
- 2 files changed, 74 insertions(+)
- mode change 100755 => 100644 scripts/load_new_db.sh
-fatal: Authentication failed for 'https://dev.azure.com/Agent-Verse-Solutions/Agent_Verse_Solutions/_git/Agent_Verse_Guidewire_AI_AMS/'
-JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ git push origin "$(git branch --show-current)"
-fatal: Authentication failed for 'https://dev.azure.com/Agent-Verse-Solutions/Agent_Verse_Solutions/_git/Agent_Verse_Guidewire_AI_AMS/'
-JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ 
+JarvisClaims@JarvisClaims:~$ mkdir Agent_Verse_Rohan_GW_UI
+JarvisClaims@JarvisClaims:~$ cd Agent_Verse_Guidewire_AI_AMS/
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git worktree add ../Agent_Verse_Rohan_GW_UI -b feature/rohan/ui-enhancements
+Preparing worktree (new branch 'feature/rohan/ui-enhancements')
+HEAD is now at 87cdadd Merged PR 1: Consolidate worktrees into a single FastAPI + React app
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git checkout branch
+error: pathspec 'branch' did not match any file(s) known to git
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git branch -show
+error: did you mean `--show` (with two dashes)?
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git branch --show-current
+master
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ cd ..
+JarvisClaims@JarvisClaims:~$ cd Agent_Verse_Rohan_GW_UI/
+JarvisClaims@JarvisClaims:~/Agent_Verse_Rohan_GW_UI$ git branch --show-current
+feature/rohan/ui-enhancements
