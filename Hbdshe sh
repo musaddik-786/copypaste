@@ -1,12 +1,132 @@
-Yes — you don't need to check out a branch to push it. git push just needs the branch to exist locally with the commits you want; it doesn't care what's currently checked out.
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ git fetch ~/Agent_Verse_Guidewire_AI_AMS refs/heads/feature/sai/10-13-resolution-workflow:tmp/sai-10-13-resolution
+fatal: couldn't find remote ref refs/heads/feature/sai/10-13-resolution-workflow
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ cd ~/Agent_Verse_Musaddique_GW_UI
+git ls-remote ~/Agent_Verse_Guidewire_AI_AMS | grep -i "10-13"
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ ls ~ | grep -i guidewire
+Agent_Verse_Guidewire_AI_AMS
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ cd ~/Agent_Verse_Musaddique_GW_UI
+git -C ~/Agent_Verse_Guidewire_AI_AMS branch --show-current
+feature/sai/l0-l3-resolution-workflow
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ git fetch ~/Agent_Verse_Guidewire_AI_AMS "$(git -C ~/Agent_Verse_Guidewire_AI_AMS branch --show-current)"
+git log --oneline -3 FETCH_HEAD
+From /home/JarvisClaims/Agent_Verse_Guidewire_AI_AMS
+ * branch            feature/sai/l0-l3-resolution-workflow -> FETCH_HEAD
+e36c253 (origin/feature/sai/l0-l3-resolution-workflow, feature/sai/l0-l3-resolution-workflow, feature/kavitha/deployment) Chat: contextual reply box placeholder
+213cb2c Separate KB card embedding dimension (3072) from ticket dimension (1536)
+4c8d855 Add resolve-and-close from the workbench: save resolution to ticket store and embed it
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ cd ~/Agent_Verse_Musaddique_GW_UI
+git branch backup/my_10-13-before-merge
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ git merge FETCH_HEAD -m "Merge sai 10-13 resolution workflow"
+ 
+Updating b680aed..e36c253
+error: Your local changes to the following files would be overwritten by merge:
+        retrieval_agent/tests.py
+        ui/client/src/components/similar-tickets-panel.tsx
+        ui/client/src/components/ticket-detail-dialog.tsx
+        ui/client/src/lib/types.ts
+Please commit your changes or stash them before you merge.
+error: The following untracked working tree files would be overwritten by merge:
+        ui/client/src/components/app-shell.tsx
+        ui/client/src/components/fix-workbench.tsx
+Please move or remove them before you merge.
+Aborting
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ cd ~/Agent_Verse_Musaddique_GW_UI
+git log --oneline -1
+git branch --list "backup/*"
+b680aed (HEAD -> features/musaddique/my_l0-l3-resolution-workflow, feature/musaddique/ui-enhancements, backup/my_10-13-before-merge) Add KB resolution units and L1 "Suggested fix" panel
+  backup/my_10-13-before-merge
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ mkdir -p ~/musaddique_untracked_backup
+cp ui/client/src/components/app-shell.tsx ui/client/src/components/fix-workbench.tsx ~/musaddique_untracked_backup/
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ git stash push -m "my UI and test changes before sai merge"
+Saved working directory and index state On features/musaddique/my_l0-l3-resolution-workflow: my UI and test changes before sai merge
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ mv ui/client/src/components/app-shell.tsx ui/client/src/components/fix-workbench.tsx ~/musaddique_untracked_backup/ 2>/dev/null
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ git merge FETCH_HEAD -m "Merge sai 10-13 resolution workflow"
+Updating b680aed..e36c253
+Fast-forward (no commit created; -m option ignored)
+ README.md                                          |  10 +++-
+ app/main.py                                        |   4 ++
+ app/routers/fix.py                                 | 280 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ app/routers/kb.py                                  |   4 +-
+ app/routers/l0.py                                  | 118 +++++++++++++++++++++++++++++++++++++
+ app/services/osticket_create.py                    |  29 ++++++++++
+ db/migrations/2026-11-24_fix_workflow.sql          |  26 +++++++++
+ docs/demo-script.md                                |  15 +++++
+ knowledge/demo/PC-AUD-01_evidence.json             |  14 +++++
+ knowledge/demo/PC-AUD-01_fallback.json             |  40 +++++++++++++
+ knowledge/units/PC-AUD-01.json                     |  10 +++-
+ knowledge/units/PC-OOS-02.json                     |  10 +++-
+ retrieval_agent/fix_steps.py                       | 100 ++++++++++++++++++++++++++++++++
+ retrieval_agent/gosu_guard.py                      |  31 ++++++++++
+ retrieval_agent/kb_resolver.py                     |   2 +-
+ retrieval_agent/l0_chat.py                         |  38 ++++++++++++
+ retrieval_agent/pipeline.py                        |   4 +-
+ retrieval_agent/providers.py                       |  10 ++--
+ retrieval_agent/requirement_doc.py                 |  28 +++++++++
+ retrieval_agent/tests.py                           |   5 +-
+ sample.env                                         |   5 +-
+ scripts/kb_load.py                                 |   4 +-
+ scripts/osticket/create_ticket.php                 |  41 +++++++++++++
+ scripts/osticket/seed_demo_tickets.php             |  88 ++++++++++++++++++++++++++++
+ scripts/osticket/setup_taxonomy.php                |  44 +++++++++-----
+ scripts/reset_demo.py                              |  40 +++++++++++++
+ tests/test_fix_workflow.py                         | 197 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ ui/client/src/App.tsx                              |   4 ++
+ ui/client/src/components/app-shell.tsx             |  44 ++++++++++++++
+ ui/client/src/components/app-sidebar.tsx           |  35 ++++-------
+ ui/client/src/components/fix-workbench.tsx         | 303 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ ui/client/src/components/similar-tickets-panel.tsx |   4 +-
+ ui/client/src/components/ticket-detail-dialog.tsx  | 117 ++++++++++++++++---------------------
+ ui/client/src/index.css                            |  14 ++---
+ ui/client/src/lib/api.ts                           |  51 ++++++++++++++++
+ ui/client/src/lib/types.ts                         |  40 +++++++++++++
+ ui/client/src/pages/audit-trail.tsx                |  35 +++++++++++
+ ui/client/src/pages/operations-hub.tsx             |  68 +++++++++++-----------
+ ui/client/src/pages/self-service-chat.tsx          | 101 ++++++++++++++++++++++++++++++++
+ 39 files changed, 1850 insertions(+), 163 deletions(-)
+ create mode 100644 app/routers/fix.py
+ create mode 100644 app/routers/l0.py
+ create mode 100644 app/services/osticket_create.py
+ create mode 100644 db/migrations/2026-11-24_fix_workflow.sql
+ create mode 100644 docs/demo-script.md
+ create mode 100644 knowledge/demo/PC-AUD-01_evidence.json
+ create mode 100644 knowledge/demo/PC-AUD-01_fallback.json
+ create mode 100644 retrieval_agent/fix_steps.py
+ create mode 100644 retrieval_agent/gosu_guard.py
+ create mode 100644 retrieval_agent/l0_chat.py
+ create mode 100644 retrieval_agent/requirement_doc.py
+ create mode 100644 scripts/osticket/create_ticket.php
+ create mode 100644 scripts/osticket/seed_demo_tickets.php
+ create mode 100644 scripts/reset_demo.py
+ create mode 100644 tests/test_fix_workflow.py
+ create mode 100644 ui/client/src/components/app-shell.tsx
+ create mode 100644 ui/client/src/components/fix-workbench.tsx
+ create mode 100644 ui/client/src/pages/audit-trail.tsx
+ create mode 100644 ui/client/src/pages/self-service-chat.tsx
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ git stash pop
+Auto-merging retrieval_agent/tests.py
+Auto-merging ui/client/src/components/similar-tickets-panel.tsx
+CONFLICT (content): Merge conflict in ui/client/src/components/similar-tickets-panel.tsx
+Auto-merging ui/client/src/components/ticket-detail-dialog.tsx
+CONFLICT (content): Merge conflict in ui/client/src/components/ticket-detail-dialog.tsx
+Auto-merging ui/client/src/lib/types.ts
+CONFLICT (content): Merge conflict in ui/client/src/lib/types.ts
+On branch features/musaddique/my_l0-l3-resolution-workflow
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        modified:   retrieval_agent/tests.py
+        modified:   scripts/load_new_db.sh
 
-So while staying on feature/sai/l0-l3-resolution-workflow, you can run:
+Unmerged paths:
+  (use "git restore --staged <file>..." to unstage)
+  (use "git add <file>..." to mark resolution)
+        both modified:   ui/client/src/components/similar-tickets-panel.tsx
+        both modified:   ui/client/src/components/ticket-detail-dialog.tsx
+        both modified:   ui/client/src/lib/types.ts
 
-git push origin feature/sai/tagging-writeback-kb-review
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        Agent_MCP_Agent_Matrix 1.xlsx
+        NEW_AMS_END_TO_END/
 
-This pushes whatever commits that local branch already has, without touching your current branch or its working directory.
-
-Caveats to be aware of:
-
-This only pushes commits that are already committed on feature/sai/tagging-writeback-kb-review locally. If the code you want to push is actually sitting as uncommitted changes in your current branch's working tree (which is what that second error — "local changes would be overwritten" — suggests), this won't help, because that code isn't on the other branch yet. In that case you'd need to commit (or stash) those changes, then either switch and push, or cherry-pick/apply them onto the other branch.
-If your local feature/sai/tagging-writeback-kb-review is behind its remote or behind what you intend to push, pull/rebase it first (in a separate worktree if you don't want to touch your current one) — which is exactly what the git worktree add approach in your sample commands is for: it gives you a second working directory for that branch so you can commit/update/push it independently, with zero risk to your current checkout.
+The stash entry is kept in case you need it again.
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ 
