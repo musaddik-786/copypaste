@@ -1,15 +1,27 @@
-JarvisClaims@JarvisClaims:~$ mkdir Agent_Verse_Rohan_GW_UI
-JarvisClaims@JarvisClaims:~$ cd Agent_Verse_Guidewire_AI_AMS/
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git worktree add ../Agent_Verse_Rohan_GW_UI -b feature/rohan/ui-enhancements
-Preparing worktree (new branch 'feature/rohan/ui-enhancements')
-HEAD is now at 87cdadd Merged PR 1: Consolidate worktrees into a single FastAPI + React app
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git checkout branch
-error: pathspec 'branch' did not match any file(s) known to git
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git branch -show
-error: did you mean `--show` (with two dashes)?
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git branch --show-current
-master
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ cd ..
-JarvisClaims@JarvisClaims:~$ cd Agent_Verse_Rohan_GW_UI/
-JarvisClaims@JarvisClaims:~/Agent_Verse_Rohan_GW_UI$ git branch --show-current
-feature/rohan/ui-enhancements
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ cd ~/Agent_Verse_Guidewire_AI_AMS
+git branch --show-current
+git diff --stat
+feature/sai/l0-l3-resolution-workflow
+ retrieval_agent/kb_resolver.py |  8 +++++++-
+ scripts/kb_load.py             |  8 +++++---
+ tests/test_fix_workflow.py     | 17 +++++++++++++++++
+ 3 files changed, 29 insertions(+), 4 deletions(-)
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ 
+^[[200~git add retrieval_agent/kb_resolver.py scripts/kb_load.py tests/test_fix_workflow.py
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ git add retrieval_agent/kb_resolver.py scripts/kb_load.py tests/test_fix_workflow.pyrkflow.py
+git commit -m "WIP: KB resolver, kb_load and fix workflow test updates"
+git log --oneline -2
+[feature/sai/l0-l3-resolution-workflow 869f228] WIP: KB resolver, kb_load and fix workflow test updates
+ 3 files changed, 29 insertions(+), 4 deletions(-)
+869f228 (HEAD -> feature/sai/l0-l3-resolution-workflow) WIP: KB resolver, kb_load and fix workflow test updates
+e36c253 (origin/feature/sai/l0-l3-resolution-workflow, feature/kavitha/deployment) Chat: contextual reply box placeholder
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ cd ~/Agent_Verse_Musaddique_GW_UI
+git clone --single-branch --branch "$(git -C ~/Agent_Verse_Guidewire_AI_AMS branch --show-current)" ~/Agent_Verse_Guidewire_AI_AMS ~/Agent_Verse_Musaddique_GW_UI/sai-code
+Cloning into '/home/JarvisClaims/Agent_Verse_Musaddique_GW_UI/sai-code'...
+done.
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI$ cd ~/Agent_Verse_Musaddique_GW_UI/sai-code
+git log --oneline -3
+869f228 (HEAD -> feature/sai/l0-l3-resolution-workflow, origin/feature/sai/l0-l3-resolution-workflow, origin/HEAD) WIP: KB resolver, kb_load and fix workflow test updates
+e36c253 Chat: contextual reply box placeholder
+213cb2c Separate KB card embedding dimension (3072) from ticket dimension (1536)
+JarvisClaims@JarvisClaims:~/Agent_Verse_Musaddique_GW_UI/sai-code$ 
