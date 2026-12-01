@@ -1,2 +1,291 @@
-cd ui && npm ci && npm run build && cd ..
-uvicorn app.main:app --port 8001
+
+2026-12-01 12:35:25.465	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:12:35:25 +0000 "GET /index.php" 500
+2026-12-01 12:35:25.465	APP	ERROR	osticket	2026/12/01 12:35:25 [error] 1923#1923: *110 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 12:35:25.466	HTTP	WARN	osticket	osticket GET / - 80 - 127.0.0.1 AlwaysOn ARRAffinity:+6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f;+ - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 260 895 52
+2026-12-01 12:40:25.808	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:12:40:25 +0000 "GET /index.php" 500
+2026-12-01 12:40:25.809	HTTP	WARN	osticket	osticket GET / - 80 - 127.0.0.1 AlwaysOn ARRAffinity:+6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f;+ - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 260 895 140
+2026-12-01 12:40:25.811	APP	ERROR	osticket	2026/12/01 12:40:25 [error] 1923#1923: *112 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 12:45:26.016	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:12:45:25 +0000 "GET /index.php" 500
+2026-12-01 12:45:26.016	APP	ERROR	osticket	2026/12/01 12:45:26 [error] 1923#1923: *114 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 12:45:26.016	HTTP	WARN	osticket	osticket GET / - 80 - 127.0.0.1 AlwaysOn ARRAffinity:+6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f;+ - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 260 895 53
+2026-12-01 12:50:26.351	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:12:50:26 +0000 "GET /index.php" 500
+2026-12-01 12:50:26.351	APP	ERROR	osticket	2026/12/01 12:50:26 [error] 1923#1923: *116 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 12:50:26.351	HTTP	WARN	osticket	osticket GET / - 80 - 127.0.0.1 AlwaysOn ARRAffinity:+6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f;+ - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 260 895 125
+2026-12-01 12:55:26.614	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:12:55:26 +0000 "GET /index.php" 500
+2026-12-01 12:55:26.614	APP	ERROR	osticket	2026/12/01 12:55:26 [error] 1923#1923: *118 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 12:55:26.615	HTTP	WARN	osticket	osticket GET / - 80 - 127.0.0.1 AlwaysOn ARRAffinity:+6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f;+ - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 260 895 140
+2026-12-01 13:00:26.942	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:13:00:26 +0000 "GET /index.php" 500
+2026-12-01 13:00:26.943	APP	ERROR	osticket	2026/12/01 13:00:26 [error] 1923#1923: *120 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 13:00:26.943	HTTP	WARN	osticket	osticket GET / - 80 - 127.0.0.1 AlwaysOn ARRAffinity:+6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f;+ - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 260 895 45
+2026-12-01 13:01:07.072	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:13:01:07 +0000 "GET /index.php" 500
+2026-12-01 13:01:07.072	APP	ERROR	osticket	2026/12/01 13:01:07 [error] 1923#1923: *122 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 13:01:07.072	HTTP	WARN	osticket	osticket GET / - 80 - 127.0.0.1 AlwaysOn ARRAffinity:+6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f;+ - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 260 895 37
+2026-12-01 13:01:10.463	PLAT	INFO	osticket	State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-01 13:01:10.820	PLAT	INFO	osticket_kudu	Container start method called.
+2026-12-01 13:01:10.820	PLAT	INFO	osticket_kudu	Establishing network.
+2026-12-01 13:01:10.820	PLAT	INFO	osticket_kudu	Pulling image: appsvc/kudulite:bookworm_20261028.4.tuxprod.
+2026-12-01 13:01:10.829	PLAT	INFO	osticket	State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-01 13:01:10.829	PLAT	INFO	osticket	Container start method called.
+2026-12-01 13:01:10.829	PLAT	INFO	osticket	State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.4:13209/appsvc/php:8.3-fpm_20261119.4.tuxprod for osticket., DetailsLevel: INFO
+2026-12-01 13:01:10.829	PLAT	INFO	osticket	Establishing network.
+2026-12-01 13:01:10.830	PLAT	INFO	osticket	Pulling image: appsvc/php:8.3-fpm_20261119.4.tuxprod.
+2026-12-01 13:01:10.877	PLAT	INFO	osticket_kudu	Container is starting.
+2026-12-01 13:01:10.877	PLAT	INFO	osticket_kudu	Establishing user namespace if not established already.
+2026-12-01 13:01:10.877	PLAT	INFO	osticket_kudu	Establishing network if not established already.
+2026-12-01 13:01:10.878	PLAT	INFO	osticket_kudu	Mounting volumes.
+2026-12-01 13:01:10.878	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:10.881	PLAT	INFO	osticket_kudu	Nested mountpoint volatile/logs
+2026-12-01 13:01:10.885	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:10.890	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:10.906	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:10.908	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:10.919	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:10.924	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:10.927	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:10.929	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:10.984	PLAT	INFO	osticket	Container is starting.
+2026-12-01 13:01:10.984	PLAT	INFO	osticket	State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for osticket., DetailsLevel: INFO
+2026-12-01 13:01:10.984	PLAT	INFO	osticket	Establishing user namespace if not established already.
+2026-12-01 13:01:10.984	PLAT	INFO	osticket	Establishing network if not established already.
+2026-12-01 13:01:10.984	PLAT	INFO	osticket	Mounting volumes.
+2026-12-01 13:01:10.984	PLAT	INFO	osticket	Nested mountpoint
+2026-12-01 13:01:10.986	PLAT	INFO	osticket	Nested mountpoint volatile/logs
+2026-12-01 13:01:10.991	PLAT	INFO	osticket	Nested mountpoint
+2026-12-01 13:01:10.997	PLAT	INFO	osticket	State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for osticket. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-12-01 13:01:10.997	PLAT	INFO	osticket	Creating container.
+2026-12-01 13:01:10.997	PLAT	INFO	osticket	Creating pipes for streaming container io.
+2026-12-01 13:01:10.997	PLAT	INFO	osticket	Creating stdout named pipe at /podr/container/pipe/778d3e62b5d1_osticket/stdout_dba20b88c98a4ed2b01c1cf008942fdf.
+2026-12-01 13:01:10.997	PLAT	INFO	osticket	Successfully created stdout named pipe at: /podr/container/pipe/778d3e62b5d1_osticket/stdout_dba20b88c98a4ed2b01c1cf008942fdf.
+2026-12-01 13:01:10.997	PLAT	INFO	osticket	Opening named pipe /podr/container/pipe/778d3e62b5d1_osticket/stdout_dba20b88c98a4ed2b01c1cf008942fdf for reading in non-blocking mode.
+2026-12-01 13:01:10.997	PLAT	INFO	osticket	Successfully opened named pipe: /podr/container/pipe/778d3e62b5d1_osticket/stdout_dba20b88c98a4ed2b01c1cf008942fdf.
+2026-12-01 13:01:10.998	PLAT	INFO	osticket	Successfully removed non-blocking flag from /podr/container/pipe/778d3e62b5d1_osticket/stdout_dba20b88c98a4ed2b01c1cf008942fdf.
+2026-12-01 13:01:10.998	PLAT	INFO	osticket	Creating stderr named pipe at /podr/container/pipe/778d3e62b5d1_osticket/stderr_32e4c846e1cc40e49b7c9b47411ea8f8.
+2026-12-01 13:01:10.998	PLAT	INFO	osticket	Successfully created stderr named pipe at: /podr/container/pipe/778d3e62b5d1_osticket/stderr_32e4c846e1cc40e49b7c9b47411ea8f8.
+2026-12-01 13:01:10.998	PLAT	INFO	osticket	Opening named pipe /podr/container/pipe/778d3e62b5d1_osticket/stderr_32e4c846e1cc40e49b7c9b47411ea8f8 for reading in non-blocking mode.
+2026-12-01 13:01:10.998	PLAT	INFO	osticket	Successfully opened named pipe: /podr/container/pipe/778d3e62b5d1_osticket/stderr_32e4c846e1cc40e49b7c9b47411ea8f8.
+2026-12-01 13:01:10.998	PLAT	INFO	osticket	Successfully removed non-blocking flag from /podr/container/pipe/778d3e62b5d1_osticket/stderr_32e4c846e1cc40e49b7c9b47411ea8f8.
+2026-12-01 13:01:11.001	PLAT	INFO	osticket	Creating container with image: appsvc/php:8.3-fpm_20261119.4.tuxprod from registry: 10.1.0.4:13209 and fully qualified image name: 10.1.0.4:13209/appsvc/php:8.3-fpm_20261119.4.tuxprod
+2026-12-01 13:01:11.069	PLAT	INFO	osticket_kudu	Creating container.
+2026-12-01 13:01:11.069	PLAT	INFO	osticket_kudu	Creating pipes for streaming container io.
+2026-12-01 13:01:11.069	PLAT	INFO	osticket_kudu	Creating stdout named pipe at /podr/container/pipe/8fbd019a2730_osticket_kudu/stdout_06456c2154bf4335a7193be9f36717c5.
+2026-12-01 13:01:11.070	PLAT	INFO	osticket_kudu	Successfully created stdout named pipe at: /podr/container/pipe/8fbd019a2730_osticket_kudu/stdout_06456c2154bf4335a7193be9f36717c5.
+2026-12-01 13:01:11.070	PLAT	INFO	osticket_kudu	Opening named pipe /podr/container/pipe/8fbd019a2730_osticket_kudu/stdout_06456c2154bf4335a7193be9f36717c5 for reading in non-blocking mode.
+2026-12-01 13:01:11.070	PLAT	INFO	osticket_kudu	Successfully opened named pipe: /podr/container/pipe/8fbd019a2730_osticket_kudu/stdout_06456c2154bf4335a7193be9f36717c5.
+2026-12-01 13:01:11.070	PLAT	INFO	osticket_kudu	Successfully removed non-blocking flag from /podr/container/pipe/8fbd019a2730_osticket_kudu/stdout_06456c2154bf4335a7193be9f36717c5.
+2026-12-01 13:01:11.070	PLAT	INFO	osticket_kudu	Creating stderr named pipe at /podr/container/pipe/8fbd019a2730_osticket_kudu/stderr_ee7309ce62d74cd9979de567c0fff499.
+2026-12-01 13:01:11.070	PLAT	INFO	osticket_kudu	Successfully created stderr named pipe at: /podr/container/pipe/8fbd019a2730_osticket_kudu/stderr_ee7309ce62d74cd9979de567c0fff499.
+2026-12-01 13:01:11.070	PLAT	INFO	osticket_kudu	Opening named pipe /podr/container/pipe/8fbd019a2730_osticket_kudu/stderr_ee7309ce62d74cd9979de567c0fff499 for reading in non-blocking mode.
+2026-12-01 13:01:11.071	PLAT	INFO	osticket_kudu	Successfully opened named pipe: /podr/container/pipe/8fbd019a2730_osticket_kudu/stderr_ee7309ce62d74cd9979de567c0fff499.
+2026-12-01 13:01:11.071	PLAT	INFO	osticket_kudu	Successfully removed non-blocking flag from /podr/container/pipe/8fbd019a2730_osticket_kudu/stderr_ee7309ce62d74cd9979de567c0fff499.
+2026-12-01 13:01:11.071	PLAT	INFO	osticket_kudu	Creating container with image: appsvc/kudulite:bookworm_20261028.4.tuxprod from registry: 10.1.0.4:13209 and fully qualified image name: 10.1.0.4:13209/appsvc/kudulite:bookworm_20261028.4.tuxprod
+2026-12-01 13:01:11.167	PLAT	INFO	osticket	Starting container: 778d3e62b5d1_osticket.
+2026-12-01 13:01:11.180	PLAT	INFO	osticket	Starting watchers and probes.
+2026-12-01 13:01:11.181	PLAT	INFO	osticket	Starting metrics collection.
+2026-12-01 13:01:11.181	PLAT	INFO	osticket	Container is running.
+2026-12-01 13:01:11.181	PLAT	INFO	osticket	State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container osticket successfully created and is running., DetailsLevel: INFO
+2026-12-01 13:01:11.203	PLAT	INFO	osticket	Container start method finished after 373 ms.
+2026-12-01 13:01:11.204	PLAT	INFO	osticket	State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container osticket successfully created and is running., DetailsLevel: INFO
+2026-12-01 13:01:11.204	PLAT	INFO	osticket	State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-12-01 13:01:11.238	APP	INFO	osticket	_____
+2026-12-01 13:01:11.238	APP	INFO	osticket	/ _ \ __________ _________ ____
+2026-12-01 13:01:11.238	APP	INFO	osticket	/ /_\ \\___ / | \_ __ \_/ __ \
+2026-12-01 13:01:11.238	APP	INFO	osticket	/ | \/ /| | /| | \/\ ___/
+2026-12-01 13:01:11.238	APP	INFO	osticket	\____|__ /_____ \____/ |__| \___ >
+2026-12-01 13:01:11.238	APP	INFO	osticket	\/ \/ \/
+2026-12-01 13:01:11.238	APP	INFO	osticket	A P P S E R V I C E O N L I N U X
+2026-12-01 13:01:11.238	APP	INFO	osticket	{"level":"INFO","machineName":"ln1mdlwk0002VZ","containerName":"osticket","resourceId":"","timestamp":"2026-12-01T13:01:11.2383497Z","message":""}
+2026-12-01 13:01:11.238	APP	INFO	osticket	Documentation : http://aka.ms/webapp-linux
+2026-12-01 13:01:11.238	APP	INFO	osticket	PHP quickstart: https://aka.ms/php-qs
+2026-12-01 13:01:11.238	APP	INFO	osticket	PHP version : 8.3.37
+2026-12-01 13:01:11.238	APP	INFO	osticket	Instance Name : ln1mdlwk0002VZ
+2026-12-01 13:01:11.238	APP	INFO	osticket	Instance Id : 6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f
+2026-12-01 13:01:11.238	APP	INFO	osticket	{"level":"INFO","machineName":"ln1mdlwk0002VZ","containerName":"osticket","resourceId":"","timestamp":"2026-12-01T13:01:11.2383692Z","message":""}
+2026-12-01 13:01:11.238	APP	INFO	osticket	Note: Any data outside '/home' is not persisted
+2026-12-01 13:01:11.271	PLAT	INFO	osticket_kudu	Starting container: 8fbd019a2730_osticket_kudu.
+2026-12-01 13:01:11.286	PLAT	INFO	osticket_kudu	Starting watchers and probes.
+2026-12-01 13:01:11.286	PLAT	INFO	osticket_kudu	Starting metrics collection.
+2026-12-01 13:01:11.286	PLAT	INFO	osticket_kudu	Container is running.
+2026-12-01 13:01:11.296	PLAT	INFO	osticket_kudu	Container start method finished after 476 ms.
+2026-12-01 13:01:12.109	APP	INFO	osticket	Starting OpenBSD Secure Shell server: sshd.
+2026-12-01 13:01:12.114	APP	INFO	osticket	WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-12-01 13:01:12.130	APP	INFO	osticket	Updating certificates in /etc/ssl/certs...
+2026-12-01 13:01:15.555	APP	ERROR	osticket	rehash: warning: skipping duplicate certificate in SSLcom-TLS-Root-2022-ECC.pem
+2026-12-01 13:01:15.556	APP	ERROR	osticket	rehash: warning: skipping duplicate certificate in SSLcom-TLS-Root-2022-RSA.pem
+2026-12-01 13:01:15.631	APP	ERROR	osticket	rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-12-01 13:01:15.639	APP	INFO	osticket	4 added, 0 removed; done.
+2026-12-01 13:01:15.639	APP	INFO	osticket	Running hooks in /etc/ca-certificates/update.d...
+2026-12-01 13:01:15.641	APP	INFO	osticket	done.
+2026-12-01 13:01:15.645	APP	INFO	osticket	CA certificates copied and updated successfully.
+2026-12-01 13:01:15.645	APP	INFO	osticket	Running oryx create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -bindPort 8080 -startupCommand 'php-fpm;'
+2026-12-01 13:01:15.655	APP	INFO	osticket	Could not find build manifest file at '/home/site/wwwroot/oryx-manifest.toml'
+2026-12-01 13:01:15.655	APP	INFO	osticket	Could not find operation ID in manifest. Generating an operation id...
+2026-12-01 13:01:15.655	APP	INFO	osticket	Build Operation ID: d3904649-6506-4e03-864b-a5157c676b83
+2026-12-01 13:01:15.707	APP	INFO	osticket	Writing output script to '/opt/startup/startup.sh'
+2026-12-01 13:01:15.832	APP	ERROR	osticket	[01-Dec-2026 13:01:15] NOTICE: fpm is running, pid 1926
+2026-12-01 13:01:15.835	APP	ERROR	osticket	[01-Dec-2026 13:01:15] NOTICE: ready to handle connections
+2026-12-01 13:01:16.218	APP	ERROR	osticket	2026/12/01 13:01:16 [error] 1924#1924: *1 open() "/home/site/wwwroot/robots933456.txt" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET /robots933456.txt HTTP/1.1", host: "169.254.133.3:8080"
+2026-12-01 13:01:16.218	PLAT	INFO	osticket	Site startup probe succeeded after 5.0143051 seconds.
+2026-12-01 13:01:16.284	PLAT	INFO	osticket	State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 5.0143051 seconds., DetailsLevel: INFO
+2026-12-01 13:01:16.340	PLAT	INFO	osticket	Site is running with deployment version: 32e30f18-b1c9-4d99-9460-e46db6f87f43
+2026-12-01 13:01:16.340	PLAT	INFO	osticket	Site started.
+2026-12-01 13:01:16.340	PLAT	INFO	osticket	State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 12/01/2026 13:01:16 (UTC), DetailsLevel: INFO
+2026-12-01 13:01:16.340	PLAT	INFO	osticket	Site is running with patch version PHP-8.3.37
+2026-12-01 13:01:17.102	APP	ERROR	osticket	[Previous Container] 127.0.0.1 - 01/Dec/2026:13:01:17 +0000 "GET /index.php" 500
+2026-12-01 13:01:17.103	APP	ERROR	osticket	[Previous Container] 2026/12/01 13:01:17 [error] 1923#1923: *124 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 13:01:17.103	HTTP	WARN	osticket	osticket GET / - 80 - 127.0.0.1 AlwaysOn ARRAffinity:+6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f;+ - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 260 895 47
+2026-12-01 13:01:24.702	PLAT	INFO	osticket_kudu	Container start method called.
+2026-12-01 13:01:24.702	PLAT	INFO	osticket_kudu	Establishing network.
+2026-12-01 13:01:24.702	PLAT	INFO	osticket_kudu	Pulling image: appsvc/kudulite:bookworm_20261028.4.tuxprod.
+2026-12-01 13:01:24.735	PLAT	INFO	osticket_kudu	Container is starting.
+2026-12-01 13:01:24.736	PLAT	INFO	osticket_kudu	Establishing user namespace if not established already.
+2026-12-01 13:01:24.736	PLAT	INFO	osticket_kudu	Establishing network if not established already.
+2026-12-01 13:01:24.736	PLAT	INFO	osticket_kudu	Mounting volumes.
+2026-12-01 13:01:24.737	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:24.748	PLAT	INFO	osticket_kudu	Nested mountpoint volatile/logs
+2026-12-01 13:01:24.753	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:24.759	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:24.779	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:24.786	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:24.796	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:24.798	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:24.804	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:24.807	PLAT	INFO	osticket_kudu	Nested mountpoint
+2026-12-01 13:01:24.906	PLAT	INFO	osticket_kudu	Creating container.
+2026-12-01 13:01:24.906	PLAT	INFO	osticket_kudu	Creating pipes for streaming container io.
+2026-12-01 13:01:24.906	PLAT	INFO	osticket_kudu	Creating stdout named pipe at /podr/container/pipe/fa7d306c783e_osticket_kudu/stdout_463281a088a44a18a24f2e33d4c20b8f.
+2026-12-01 13:01:24.906	PLAT	INFO	osticket_kudu	Successfully created stdout named pipe at: /podr/container/pipe/fa7d306c783e_osticket_kudu/stdout_463281a088a44a18a24f2e33d4c20b8f.
+2026-12-01 13:01:24.906	PLAT	INFO	osticket_kudu	Opening named pipe /podr/container/pipe/fa7d306c783e_osticket_kudu/stdout_463281a088a44a18a24f2e33d4c20b8f for reading in non-blocking mode.
+2026-12-01 13:01:24.906	PLAT	INFO	osticket_kudu	Successfully opened named pipe: /podr/container/pipe/fa7d306c783e_osticket_kudu/stdout_463281a088a44a18a24f2e33d4c20b8f.
+2026-12-01 13:01:24.906	PLAT	INFO	osticket_kudu	Successfully removed non-blocking flag from /podr/container/pipe/fa7d306c783e_osticket_kudu/stdout_463281a088a44a18a24f2e33d4c20b8f.
+2026-12-01 13:01:24.906	PLAT	INFO	osticket_kudu	Creating stderr named pipe at /podr/container/pipe/fa7d306c783e_osticket_kudu/stderr_df5a61c8da114f609f45f14a87fac29d.
+2026-12-01 13:01:24.907	PLAT	INFO	osticket_kudu	Successfully created stderr named pipe at: /podr/container/pipe/fa7d306c783e_osticket_kudu/stderr_df5a61c8da114f609f45f14a87fac29d.
+2026-12-01 13:01:24.907	PLAT	INFO	osticket_kudu	Opening named pipe /podr/container/pipe/fa7d306c783e_osticket_kudu/stderr_df5a61c8da114f609f45f14a87fac29d for reading in non-blocking mode.
+2026-12-01 13:01:24.907	PLAT	INFO	osticket_kudu	Successfully opened named pipe: /podr/container/pipe/fa7d306c783e_osticket_kudu/stderr_df5a61c8da114f609f45f14a87fac29d.
+2026-12-01 13:01:24.907	PLAT	INFO	osticket_kudu	Successfully removed non-blocking flag from /podr/container/pipe/fa7d306c783e_osticket_kudu/stderr_df5a61c8da114f609f45f14a87fac29d.
+2026-12-01 13:01:24.907	PLAT	INFO	osticket_kudu	Creating container with image: appsvc/kudulite:bookworm_20261028.4.tuxprod from registry: 10.1.0.4:13209 and fully qualified image name: 10.1.0.4:13209/appsvc/kudulite:bookworm_20261028.4.tuxprod
+2026-12-01 13:01:25.848	PLAT	INFO	osticket_kudu	Starting container: fa7d306c783e_osticket_kudu.
+2026-12-01 13:01:25.860	PLAT	INFO	osticket_kudu	Starting watchers and probes.
+2026-12-01 13:01:25.860	PLAT	INFO	osticket_kudu	Starting metrics collection.
+2026-12-01 13:01:25.860	PLAT	INFO	osticket_kudu	Container is running.
+2026-12-01 13:01:25.876	PLAT	INFO	osticket_kudu	Container start method finished after 1174 ms.
+2026-12-01 13:01:29.105	HTTP	WARN	osticket	osticket GET / - 80 - 134.238.9.169 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/158.0.0.0+Safari/537.36+Edg/158.0.0.0 - - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 499 0 1390 3163
+2026-12-01 13:01:33.976	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:13:01:25 +0000 "GET /index.php" 500
+2026-12-01 13:01:33.982	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:13:01:30 +0000 "GET /index.php" 500
+2026-12-01 13:01:33.982	APP	ERROR	osticket	2026/12/01 13:01:33 [error] 1924#1924: *4 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 13:01:33.983	HTTP	WARN	osticket	osticket GET / - 80 - 134.238.9.169 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/158.0.0.0+Safari/537.36+Edg/158.0.0.0 - - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 315 1416 3795
+2026-12-01 13:01:34.316	APP	ERROR	osticket	2026/12/01 13:01:34 [error] 1924#1924: *6 open() "/home/site/wwwroot/favicon.ico" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET /favicon.ico HTTP/1.1", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net", referrer: "https://osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net/"
+2026-12-01 13:01:34.316	HTTP	WARN	osticket	osticket GET /favicon.ico - 80 - 134.238.9.169 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/158.0.0.0+Safari/537.36+Edg/158.0.0.0 - https://osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net/ osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 315 1397 2
+2026-12-01 13:01:35.380	PLAT	INFO	osticket_kudu	Container is terminating. Grace period: 0 seconds.
+2026-12-01 13:01:35.381	PLAT	INFO	osticket_kudu	Stop and delete container. Retry count = 0
+2026-12-01 13:01:35.381	PLAT	INFO	osticket_kudu	Stopping container: a956302ebb39_osticket_kudu.
+2026-12-01 13:01:35.434	PLAT	INFO	osticket_kudu	Deleting container: a956302ebb39_osticket_kudu. Retry count = 0
+2026-12-01 13:01:35.487	PLAT	INFO	osticket_kudu	Container spec TerminationMessagePolicy path
+2026-12-01 13:01:35.487	PLAT	INFO	osticket_kudu	Container is terminated. Total time elapsed: 107 ms.
+2026-12-01 13:01:35.487	PLAT	INFO	osticket_kudu	Kudu: osticket stopped.
+2026-12-01 13:01:36.513	PLAT	INFO	osticket	State: Stopping, Action: StoppingSite, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 12/01/2026 08:15:07 (UTC), DetailsLevel: INFO
+2026-12-01 13:01:36.513	PLAT	INFO	osticket	State: Stopping, Action: StoppingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 12/01/2026 08:15:07 (UTC), DetailsLevel: INFO
+2026-12-01 13:01:36.513	PLAT	INFO	osticket	Container is terminating. Grace period: 5 seconds.
+2026-12-01 13:01:36.515	PLAT	INFO	osticket	Stop and delete container. Retry count = 0
+2026-12-01 13:01:36.515	PLAT	INFO	osticket	Stopping container: acc8886635c5_osticket.
+2026-12-01 13:01:39.908	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:13:01:39 +0000 "GET /index.php" 500
+2026-12-01 13:01:39.908	APP	ERROR	osticket	2026/12/01 13:01:39 [error] 1924#1924: *6 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net", referrer: "https://sandbox-4.reactblade.portal.azure.net/"
+2026-12-01 13:01:39.908	HTTP	WARN	osticket	osticket GET / - 80 - 134.238.9.169 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/158.0.0.0+Safari/537.36+Edg/158.0.0.0 - https://sandbox-4.reactblade.portal.azure.net/ osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 315 1453 49
+2026-12-01 13:01:41.580	PLAT	INFO	osticket	Deleting container: acc8886635c5_osticket. Retry count = 0
+2026-12-01 13:01:41.640	PLAT	INFO	osticket	Container spec TerminationMessagePolicy path
+2026-12-01 13:01:41.640	PLAT	INFO	osticket	Container is terminated. Total time elapsed: 5126 ms.
+2026-12-01 13:01:41.640	PLAT	INFO	osticket	Site: osticket stopped.
+2026-12-01 13:01:41.842	PLAT	INFO	osticket	State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-01 13:01:42.064	PLAT	INFO	osticket	State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-01 13:01:42.064	PLAT	INFO	osticket	Container start method called.
+2026-12-01 13:01:42.064	PLAT	INFO	osticket	State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.4:13209/appsvc/php:8.3-fpm_20261119.4.tuxprod for osticket., DetailsLevel: INFO
+2026-12-01 13:01:42.064	PLAT	INFO	osticket	Establishing network.
+2026-12-01 13:01:42.064	PLAT	INFO	osticket	Pulling image: appsvc/php:8.3-fpm_20261119.4.tuxprod.
+2026-12-01 13:01:42.126	PLAT	INFO	osticket	Container is starting.
+2026-12-01 13:01:42.126	PLAT	INFO	osticket	State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for osticket., DetailsLevel: INFO
+2026-12-01 13:01:42.126	PLAT	INFO	osticket	Establishing user namespace if not established already.
+2026-12-01 13:01:42.126	PLAT	INFO	osticket	Establishing network if not established already.
+2026-12-01 13:01:42.127	PLAT	INFO	osticket	Mounting volumes.
+2026-12-01 13:01:42.127	PLAT	INFO	osticket	Nested mountpoint
+2026-12-01 13:01:42.128	PLAT	INFO	osticket	Nested mountpoint volatile/logs
+2026-12-01 13:01:42.132	PLAT	INFO	osticket	Nested mountpoint
+2026-12-01 13:01:42.134	PLAT	INFO	osticket	Nested mountpoint
+2026-12-01 13:01:42.143	PLAT	INFO	osticket	State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for osticket. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-12-01 13:01:42.143	PLAT	INFO	osticket	Creating container.
+2026-12-01 13:01:42.143	PLAT	INFO	osticket	Creating pipes for streaming container io.
+2026-12-01 13:01:42.143	PLAT	INFO	osticket	Creating stdout named pipe at /podr/container/pipe/b614544d3302_osticket/stdout_02a421182c5348398ad9fbdb96317176.
+2026-12-01 13:01:42.143	PLAT	INFO	osticket	Successfully created stdout named pipe at: /podr/container/pipe/b614544d3302_osticket/stdout_02a421182c5348398ad9fbdb96317176.
+2026-12-01 13:01:42.143	PLAT	INFO	osticket	Opening named pipe /podr/container/pipe/b614544d3302_osticket/stdout_02a421182c5348398ad9fbdb96317176 for reading in non-blocking mode.
+2026-12-01 13:01:42.143	PLAT	INFO	osticket	Successfully opened named pipe: /podr/container/pipe/b614544d3302_osticket/stdout_02a421182c5348398ad9fbdb96317176.
+2026-12-01 13:01:42.143	PLAT	INFO	osticket	Successfully removed non-blocking flag from /podr/container/pipe/b614544d3302_osticket/stdout_02a421182c5348398ad9fbdb96317176.
+2026-12-01 13:01:42.143	PLAT	INFO	osticket	Creating stderr named pipe at /podr/container/pipe/b614544d3302_osticket/stderr_5f57b8627fe342d8be27c78ee5c94d22.
+2026-12-01 13:01:42.144	PLAT	INFO	osticket	Successfully created stderr named pipe at: /podr/container/pipe/b614544d3302_osticket/stderr_5f57b8627fe342d8be27c78ee5c94d22.
+2026-12-01 13:01:42.144	PLAT	INFO	osticket	Opening named pipe /podr/container/pipe/b614544d3302_osticket/stderr_5f57b8627fe342d8be27c78ee5c94d22 for reading in non-blocking mode.
+2026-12-01 13:01:42.144	PLAT	INFO	osticket	Successfully opened named pipe: /podr/container/pipe/b614544d3302_osticket/stderr_5f57b8627fe342d8be27c78ee5c94d22.
+2026-12-01 13:01:42.144	PLAT	INFO	osticket	Successfully removed non-blocking flag from /podr/container/pipe/b614544d3302_osticket/stderr_5f57b8627fe342d8be27c78ee5c94d22.
+2026-12-01 13:01:42.144	PLAT	INFO	osticket	Creating container with image: appsvc/php:8.3-fpm_20261119.4.tuxprod from registry: 10.1.0.4:13209 and fully qualified image name: 10.1.0.4:13209/appsvc/php:8.3-fpm_20261119.4.tuxprod
+2026-12-01 13:01:42.308	PLAT	INFO	osticket	Starting container: b614544d3302_osticket.
+2026-12-01 13:01:42.319	PLAT	INFO	osticket	Starting watchers and probes.
+2026-12-01 13:01:42.320	PLAT	INFO	osticket	Starting metrics collection.
+2026-12-01 13:01:42.320	PLAT	INFO	osticket	Container is running.
+2026-12-01 13:01:42.320	PLAT	INFO	osticket	State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container osticket successfully created and is running., DetailsLevel: INFO
+2026-12-01 13:01:42.336	PLAT	INFO	osticket	Container start method finished after 271 ms.
+2026-12-01 13:01:42.336	PLAT	INFO	osticket	State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container osticket successfully created and is running., DetailsLevel: INFO
+2026-12-01 13:01:42.336	PLAT	INFO	osticket	State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-12-01 13:01:42.374	APP	INFO	osticket	_____
+2026-12-01 13:01:42.374	APP	INFO	osticket	/ _ \ __________ _________ ____
+2026-12-01 13:01:42.374	APP	INFO	osticket	/ /_\ \\___ / | \_ __ \_/ __ \
+2026-12-01 13:01:42.374	APP	INFO	osticket	/ | \/ /| | /| | \/\ ___/
+2026-12-01 13:01:42.374	APP	INFO	osticket	\____|__ /_____ \____/ |__| \___ >
+2026-12-01 13:01:42.374	APP	INFO	osticket	\/ \/ \/
+2026-12-01 13:01:42.374	APP	INFO	osticket	A P P S E R V I C E O N L I N U X
+2026-12-01 13:01:42.374	APP	INFO	osticket	{"level":"INFO","machineName":"ln1mdlwk0002VZ","containerName":"osticket","resourceId":"","timestamp":"2026-12-01T13:01:42.3742001Z","message":""}
+2026-12-01 13:01:42.374	APP	INFO	osticket	Documentation : http://aka.ms/webapp-linux
+2026-12-01 13:01:42.374	APP	INFO	osticket	PHP quickstart: https://aka.ms/php-qs
+2026-12-01 13:01:42.374	APP	INFO	osticket	PHP version : 8.3.37
+2026-12-01 13:01:42.374	APP	INFO	osticket	Instance Name : ln1mdlwk0002VZ
+2026-12-01 13:01:42.374	APP	INFO	osticket	Instance Id : 6ef9c9795ca7adf6d4220b9465e94987bc1fb6c3766193398f3713e13cd11d7f
+2026-12-01 13:01:42.374	APP	INFO	osticket	{"level":"INFO","machineName":"ln1mdlwk0002VZ","containerName":"osticket","resourceId":"","timestamp":"2026-12-01T13:01:42.374221Z","message":""}
+2026-12-01 13:01:42.374	APP	INFO	osticket	Note: Any data outside '/home' is not persisted
+2026-12-01 13:01:43.767	APP	INFO	osticket	Starting OpenBSD Secure Shell server: sshd.
+2026-12-01 13:01:43.770	APP	INFO	osticket	WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-12-01 13:01:43.780	APP	INFO	osticket	Updating certificates in /etc/ssl/certs...
+2026-12-01 13:01:46.552	APP	ERROR	osticket	rehash: warning: skipping duplicate certificate in SSLcom-TLS-Root-2022-ECC.pem
+2026-12-01 13:01:46.553	APP	ERROR	osticket	rehash: warning: skipping duplicate certificate in SSLcom-TLS-Root-2022-RSA.pem
+2026-12-01 13:01:46.626	APP	ERROR	osticket	rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-12-01 13:01:46.634	APP	INFO	osticket	4 added, 0 removed; done.
+2026-12-01 13:01:46.634	APP	INFO	osticket	Running hooks in /etc/ca-certificates/update.d...
+2026-12-01 13:01:46.636	APP	INFO	osticket	done.
+2026-12-01 13:01:46.640	APP	INFO	osticket	CA certificates copied and updated successfully.
+2026-12-01 13:01:46.640	APP	INFO	osticket	Running oryx create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -bindPort 8080 -startupCommand 'php-fpm;'
+2026-12-01 13:01:46.650	APP	INFO	osticket	Could not find build manifest file at '/home/site/wwwroot/oryx-manifest.toml'
+2026-12-01 13:01:46.650	APP	INFO	osticket	Could not find operation ID in manifest. Generating an operation id...
+2026-12-01 13:01:46.650	APP	INFO	osticket	Build Operation ID: fac86ec4-f9aa-46b2-a9cb-cd055df3ebf6
+2026-12-01 13:01:46.708	APP	INFO	osticket	Writing output script to '/opt/startup/startup.sh'
+2026-12-01 13:01:46.816	APP	ERROR	osticket	[01-Dec-2026 13:01:46] NOTICE: fpm is running, pid 1928
+2026-12-01 13:01:46.818	APP	ERROR	osticket	[01-Dec-2026 13:01:46] NOTICE: ready to handle connections
+2026-12-01 13:01:47.348	APP	ERROR	osticket	2026/12/01 13:01:47 [error] 1925#1925: *1 open() "/home/site/wwwroot/robots933456.txt" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET /robots933456.txt HTTP/1.1", host: "169.254.133.2:8080"
+2026-12-01 13:01:47.349	PLAT	INFO	osticket	Site startup probe succeeded after 5.0124765 seconds.
+2026-12-01 13:01:47.411	PLAT	INFO	osticket	State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 5.0124765 seconds., DetailsLevel: INFO
+2026-12-01 13:01:47.471	PLAT	INFO	osticket	Site is running with deployment version: 32e30f18-b1c9-4d99-9460-e46db6f87f43
+2026-12-01 13:01:47.471	PLAT	INFO	osticket	Site started.
+2026-12-01 13:01:47.471	PLAT	INFO	osticket	State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 12/01/2026 13:01:47 (UTC), DetailsLevel: INFO
+2026-12-01 13:01:47.471	PLAT	INFO	osticket	Site is running with patch version PHP-8.3.37
+2026-12-01 13:01:48.930	PLAT	INFO	osticket_kudu	Container is terminating. Grace period: 0 seconds.
+2026-12-01 13:01:48.933	PLAT	INFO	osticket_kudu	Stop and delete container. Retry count = 0
+2026-12-01 13:01:48.933	PLAT	INFO	osticket_kudu	Stopping container: 8fbd019a2730_osticket_kudu.
+2026-12-01 13:01:48.978	PLAT	INFO	osticket_kudu	Deleting container: 8fbd019a2730_osticket_kudu. Retry count = 0
+2026-12-01 13:01:49.025	PLAT	INFO	osticket_kudu	Container spec TerminationMessagePolicy path
+2026-12-01 13:01:49.025	PLAT	INFO	osticket_kudu	Container is terminated. Total time elapsed: 95 ms.
+2026-12-01 13:01:49.025	PLAT	INFO	osticket_kudu	Kudu: osticket stopped.
+2026-12-01 13:02:07.536	PLAT	INFO	osticket	State: Stopping, Action: StoppingSite, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 12/01/2026 13:01:16 (UTC), DetailsLevel: INFO
+2026-12-01 13:02:07.537	PLAT	INFO	osticket	State: Stopping, Action: StoppingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 12/01/2026 13:01:16 (UTC), DetailsLevel: INFO
+2026-12-01 13:02:07.537	PLAT	INFO	osticket	Container is terminating. Grace period: 5 seconds.
+2026-12-01 13:02:07.538	PLAT	INFO	osticket	Stop and delete container. Retry count = 0
+2026-12-01 13:02:07.538	PLAT	INFO	osticket	Stopping container: 778d3e62b5d1_osticket.
+2026-12-01 13:02:12.603	PLAT	INFO	osticket	Deleting container: 778d3e62b5d1_osticket. Retry count = 0
+2026-12-01 13:02:12.652	PLAT	INFO	osticket	Container spec TerminationMessagePolicy path
+2026-12-01 13:02:12.652	PLAT	INFO	osticket	Container is terminated. Total time elapsed: 5115 ms.
+2026-12-01 13:02:12.653	PLAT	INFO	osticket	Site: osticket stopped.
+2026-12-01 13:02:48.430	APP	ERROR	osticket	127.0.0.1 - 01/Dec/2026:13:02:47 +0000 "GET /index.php" 500
+2026-12-01 13:02:48.431	APP	ERROR	osticket	2026/12/01 13:02:48 [error] 1925#1925: *2 open() "/html/50x.html" failed (2: No such file or directory), client: 169.254.133.1, server: example.com, request: "GET / HTTP/1.1", upstream: "fastcgi://127.0.0.1:9000", host: "osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net"
+2026-12-01 13:02:48.431	HTTP	WARN	osticket	osticket GET / - 80 - 134.238.9.169 Mozilla/5.0+(Windows+NT+10.0;+Win64;+x64)+AppleWebKit/537.36+(KHTML,+like+Gecko)+Chrome/158.0.0.0+Safari/537.36+Edg/158.0.0.0 - - osticket-gugvaxf6hzdsbggq.eastus-01.azurewebsites.net 404 315 1390 945
