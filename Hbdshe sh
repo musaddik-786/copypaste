@@ -1,1 +1,2 @@
-cp ~/Agent_Verse_Guidewire_AI_AMS/.env ~/New_Agent_Verse_GW_UI/.env
+cd ui && npm ci && npm run build && cd ..
+uvicorn app.main:app --port 8001
