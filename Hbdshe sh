@@ -1,3 +1,5 @@
+Resoltion Notes, i think it was not being able to add in os ticket database thats what my manager told me so he said below is what copilotgave i need you to check the below thing
+
 OSTICKET_WRITEBACK=php only works if osTicket’s PHP files and PHP CLI are available on the same host as AMS. It would also require OSTICKET_DIR set to the absolute path of that osTicket installation—your separate Azure app won’t be reached by setting this.
  
 The app needs a code update to call a secure endpoint on the osTicket server first. After that, I can give you the exact Azure settings to add.
