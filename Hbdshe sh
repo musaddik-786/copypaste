@@ -1,24 +1,4 @@
-Resoltion Notes, i think it was not being able to add in os ticket database thats what my manager told me so he said below is what copilotgave i need you to check the below thing
-
-OSTICKET_WRITEBACK=php only works if osTicket’s PHP files and PHP CLI are available on the same host as AMS. It would also require OSTICKET_DIR set to the absolute path of that osTicket installation—your separate Azure app won’t be reached by setting this.
- 
-The app needs a code update to call a secure endpoint on the osTicket server first. After that, I can give you the exact Azure settings to add.
- 
- 
-will it right back the resolution nptes into the os ticket db or not
- 
-The app needs a code update to call a secure endpoint on the osTicket server first. After that, I can give you the exact Azure settings to add.
- 
-for this what is required tell me
-To add resolution-note write-back, the change must be made on **both** apps:
- 
-- **On the osTicket web server:** someone with deployment access must add a small, authenticated PHP endpoint or plugin that uses osTicket to append an **internal note** to an existing ticket. It needs to be deployed alongside osTicket—not on the MySQL server.
-
-- **On AMS:** update the app to send the ticket ID and resolution details to that endpoint, and handle errors/retries.
-
-- **For Azure configuration:** the endpoint must be reachable over HTTPS. After the code is ready, you’ll configure its URL and a secret in the AMS Web App settings. Don’t send the secret or database password here.
-
-- **Decisions:** confirm whether the note should be internal (recommended) or a customer reply, and whether resolving should also change the ticket status.
- 
-To determine whether this is possible in your setup, find out: **where the osTicket website is hosted, its version, and whether you or your hosting admin can deploy a PHP plugin/endpoint there.** The MySQL server name alone isn’t enough.
- 
+What's actually needed (both sides)
+On the osTicket Web App (someone with deploy access to that app, not AMS): drop in one authenticated PHP script — essentially post_update.php's existing logic (it's already idempotent, has the [gw-ai:<event_key>] marker, already does postNote() + optional setStatus()), just served over HTTP instead of run via CLI/subprocess. Needs a shared secret (header, not a query string) so it isn't callable by anyone who finds the URL.
+On AMS: I'd rewrite osticket_write.py's post_update() to httpx.post() that endpoint with the secret, instead of subprocess.run(["php", ...]) — same shape of change as the create_ticket.py fix.
+Azure settings (once both are ready): OSTICKET_BRIDGE_URL + a secret, set on the AMS Web App.
