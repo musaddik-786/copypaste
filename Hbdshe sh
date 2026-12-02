@@ -1,107 +1,61 @@
-"""Write back to an existing osTicket ticket (internal note, attachments, status).
+# Copy to .env and fill in. Never commit .env.
+# Postgres (backend + UI API read PG_*; retrieval_agent reads AZURE_PG_* -- keep both equal until unified)
+PG_HOST=
+PG_PORT=5432
+PG_DATABASE=
+PG_USER=
+PG_PASSWORD=
+PG_SSLMODE=require
+AZURE_PG_HOST=
+AZURE_PG_PORT=5432
+AZURE_PG_DATABASE=
+AZURE_PG_USER=
+AZURE_PG_PASSWORD=
+AZURE_PG_SSLMODE=require
+# Azure OpenAI
+AZURE_OPENAI_API_KEY=
+AZURE_OPENAI_ENDPOINT=
+AZURE_OPENAI_API_VERSION=
+AZURE_OPENAI_CHAT_DEPLOYMENT=
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME=   # backend; must support dimensions=1536
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT=        # retrieval_agent (same deployment)
+EMBEDDING_DIMENSIONS=1536
+KB_EMBEDDING_DIMENSIONS=3072
+# osTicket (source of truth for tickets); in Azure set OSTICKET_URL as a Web App setting
+# so the New Ticket link uses the configured URL at runtime.
+OSTICKET_URL=http://127.0.0.1:8081
+# API key for creating tickets from L0 self-service over osTicket's HTTP API (Admin Panel > Manage > API Keys,
+# restricted to this app's outbound IP). Required when osTicket runs on a different host/App Service than this
+# app (e.g. Azure, each in its own Web App) -- without it, ticket creation falls back to a local php/OSTICKET_DIR
+# install, which only works when both apps share one filesystem.
+OSTICKET_API_KEY=
+OSTICKET_DB_HOST=127.0.0.1
+OSTICKET_DB_PORT=3306
+OSTICKET_DB_NAME=osticket
+OSTICKET_DB_USER=
+OSTICKET_DB_PASSWORD=
+OSTICKET_SYNC_INTERVAL=60
+# Tag new osTicket tickets (module + category) after each sync, using the same classifier as historical tickets
+OSTICKET_AUTOTAG=true
+OSTICKET_TAG_BATCH=10
+# Write back to osTicket (internal notes, attachments, close). off | php
+OSTICKET_WRITEBACK=off
+OSTICKET_WRITEBACK_CLOSE=true
+OSTICKET_CLOSE_STATUS=Closed
+# Preferred when osTicket runs on a different host/App Service than this app (e.g. two separate Azure Web Apps):
+# deploy scripts/osticket/gw_bridge.php to the osTicket web root, then point this app at it over HTTPS.
+OSTICKET_BRIDGE_URL=
+OSTICKET_BRIDGE_SECRET=
+# Local/dev fallback only, used when OSTICKET_BRIDGE_URL is not set: needs php and the osTicket files on this
+# same machine.
+OSTICKET_DIR=~/osticket
+# Serve cards that are not yet SME-approved (demos only). Default: only approved cards are used.
+KB_SERVE_DRAFT=false
 
-Two paths, tried in this order:
-  1. The HTTP bridge endpoint deployed on the osTicket host itself (scripts/osticket/gw_bridge.php -- see that
-     file for exactly what to deploy and where). This is the path for a deployment where osTicket runs in its
-     own App Service/VM, separate from this app (e.g. two separate Azure Web Apps): only network reachability
-     plus a shared secret are required. Configure OSTICKET_BRIDGE_URL / OSTICKET_BRIDGE_SECRET to use it.
-  2. scripts/osticket/post_update.php via a local `php` binary, for a local/dev osTicket install that lives on
-     this same machine (OSTICKET_DIR, default ~/osticket). Used only when OSTICKET_BRIDGE_URL is not set, so
-     existing local setups keep working unchanged.
-
-    OSTICKET_WRITEBACK        off (default) | php
-    OSTICKET_WRITEBACK_CLOSE  true (default) | false   close the osTicket ticket when the app ticket is resolved
-    OSTICKET_CLOSE_STATUS     name of the status to close with (default "Closed")
-    OSTICKET_BRIDGE_URL       full HTTPS URL of gw_bridge.php on the osTicket host
-    OSTICKET_BRIDGE_SECRET    shared secret sent as X-Bridge-Secret; must match GW_BRIDGE_SECRET on that host
-    OSTICKET_DIR              osTicket folder, local-php fallback only (default ~/osticket)
-"""
-from __future__ import annotations
-
-import base64
-import json
-import os
-import subprocess
-from pathlib import Path
-from typing import Any
-
-import httpx
-
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "osticket" / "post_update.php"
-
-
-class WritebackError(RuntimeError):
-    def __init__(self, message: str, retryable: bool = True):
-        super().__init__(message)
-        self.retryable = retryable
-
-
-def mode() -> str:
-    return os.environ.get("OSTICKET_WRITEBACK", "off").strip().lower()
-
-
-def enabled() -> bool:
-    return mode() == "php"
-
-
-def close_on_resolve() -> bool:
-    return os.environ.get("OSTICKET_WRITEBACK_CLOSE", "true").strip().lower() not in ("0", "false", "no", "off")
-
-
-def close_status() -> str:
-    return os.environ.get("OSTICKET_CLOSE_STATUS", "Closed").strip() or "Closed"
-
-
-def attachment(name: str, content: str | bytes, content_type: str = "text/plain") -> dict[str, str]:
-    raw = content.encode("utf-8") if isinstance(content, str) else content
-    return {"name": name, "type": content_type, "data_b64": base64.b64encode(raw).decode("ascii")}
-
-
-def _post_via_bridge(url: str, secret: str, payload: dict) -> dict[str, Any]:
-    try:
-        resp = httpx.post(url, json=payload, headers={"X-Bridge-Secret": secret}, timeout=60)
-    except httpx.HTTPError as exc:
-        raise WritebackError(f"Could not reach the osTicket bridge: {exc}") from exc
-    try:
-        res = resp.json()
-    except json.JSONDecodeError:
-        raise WritebackError(f"osTicket bridge did not return JSON ({resp.status_code}): "
-                             f"{resp.text.strip()[:200]}") from None
-    if not res.get("ok"):
-        raise WritebackError(f"osTicket refused the update: {res.get('error')}",
-                             retryable=bool(res.get("retryable", resp.status_code >= 500)))
-    return res
-
-
-def _post_via_php(payload: dict) -> dict[str, Any]:
-    root = os.path.expanduser(os.environ.get("OSTICKET_DIR", "~/osticket"))
-    if not Path(root, "bootstrap.php").is_file():
-        raise WritebackError("osTicket install not found. Set OSTICKET_DIR to its folder, "
-                             "or set OSTICKET_BRIDGE_URL/OSTICKET_BRIDGE_SECRET to write back over HTTPS instead.",
-                             retryable=False)
-    try:
-        proc = subprocess.run(["php", "-d", "sendmail_path=/bin/true", str(SCRIPT), root], input=json.dumps(payload),
-                              capture_output=True, text=True, timeout=60)
-    except subprocess.TimeoutExpired as exc:
-        raise WritebackError(f"osTicket did not answer in time: {exc}") from exc
-    except OSError as exc:
-        raise WritebackError(f"Could not run php: {exc}", retryable=False) from exc
-    try:
-        res = json.loads(proc.stdout.strip().splitlines()[-1])
-    except (IndexError, json.JSONDecodeError):
-        raise WritebackError("osTicket did not return a result: " + (proc.stderr.strip()[-200:] or "no output")) from None
-    if not res.get("ok"):
-        raise WritebackError(f"osTicket refused the update: {res.get('error')}", retryable=bool(res.get("retryable", True)))
-    return res
-
-
-def post_update(number: str, event_key: str, title: str, body: str, attachments: list[dict] | None = None,
-                status: str | None = None, poster: str = "Guidewire AI") -> dict[str, Any]:
-    """Post one internal note. Safe to call twice with the same event_key (the second call posts nothing)."""
-    payload = {"number": str(number), "event_key": event_key, "title": title, "body": body,
-              "attachments": attachments or [], "status": status, "poster": poster}
-    url = os.environ.get("OSTICKET_BRIDGE_URL", "").strip()
-    secret = os.environ.get("OSTICKET_BRIDGE_SECRET", "").strip()
-    if url and secret:
-        return _post_via_bridge(url, secret, payload)
-    return _post_via_php(payload)
+# Hand the approved requirement document to the AI-in-SDLC team through an Azure Blob container (off by default).
+# Upload happens only when an L3 fix is APPROVED. Set exactly one of the two credentials; keep real values in .env only.
+REQUIREMENT_BLOB=off
+REQUIREMENT_BLOB_CONTAINER=requirements
+REQUIREMENT_BLOB_PREFIX=requirements
+AZURE_STORAGE_CONNECTION_STRING=
+AZURE_STORAGE_ACCOUNT_URL=
