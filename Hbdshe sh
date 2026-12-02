@@ -1,98 +1,107 @@
-<?php
-/**
- * AMS write-back bridge: adds one internal note (optionally with attachments, optionally changing status) to an
- * existing osTicket ticket, over HTTPS. Deploy this file at the osTicket WEB ROOT (next to index.php, open.php,
- * etc.) -- it reuses osTicket's own front-controller bootstrap (main.inc.php) and Ticket::postNote()/setStatus(),
- * the same classes scripts/osticket/post_update.php uses from the CLI. Use this instead of post_update.php when
- * osTicket and AMS are on different hosts/App Services (so AMS cannot shell out to a local `php` + local osTicket
- * directory) -- AMS calls this endpoint over the network instead.
- *
- * DEPLOY:
- *   1. Copy this file into the osTicket install's web root (same folder as index.php).
- *   2. Set a long random secret as an environment variable named GW_BRIDGE_SECRET on the osTicket App Service
- *      (Azure Portal > that Web App > Configuration > Application settings). Never hardcode it in this file.
- *   3. On the AMS App Service, set OSTICKET_BRIDGE_URL to this file's full HTTPS URL (e.g.
- *      https://<osticket-app>.azurewebsites.net/gw_bridge.php) and OSTICKET_BRIDGE_SECRET to the same value as
- *      GW_BRIDGE_SECRET above.
- *   4. Confirm the osTicket App Service only accepts this over HTTPS (Azure App Service does this by default
- *      unless "HTTPS Only" was turned off) -- the secret travels as a header, so it must not go over plain HTTP.
- *
- * Auth: header X-Bridge-Secret must match GW_BRIDGE_SECRET. Anything else is rejected before osTicket is touched.
- *
- * Idempotent exactly like post_update.php: the note title carries a "[gw-ai:<event_key>]" marker; a retry with
- * the same event_key posts nothing twice (safe for AMS's outbox to redeliver after a crash).
- *
- * Request  (POST, JSON body): {"number":"946493","event_key":"946493:approved","title":"..","body":"..",
- *            "attachments":[{"name":"fix.gosu","type":"text/plain","data_b64":".."}],"status":"Closed"}
- * Response (JSON): 200 {"ok":true,"entry_id":12,"already_posted":false}
- *                  4xx/5xx {"ok":false,"error":"..","retryable":bool}
- */
+"""Write back to an existing osTicket ticket (internal note, attachments, status).
 
-header('Content-Type: application/json');
+Two paths, tried in this order:
+  1. The HTTP bridge endpoint deployed on the osTicket host itself (scripts/osticket/gw_bridge.php -- see that
+     file for exactly what to deploy and where). This is the path for a deployment where osTicket runs in its
+     own App Service/VM, separate from this app (e.g. two separate Azure Web Apps): only network reachability
+     plus a shared secret are required. Configure OSTICKET_BRIDGE_URL / OSTICKET_BRIDGE_SECRET to use it.
+  2. scripts/osticket/post_update.php via a local `php` binary, for a local/dev osTicket install that lives on
+     this same machine (OSTICKET_DIR, default ~/osticket). Used only when OSTICKET_BRIDGE_URL is not set, so
+     existing local setups keep working unchanged.
 
-function respond(int $status, array $body): void {
-    http_response_code($status);
-    echo json_encode($body) . "\n";
-    exit;
-}
+    OSTICKET_WRITEBACK        off (default) | php
+    OSTICKET_WRITEBACK_CLOSE  true (default) | false   close the osTicket ticket when the app ticket is resolved
+    OSTICKET_CLOSE_STATUS     name of the status to close with (default "Closed")
+    OSTICKET_BRIDGE_URL       full HTTPS URL of gw_bridge.php on the osTicket host
+    OSTICKET_BRIDGE_SECRET    shared secret sent as X-Bridge-Secret; must match GW_BRIDGE_SECRET on that host
+    OSTICKET_DIR              osTicket folder, local-php fallback only (default ~/osticket)
+"""
+from __future__ import annotations
 
-$secret = getenv('GW_BRIDGE_SECRET') ?: '';
-if ($secret === '') respond(500, ['ok' => false, 'error' => 'GW_BRIDGE_SECRET is not configured on this server', 'retryable' => false]);
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') respond(405, ['ok' => false, 'error' => 'POST only', 'retryable' => false]);
-$given = $_SERVER['HTTP_X_BRIDGE_SECRET'] ?? '';
-if (!hash_equals($secret, $given)) respond(401, ['ok' => false, 'error' => 'unauthorized', 'retryable' => false]);
+import base64
+import json
+import os
+import subprocess
+from pathlib import Path
+from typing import Any
 
-const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+import httpx
 
-$in = json_decode(file_get_contents('php://input'), true);
-if (!is_array($in)) respond(400, ['ok' => false, 'error' => 'input is not JSON', 'retryable' => false]);
-if (!isset($in['number']) || !preg_match('/^\d{1,20}$/', (string) $in['number']))
-    respond(400, ['ok' => false, 'error' => 'invalid ticket number', 'retryable' => false]);
-if (!isset($in['event_key']) || !preg_match('/^[A-Za-z0-9:_.\-]{1,120}$/', (string) $in['event_key']))
-    respond(400, ['ok' => false, 'error' => 'invalid event_key', 'retryable' => false]);
-foreach (['title', 'body'] as $k) {
-    if (!isset($in[$k]) || !is_string($in[$k]) || trim($in[$k]) === '')
-        respond(400, ['ok' => false, 'error' => "missing $k", 'retryable' => false]);
-}
-$files = [];
-foreach (($in['attachments'] ?? []) as $a) {
-    if (!is_array($a) || empty($a['name']) || !isset($a['data_b64']))
-        respond(400, ['ok' => false, 'error' => 'bad attachment', 'retryable' => false]);
-    $name = preg_replace('/[^A-Za-z0-9._-]/', '_', basename((string) $a['name']));
-    $data = base64_decode((string) $a['data_b64'], true);
-    if ($data === false) respond(400, ['ok' => false, 'error' => "attachment $name is not valid base64", 'retryable' => false]);
-    if (strlen($data) > MAX_ATTACHMENT_BYTES) respond(400, ['ok' => false, 'error' => "attachment $name is too large", 'retryable' => false]);
-    $files[] = ['name' => $name, 'type' => $a['type'] ?? 'text/plain', 'data' => $data, 'size' => strlen($data)];
-}
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "osticket" / "post_update.php"
 
-// osTicket's own web bootstrap -- the same file index.php/open.php require; loads config, DB, classes.
-// If your osTicket version's front controller requires a different file, match that instead.
-require_once 'main.inc.php';
 
-$ticket = Ticket::lookupByNumber((string) $in['number']);
-if (!$ticket) respond(404, ['ok' => false, 'error' => 'ticket ' . $in['number'] . ' not found', 'retryable' => false]);
-$thread = $ticket->getThread();
-if (!$thread) respond(500, ['ok' => false, 'error' => 'ticket has no thread', 'retryable' => true]);
+class WritebackError(RuntimeError):
+    def __init__(self, message: str, retryable: bool = True):
+        super().__init__(message)
+        self.retryable = retryable
 
-$marker = '[gw-ai:' . $in['event_key'] . ']';
-$exists = db_result(db_query('SELECT COUNT(*) FROM ' . THREAD_ENTRY_TABLE . ' WHERE thread_id = ' . db_input($thread->getId())
-    . " AND type = 'N' AND LOCATE(" . db_input($marker) . ', title) > 0'));
-$entryId = null;
-if (!$exists) {
-    $errors = [];
-    $vars = ['title' => mb_substr($in['title'], 0, 200) . ' ' . $marker, 'note' => new TextThreadEntryBody($in['body'])];
-    if ($files) $vars['attachments'] = $files;
-    $note = $ticket->postNote($vars, $errors, (string) ($in['poster'] ?? 'Guidewire AI'), false);
-    if (!$note) respond(502, ['ok' => false, 'error' => 'osTicket refused the note: ' . json_encode($errors), 'retryable' => true]);
-    $entryId = $note->getId();
-}
 
-$result = ['ok' => true, 'entry_id' => $entryId, 'already_posted' => (bool) $exists];
-if (!empty($in['status'])) {                        // e.g. "Closed"; a failure here never undoes the note
-    $status = TicketStatus::objects()->filter(['name' => (string) $in['status']])->one();
-    $errs = [];
-    if (!$status) $result['status_error'] = 'no status named ' . $in['status'];
-    elseif (!$ticket->setStatus($status, '', $errs, false)) $result['status_error'] = $errs ? json_encode($errs) : 'status not changed';
-    else $result['status'] = $status->getName();
-}
-respond(200, $result);
+def mode() -> str:
+    return os.environ.get("OSTICKET_WRITEBACK", "off").strip().lower()
+
+
+def enabled() -> bool:
+    return mode() == "php"
+
+
+def close_on_resolve() -> bool:
+    return os.environ.get("OSTICKET_WRITEBACK_CLOSE", "true").strip().lower() not in ("0", "false", "no", "off")
+
+
+def close_status() -> str:
+    return os.environ.get("OSTICKET_CLOSE_STATUS", "Closed").strip() or "Closed"
+
+
+def attachment(name: str, content: str | bytes, content_type: str = "text/plain") -> dict[str, str]:
+    raw = content.encode("utf-8") if isinstance(content, str) else content
+    return {"name": name, "type": content_type, "data_b64": base64.b64encode(raw).decode("ascii")}
+
+
+def _post_via_bridge(url: str, secret: str, payload: dict) -> dict[str, Any]:
+    try:
+        resp = httpx.post(url, json=payload, headers={"X-Bridge-Secret": secret}, timeout=60)
+    except httpx.HTTPError as exc:
+        raise WritebackError(f"Could not reach the osTicket bridge: {exc}") from exc
+    try:
+        res = resp.json()
+    except json.JSONDecodeError:
+        raise WritebackError(f"osTicket bridge did not return JSON ({resp.status_code}): "
+                             f"{resp.text.strip()[:200]}") from None
+    if not res.get("ok"):
+        raise WritebackError(f"osTicket refused the update: {res.get('error')}",
+                             retryable=bool(res.get("retryable", resp.status_code >= 500)))
+    return res
+
+
+def _post_via_php(payload: dict) -> dict[str, Any]:
+    root = os.path.expanduser(os.environ.get("OSTICKET_DIR", "~/osticket"))
+    if not Path(root, "bootstrap.php").is_file():
+        raise WritebackError("osTicket install not found. Set OSTICKET_DIR to its folder, "
+                             "or set OSTICKET_BRIDGE_URL/OSTICKET_BRIDGE_SECRET to write back over HTTPS instead.",
+                             retryable=False)
+    try:
+        proc = subprocess.run(["php", "-d", "sendmail_path=/bin/true", str(SCRIPT), root], input=json.dumps(payload),
+                              capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired as exc:
+        raise WritebackError(f"osTicket did not answer in time: {exc}") from exc
+    except OSError as exc:
+        raise WritebackError(f"Could not run php: {exc}", retryable=False) from exc
+    try:
+        res = json.loads(proc.stdout.strip().splitlines()[-1])
+    except (IndexError, json.JSONDecodeError):
+        raise WritebackError("osTicket did not return a result: " + (proc.stderr.strip()[-200:] or "no output")) from None
+    if not res.get("ok"):
+        raise WritebackError(f"osTicket refused the update: {res.get('error')}", retryable=bool(res.get("retryable", True)))
+    return res
+
+
+def post_update(number: str, event_key: str, title: str, body: str, attachments: list[dict] | None = None,
+                status: str | None = None, poster: str = "Guidewire AI") -> dict[str, Any]:
+    """Post one internal note. Safe to call twice with the same event_key (the second call posts nothing)."""
+    payload = {"number": str(number), "event_key": event_key, "title": title, "body": body,
+              "attachments": attachments or [], "status": status, "poster": poster}
+    url = os.environ.get("OSTICKET_BRIDGE_URL", "").strip()
+    secret = os.environ.get("OSTICKET_BRIDGE_SECRET", "").strip()
+    if url and secret:
+        return _post_via_bridge(url, secret, payload)
+    return _post_via_php(payload)
