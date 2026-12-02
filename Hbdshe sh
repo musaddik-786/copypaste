@@ -1,24 +1,4 @@
-you asked this earlier 
-still open — the networking question from before: is your MySQL Flexible Server set to public access (with firewall rules)
-
-yes it is public
-
-Good — since it's public access with firewall rules, here's what to do:
-
-Add AMS Web App's outbound IPs to the MySQL firewall
-Get the IPs: Azure Portal → your AMS Web App → Settings → Networking → scroll to "Outbound IP Addresses" (or on older portal layouts: Properties page → "Outbound IP Addresses" / "Additional Outbound IP Addresses"). Copy all the IPs listed under "Possible outbound IP addresses" (not just the current "Outbound IP addresses") — Azure can rotate which of these your app actually uses if the underlying infrastructure changes, so allowing only the current ones risks a future random connection failure.
-Add them to MySQL's firewall: Azure Portal → your MySQL Flexible Server resource → Settings → Networking → under "Firewall rules", click + Add current client IP address is NOT what you want (that's your own laptop) — instead click + Add 0.0.0.0 - 0.0.0.0 is also not what you want (that's "allow all", too open). Instead, manually add one rule per outbound IP:
-Rule name: anything, e.g. ams-webapp-1
-Start IP / End IP: the same IP address (repeat for each one from step 1)
-Click Save.
-Quicker (but less locked-down) alternative
-
-If you'd rather not manage individual IP rules (e.g. because Azure may add more outbound IPs later if you scale the plan), there's a toggle on that same Networking page: "Allow public access from any Azure service within Azure to this server". Turning this on accepts connections from any Azure-hosted resource (not just yours) — simpler, but means any Azure tenant's resource could attempt to connect (they'd still need your DB username/password to get anywhere, so it's not a direct breach risk, just broader surface). Given this is an internal AMS tool, either approach is reasonable — individual IP rules are the tighter option if you want to be careful.
-
-After saving
-
-Firewall changes on Flexible Server take effect within a minute or two, no restart needed on the MySQL side. Once that's done and you've redeployed with the OSTICKET_DB_HOST/OSTICKET_DB_SSL settings from before, test the connection via:
-
-POST https://<ams-app-name>.azurewebsites.net/api/osticket/sync?dry_run=true
-
-(or just click whatever "sync" action exists in the UI) — if it returns a ticket count instead of a timeout/connection error, the networking + TLS fix both worked.
+* osticket.py
+* osticket_create.py
+* gw_bridge.php
+* osticket_write.py
