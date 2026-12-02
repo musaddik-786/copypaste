@@ -1,77 +1,24 @@
-so tell me what should i do now ? i have already deployed the application before you made all these changes what should i do should i create a zip file and deploy this again?
+you asked this earlier 
+still open — the networking question from before: is your MySQL Flexible Server set to public access (with firewall rules)
 
-Let me check how this app is actually set up to deploy (any CI/CD config) so I give you the right method instead of guessing.
+yes it is public
 
-No CI/CD pipeline is set up in this repo (no .github/workflows, no git repo even initialized locally), so you're deploying manually — most likely exactly what you're asking: zip the folder and upload it. Let me check what's actually in the UI build folder first, since that matters for what goes in the zip.
+Good — since it's public access with firewall rules, here's what to do:
 
-Checked something important first: ui/dist (the built UI) doesn't exist in your local folder — it's excluded from the repo by ui/.gitignore (same way .env is). Since your deployed site is clearly serving a working UI (your screenshot), that ui/dist folder exists on Azure right now, built during an earlier deploy — but not in your local working copy. This matters a lot for a zip deploy: if you zip up this folder as-is and upload it, you'd wipe out that built UI with nothing, and the whole site would break (API-only, no pages).
+Add AMS Web App's outbound IPs to the MySQL firewall
+Get the IPs: Azure Portal → your AMS Web App → Settings → Networking → scroll to "Outbound IP Addresses" (or on older portal layouts: Properties page → "Outbound IP Addresses" / "Additional Outbound IP Addresses"). Copy all the IPs listed under "Possible outbound IP addresses" (not just the current "Outbound IP addresses") — Azure can rotate which of these your app actually uses if the underlying infrastructure changes, so allowing only the current ones risks a future random connection failure.
+Add them to MySQL's firewall: Azure Portal → your MySQL Flexible Server resource → Settings → Networking → under "Firewall rules", click + Add current client IP address is NOT what you want (that's your own laptop) — instead click + Add 0.0.0.0 - 0.0.0.0 is also not what you want (that's "allow all", too open). Instead, manually add one rule per outbound IP:
+Rule name: anything, e.g. ams-webapp-1
+Start IP / End IP: the same IP address (repeat for each one from step 1)
+Click Save.
+Quicker (but less locked-down) alternative
 
-So before I give you exact steps, I need to know one thing:
+If you'd rather not manage individual IP rules (e.g. because Azure may add more outbound IPs later if you scale the plan), there's a toggle on that same Networking page: "Allow public access from any Azure service within Azure to this server". Turning this on accepts connections from any Azure-hosted resource (not just yours) — simpler, but means any Azure tenant's resource could attempt to connect (they'd still need your DB username/password to get anywhere, so it's not a direct breach risk, just broader surface). Given this is an internal AMS tool, either approach is reasonable — individual IP rules are the tighter option if you want to be careful.
 
-Do you have Node.js/npm installed on the machine you use to deploy (so you could rebuild the UI there before zipping), or was the UI built by someone else / a different machine originally?
-Yes, Node.js is installed here
-How did you originally deploy this app to the Azure Web App?
-Zip deploy via Azure Portal
+After saving
 
-Good — with Node installed and zip-deploy-via-portal as your method, here's the exact plan, in order.
+Firewall changes on Flexible Server take effect within a minute or two, no restart needed on the MySQL side. Once that's done and you've redeployed with the OSTICKET_DB_HOST/OSTICKET_DB_SSL settings from before, test the connection via:
 
-Part 1 — Rebuild the UI (don't skip this)
+POST https://<ams-app-name>.azurewebsites.net/api/osticket/sync?dry_run=true
 
-Since ui/dist isn't in your local folder, build it first or your zip will wipe out the working UI on Azure:
-
-npm isn't on PATH in this particular shell session, but since you confirmed Node is installed on your machine, just run these yourself in your own PowerShell window (open a fresh one, not this session, in case it needs its PATH refreshed):
-
-cd "F:\myrepo-main (4)\AMS_Applicaiton_version_1\ui"
-npm ci
-npm run build
-
-This creates ui/dist. Confirm it worked:
-
-Test-Path "F:\myrepo-main (4)\AMS_Applicaiton_version_1\ui\dist\index.html"
-
-That should print True.
-
-Part 2 — Package the app for zip deploy
-
-Don't just zip the raw folder — it'll include ui/node_modules (huge, unneeded) and must now include the freshly built ui/dist. Run this in PowerShell from the project's parent folder:
-
-$src = "F:\myrepo-main (4)\AMS_Applicaiton_version_1"
-$stage = "$env:TEMP\ams_deploy"
-if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-robocopy $src $stage /E /XD ".git" ".venv" "node_modules" /XF ".env" /NFL /NDL /NJH /NJS
-Compress-Archive -Path "$stage\*" -DestinationPath "$env:TEMP\ams_deploy.zip" -Force
-
-This copies everything except .git, .venv, node_modules, and any local .env (you don't want a local .env overriding your Azure Application Settings, and it should never be zipped up anyway), then zips it. The zip will be at:
-
-C:\Users\admin\AppData\Local\Temp\ams_deploy.zip
-Part 3 — Deploy that zip to the AMS Web App (same way as before)
-
-Azure Portal → your AMS Web App → Development Tools → Advanced Tools → Go (opens Kudu) → Tools → Zip Push Deploy → drag ams_deploy.zip onto the page. It extracts and restarts the app automatically.
-
-Part 4 — Deploy the bridge file to the osTicket Web App (separate, much smaller step)
-
-This one's just a single file, no zip needed:
-
-Azure Portal → your osTicket Web App → Development Tools → Advanced Tools → Go (opens Kudu for that app) → Debug console → CMD (or Bash) → navigate to site/wwwroot (the same folder osTicket's index.php is in) → drag gw_bridge.php from your local scripts/osticket/gw_bridge.php into that folder listing in the browser.
-
-Part 5 — Application Settings (both apps), if not already done
-
-On AMS Web App → Configuration → Application settings:
-
-OSTICKET_DB_HOST = your MySQL Flexible Server hostname
-OSTICKET_DB_SSL = true
-OSTICKET_API_KEY = (the osTicket API key you created earlier)
-OSTICKET_BRIDGE_URL = https://<osticket-app-name>.azurewebsites.net/gw_bridge.php
-OSTICKET_BRIDGE_SECRET = a long random string you invent
-
-On osTicket Web App → Configuration → Application settings:
-
-GW_BRIDGE_SECRET = the exact same string as OSTICKET_BRIDGE_SECRET above
-
-Click Save on each — that alone restarts the app.
-
-Part 6 — Verify it worked
-Open https://<ams-app-name>.azurewebsites.net/health → should return {"status":"ok"}.
-Open the AMS site, go to L0 self-service chat, try "Create ticket" again — should no longer show "osTicket install not found."
-Resolve a test ticket through the L1/L2/L3 workbench and check the ticket in osTicket itself for the internal note.
-If anything fails, check Log stream (Monitoring → Log stream) on whichever app is misbehaving — it'll show the Python/PHP error directly.
+(or just click whatever "sync" action exists in the UI) — if it returns a ticket count instead of a timeout/connection error, the networking + TLS fix both worked.
