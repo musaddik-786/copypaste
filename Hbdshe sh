@@ -1,194 +1,82 @@
-"""Sync tickets from osTicket (source of truth) into Postgres `ticket_records`.
+"""Create a ticket in osTicket.
 
-osTicket's HTTP API is create-only, so we read its MySQL database directly with a
-read-only user. Each osTicket ticket becomes one ticket_records row (record_id =
-'osticket-<ticket_id>'). Re-running is safe: title/body/priority/status are refreshed,
-but AI tagging and curation fields on existing rows are never overwritten.
+Two paths, tried in this order:
+  1. osTicket's own HTTP API (POST {OSTICKET_URL}/api/tickets.json) when OSTICKET_API_KEY is set.
+     Works across hosts -- the only requirement is network reachability, so this is the path for a
+     deployment where osTicket runs in its own App Service/VM, separate from this app (e.g. Azure).
+     Configure the key in osTicket Admin Panel > Manage > API Keys, restricted to this app's outbound
+     IP address(es). The help-topic lookup for `topic` reuses the read-only MySQL connection already
+     used for sync (OSTICKET_DB_*); if that is not reachable the ticket is still created, just untopic'd.
+  2. scripts/osticket/create_ticket.php via a local `php` binary, for a local/dev osTicket install that
+     lives on this same machine (OSTICKET_DIR, default ~/osticket). Used only when OSTICKET_API_KEY is
+     not set, so existing local setups keep working unchanged.
 """
-import html, json, os, re, ssl, time
-import pymysql
-import psycopg
-from psycopg.types.json import Jsonb
+import html
+import json
+import os
+import subprocess
+from pathlib import Path
+
+import httpx
+
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "osticket" / "create_ticket.php"
 
 
-def _mysql_ssl():
-    """TLS context for pymysql. Azure Database for MySQL (Flexible Server) requires a TLS connection by
-    default -- without this, connecting to it fails even with the right host/user/password. Set
-    OSTICKET_DB_SSL=false only for a plain local MySQL that has no TLS at all (e.g. local dev).
-    OSTICKET_DB_SSL_CA, if set, verifies the server certificate against that CA bundle; otherwise the
-    connection is encrypted but the certificate is not verified (fine for Azure's own managed endpoint,
-    reached directly rather than through an untrusted network)."""
-    if os.environ.get("OSTICKET_DB_SSL", "true").strip().lower() in ("0", "false", "no", "off"):
+class TicketCreateError(RuntimeError):
+    pass
+
+
+def _topic_id(topic: str | None) -> int | None:
+    """Best-effort help-topic id lookup. Never raises: an unmatched/unreachable topic just means no topicId."""
+    if not topic or not os.environ.get("OSTICKET_DB_USER"):
         return None
-    ca = os.environ.get("OSTICKET_DB_SSL_CA", "").strip()
-    ctx = ssl.create_default_context(cafile=ca or None)
-    if not ca:
-        ctx.check_hostname = False
-        ctx.verify_mode = ssl.CERT_NONE
-    return ctx
+    try:
+        from app.services.osticket import mysql_connect
+        with mysql_connect() as conn, conn.cursor() as cur:
+            cur.execute("SELECT topic_id FROM ost_help_topic WHERE topic = %s LIMIT 1", (topic,))
+            row = cur.fetchone()
+            return int(row["topic_id"]) if row else None
+    except Exception:
+        return None
 
 
-def mysql_connect() -> pymysql.connections.Connection:
-    return pymysql.connect(host=os.environ.get("OSTICKET_DB_HOST", "127.0.0.1"),
-                           port=int(os.environ.get("OSTICKET_DB_PORT", "3306")),
-                           user=os.environ["OSTICKET_DB_USER"], password=os.environ["OSTICKET_DB_PASSWORD"],
-                           database=os.environ.get("OSTICKET_DB_NAME", "osticket"),
-                           ssl=_mysql_ssl(), cursorclass=pymysql.cursors.DictCursor)
-
-# osTicket priority_id -> severity (we use osTicket's own priority names everywhere)
-SEVERITY = {"1": "Low", "2": "Normal", "3": "High", "4": "Emergency"}
-MODULES = {"PolicyCenter", "ClaimCenter", "BillingCenter", "ContactManager",
-           "Rating/Gosu", "IntegrationGateway", "DigitalPortal", "DataPlatform"}
-# ticket_records requires module/category. Until the AI tagger runs, rows get these
-# placeholders and curation_status='NeedsRetag' so they are easy to find and re-tag.
-PLACEHOLDER_MODULE, PLACEHOLDER_CATEGORY = "DigitalPortal", "ConfigurationError"
-
-SQL = """
-SELECT t.ticket_id, t.number, t.created, t.closed, t.updated, s.name AS status,
-       c.subject, c.priority AS priority_id, p.priority AS priority_name,
-       h.topic, tm.name AS team,
-       (SELECT e.body FROM ost_thread_entry e JOIN ost_thread th ON th.id = e.thread_id
-         WHERE th.object_id = t.ticket_id AND th.object_type = 'T' AND e.type = 'M'
-         ORDER BY e.id LIMIT 1) AS body
-FROM ost_ticket t
-JOIN ost_ticket_status s ON s.id = t.status_id
-LEFT JOIN ost_ticket__cdata c ON c.ticket_id = t.ticket_id
-LEFT JOIN ost_ticket_priority p ON p.priority_id = c.priority
-LEFT JOIN ost_help_topic h ON h.topic_id = t.topic_id
-LEFT JOIN ost_team tm ON tm.team_id = t.team_id
-ORDER BY t.ticket_id"""
-
-UPSERT = """
-INSERT INTO ticket_records
- (record_id, source_ref_id, module, category, severity, tagging_confidence, tagging_reasoning,
-  title, raw_text, event_date, source_url, source_metadata, curation_status, ingested_at)
-VALUES (%(record_id)s, %(number)s, %(module)s, %(category)s, %(severity)s, 0,
-  'Synced from osTicket; not yet tagged', %(title)s, %(body)s, %(event_date)s, %(url)s,
-  %(meta)s, 'NeedsRetag', now())
-ON CONFLICT (record_id) DO UPDATE SET
-  source_ref_id = EXCLUDED.source_ref_id, title = EXCLUDED.title, raw_text = EXCLUDED.raw_text, severity = EXCLUDED.severity,
-  event_date = EXCLUDED.event_date, source_url = EXCLUDED.source_url,
-  source_metadata = EXCLUDED.source_metadata, upserted_at = now()
-RETURNING (xmax = 0) AS inserted"""
+def _create_via_api(name: str, email: str, subject: str, message: str, topic: str | None, base: str, key: str) -> str:
+    payload = {"alert": False, "autorespond": False, "source": "API", "name": name, "email": email,
+              "subject": subject, "message": f"<p>{html.escape(message)}</p>"}
+    topic_id = _topic_id(topic)
+    if topic_id:
+        payload["topicId"] = topic_id
+    try:
+        resp = httpx.post(f"{base}/api/tickets.json", json=payload, headers={"X-API-Key": key}, timeout=30)
+    except httpx.HTTPError as exc:
+        raise TicketCreateError(f"Could not reach osTicket at {base}: {exc}") from exc
+    if resp.status_code != 201:
+        raise TicketCreateError(f"osTicket refused the ticket ({resp.status_code}): {resp.text.strip()[:300]}")
+    return resp.text.strip()
 
 
-def _clean(body: str | None) -> str:
-    text = re.sub(r"<br\s*/?>|</p>", "\n", body or "")
-    return html.unescape(re.sub(r"<[^>]+>", "", text)).strip()
+def _create_via_php(name: str, email: str, subject: str, message: str, topic: str | None) -> str:
+    root = os.path.expanduser(os.environ.get("OSTICKET_DIR", "~/osticket"))
+    if not Path(root, "bootstrap.php").is_file():
+        raise TicketCreateError("osTicket install not found. Set OSTICKET_DIR to its folder, "
+                                "or set OSTICKET_API_KEY to create tickets over osTicket's HTTP API instead.")
+    payload = json.dumps({"name": name, "email": email, "subject": subject, "message": message, "topic": topic or ""})
+    try:
+        proc = subprocess.run(["php", str(SCRIPT), root], input=payload, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise TicketCreateError(f"Could not run php: {exc}") from exc
+    try:
+        res = json.loads(proc.stdout.strip().splitlines()[-1])
+    except (IndexError, json.JSONDecodeError):
+        raise TicketCreateError("osTicket did not return a result") from None
+    if not res.get("ok"):
+        raise TicketCreateError(f"osTicket refused the ticket: {res.get('error')}")
+    return res["number"]
 
 
-def fetch_osticket_tickets() -> list[dict]:
-    with mysql_connect() as conn, conn.cursor() as cur:
-        cur.execute(SQL)
-        return cur.fetchall()
-
-
-def _to_row(t: dict) -> dict:
-    base = os.environ.get("OSTICKET_URL", "").rstrip("/")
-    topic = t["topic"] or ""
-    meta = {"source": "osticket", "osticket_ticket_id": t["ticket_id"], "status": t["status"],
-            "priority": (t["priority_name"] or "normal").title(), "assignee_team": t["team"],
-            "created_at": t["created"].isoformat(), "help_topic": topic,
-            "closed_at": t["closed"].isoformat() if t["closed"] else None}
-    return {"record_id": f"osticket-{t['ticket_id']}", "number": t["number"],
-            "module": topic if topic in MODULES else PLACEHOLDER_MODULE,
-            "category": PLACEHOLDER_CATEGORY,
-            "severity": SEVERITY.get(str(t["priority_id"]), "Normal"),
-            "title": t["subject"] or f"osTicket #{t['number']}",
-            "body": _clean(t["body"]) or t["subject"] or "(no body)",
-            "event_date": t["created"].date(),
-            "url": f"{base}/scp/tickets.php?id={t['ticket_id']}" if base else None,
-            "meta": Jsonb(meta)}
-
-
-def _mark_removed(c, live_ids: list[str]) -> int:
-    """Soft-delete synced rows whose osTicket ticket no longer exists.
-
-    Rows are flagged (source_metadata.removed = true), not deleted, and every read path
-    filters them out. A ticket that reappears is un-flagged by the next upsert. Skipped
-    when osTicket returned nothing, so an empty/misconfigured source cannot hide everything.
-    """
-    if not live_ids:
-        return 0
-    return c.execute("""UPDATE ticket_records
-        SET source_metadata = COALESCE(source_metadata, '{}'::jsonb)
-                              || jsonb_build_object('removed', true, 'removed_at', now()::text),
-            upserted_at = now()
-        WHERE record_id LIKE 'osticket-%%' AND NOT (record_id = ANY(%s))
-          AND COALESCE(source_metadata ->> 'removed', 'false') <> 'true'""", (live_ids,)).rowcount
-
-
-PENDING_TAG_SQL = """
-SELECT record_id, title, raw_text, source_metadata ->> 'help_topic' AS topic FROM ticket_records
-WHERE record_id LIKE 'osticket-%%' AND curation_status = 'NeedsRetag' AND tagging_confidence = 0
-  AND COALESCE(source_metadata ->> 'removed', 'false') <> 'true'
-ORDER BY ingested_at DESC LIMIT %s"""
-
-# Only rows still untagged are touched; the guard makes a concurrent or repeated run harmless. Tagged rows go to
-# PendingReview, never to an approved status: approved rows are embedded and served by similar-ticket search.
-TAG_UPDATE = """
-UPDATE ticket_records SET module = %(module)s, category = %(category)s, tagging_confidence = %(confidence)s,
-  tagging_reasoning = %(reasoning)s, curation_status = 'PendingReview', upserted_at = now()
-WHERE record_id = %(record_id)s AND curation_status = 'NeedsRetag' AND tagging_confidence = 0"""
-
-_RETRY: dict[str, tuple[int, float]] = {}   # record_id -> (failures, next attempt time): a bad ticket must not hit the model every sync
-MAX_BACKOFF = 3600
-
-
-def autotag_enabled() -> bool:
-    return os.environ.get("OSTICKET_AUTOTAG", "true").strip().lower() not in ("0", "false", "no", "off")
-
-
-def tag_pending(pg_conn_factory, tagger=None, limit: int | None = None, now=time.time) -> dict:
-    """Tag untagged synced tickets one at a time. A failure on one ticket leaves it untouched for a later cycle."""
-    if tagger is None:
-        from app.services.ticket_tagger import tag_ticket as tagger
-    limit = limit if limit is not None else int(os.environ.get("OSTICKET_TAG_BATCH", "10"))
-    with pg_conn_factory() as c:
-        pending = c.execute(PENDING_TAG_SQL, (limit,)).fetchall()
-    tagged = failed = skipped = 0
-    errors: list[str] = []
-    for row in pending:
-        fails, next_at = _RETRY.get(row["record_id"], (0, 0.0))
-        if now() < next_at:
-            skipped += 1
-            continue
-        try:
-            tags = tagger(row["title"], row["raw_text"], row["topic"])
-            with pg_conn_factory() as c:
-                c.execute(TAG_UPDATE, {**tags, "record_id": row["record_id"]})
-            _RETRY.pop(row["record_id"], None)
-            tagged += 1
-        except Exception as exc:
-            fails += 1
-            _RETRY[row["record_id"]] = (fails, now() + min(60 * 2 ** (fails - 1), MAX_BACKOFF))
-            failed += 1
-            errors.append(f"{row['record_id']}: {type(exc).__name__}: {str(exc)[:160]}")
-    return {"tagged": tagged, "tag_failed": failed, "tag_skipped": skipped, "tag_errors": errors[:5]}
-
-
-def sync(pg_conn_factory, dry_run: bool = False, tagger=None, autotag: bool | None = None) -> dict:
-    rows = [_to_row(t) for t in fetch_osticket_tickets()]
-    if dry_run:
-        return {"found": len(rows), "inserted": 0, "updated": 0, "dry_run": True, "removed": 0,
-                "sample": [{k: v for k, v in r.items() if k != "meta"} for r in rows[:3]]}
-    inserted = updated = 0
-    with pg_conn_factory() as c:
-        for r in rows:
-            if c.execute(UPSERT, r).fetchone()["inserted"]:
-                inserted += 1
-            else:
-                updated += 1
-        removed = _mark_removed(c, [r["record_id"] for r in rows])
-    result = {"found": len(rows), "inserted": inserted, "updated": updated, "removed": removed, "dry_run": False}
-    if autotag if autotag is not None else autotag_enabled():
-        result.update(tag_pending(pg_conn_factory, tagger))   # after the sync transaction: a model failure never loses a sync
-    return result
-
-
-if __name__ == "__main__":  # python -m app.services.osticket [--dry-run]
-    import sys
-    from dotenv import load_dotenv
-    load_dotenv()
-    from app.routers.tickets import get_conn
-    print(json.dumps(sync(get_conn, "--dry-run" in sys.argv), indent=2, default=str))
+def create_ticket(name: str, email: str, subject: str, message: str, topic: str | None) -> str:
+    base = os.environ.get("OSTICKET_URL", "").strip().rstrip("/")
+    key = os.environ.get("OSTICKET_API_KEY", "").strip()
+    if base and key:
+        return _create_via_api(name, email, subject, message, topic, base, key)
+    return _create_via_php(name, email, subject, message, topic)
