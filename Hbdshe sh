@@ -1,71 +1,18 @@
-# Copy to .env and fill in. Never commit .env.
-# Postgres (backend + UI API read PG_*; retrieval_agent reads AZURE_PG_* -- keep both equal until unified)
-PG_HOST=
-PG_PORT=5432
-PG_DATABASE=
-PG_USER=
-PG_PASSWORD=
-PG_SSLMODE=require
-AZURE_PG_HOST=
-AZURE_PG_PORT=5432
-AZURE_PG_DATABASE=
-AZURE_PG_USER=
-AZURE_PG_PASSWORD=
-AZURE_PG_SSLMODE=require
-# Azure OpenAI
-AZURE_OPENAI_API_KEY=
-AZURE_OPENAI_ENDPOINT=
-AZURE_OPENAI_API_VERSION=
-AZURE_OPENAI_CHAT_DEPLOYMENT=
-AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME=   # backend; must support dimensions=1536
-AZURE_OPENAI_EMBEDDING_DEPLOYMENT=        # retrieval_agent (same deployment)
-EMBEDDING_DIMENSIONS=1536
-KB_EMBEDDING_DIMENSIONS=3072
-# osTicket (source of truth for tickets); in Azure set OSTICKET_URL as a Web App setting
-# so the New Ticket link uses the configured URL at runtime.
-OSTICKET_URL=http://127.0.0.1:8081
-# API key for creating tickets from L0 self-service over osTicket's HTTP API (Admin Panel > Manage > API Keys,
-# restricted to this app's outbound IP). Required when osTicket runs on a different host/App Service than this
-# app (e.g. Azure, each in its own Web App) -- without it, ticket creation falls back to a local php/OSTICKET_DIR
-# install, which only works when both apps share one filesystem.
-OSTICKET_API_KEY=
-# Azure Database for MySQL (Flexible Server): use its real hostname, e.g. <server-name>.mysql.database.azure.com
-# (Azure Portal > that MySQL resource > Overview > "Server name"), not 127.0.0.1 -- that default only applies to
-# a MySQL server on the very same machine as this app, which is not the case when osTicket's database is its own
-# Azure resource. The AMS Web App's outbound IPs (or its VNet) must be allowed through that server's firewall/
-# networking settings, or the connection will time out regardless of these values.
-OSTICKET_DB_HOST=127.0.0.1
-OSTICKET_DB_PORT=3306
-OSTICKET_DB_NAME=osticket
-OSTICKET_DB_USER=
-OSTICKET_DB_PASSWORD=
-# Azure Database for MySQL requires TLS by default; leave this on unless connecting to a plain local MySQL with
-# no TLS at all. OSTICKET_DB_SSL_CA (path to a CA bundle) verifies the server certificate; left blank, the
-# connection is still encrypted but the certificate isn't verified.
-OSTICKET_DB_SSL=true
-OSTICKET_DB_SSL_CA=
-OSTICKET_SYNC_INTERVAL=60
-# Tag new osTicket tickets (module + category) after each sync, using the same classifier as historical tickets
-OSTICKET_AUTOTAG=true
-OSTICKET_TAG_BATCH=10
-# Write back to osTicket (internal notes, attachments, close). off | php
-OSTICKET_WRITEBACK=off
-OSTICKET_WRITEBACK_CLOSE=true
-OSTICKET_CLOSE_STATUS=Closed
-# Preferred when osTicket runs on a different host/App Service than this app (e.g. two separate Azure Web Apps):
-# deploy scripts/osticket/gw_bridge.php to the osTicket web root, then point this app at it over HTTPS.
-OSTICKET_BRIDGE_URL=
-OSTICKET_BRIDGE_SECRET=
-# Local/dev fallback only, used when OSTICKET_BRIDGE_URL is not set: needs php and the osTicket files on this
-# same machine.
-OSTICKET_DIR=~/osticket
-# Serve cards that are not yet SME-approved (demos only). Default: only approved cards are used.
-KB_SERVE_DRAFT=false
+The real code gap I found while checking this: pymysql.connect() in osticket.py and osticket_create.py never requested TLS. Azure Database for MySQL Flexible Server requires TLS by default, so even with the correct hostname, the connection would still fail.
 
-# Hand the approved requirement document to the AI-in-SDLC team through an Azure Blob container (off by default).
-# Upload happens only when an L3 fix is APPROVED. Set exactly one of the two credentials; keep real values in .env only.
-REQUIREMENT_BLOB=off
-REQUIREMENT_BLOB_CONTAINER=requirements
-REQUIREMENT_BLOB_PREFIX=requirements
-AZURE_STORAGE_CONNECTION_STRING=
-AZURE_STORAGE_ACCOUNT_URL=
+Code changes:
+
+Added mysql_connect() + _mysql_ssl() in osticket.py — enables TLS by default, with an optional OSTICKET_DB_SSL_CA for full certificate verification, and OSTICKET_DB_SSL=false escape hatch for a non-TLS local MySQL.
+fetch_osticket_tickets() and osticket_create.py's topic lookup now both go through this one shared helper instead of duplicating the raw connection logic.
+What you need to set in your real .env / Azure App Settings
+Variable	Value
+OSTICKET_DB_HOST	Your MySQL Flexible Server's hostname — Azure Portal → that MySQL resource → Overview → "Server name" (looks like <name>.mysql.database.azure.com)
+OSTICKET_DB_SSL	leave as true (new default)
+One networking thing to check
+
+Even with the right hostname + TLS, the connection will time out unless the MySQL server's firewall/networking allows the AMS Web App to reach it:
+
+If the MySQL server uses public access — add the AMS Web App's outbound IP addresses (Azure Portal → AMS Web App → Properties → "Outbound IP Addresses") to the MySQL server's Networking → Firewall rules, or enable "Allow public access from any Azure service" there.
+If it uses private access (VNet) — the AMS Web App needs VNet integration into that same (or a peered) virtual network.
+
+Which networking mode is your MySQL Flexible Server using — public access with firewall rules, or private VNet access?
