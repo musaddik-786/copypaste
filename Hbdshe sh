@@ -1,18 +1,16 @@
-The real code gap I found while checking this: pymysql.connect() in osticket.py and osticket_create.py never requested TLS. Azure Database for MySQL Flexible Server requires TLS by default, so even with the correct hostname, the connection would still fail.
+I have environment variables in webapp added in azure portal for bith the applications of web app os ticket as well as the AMS application I missed to tell you that
 
-Code changes:
+Good — that's the right way to do it (matches what the README already recommends: "Set .env keys as App Service settings"), and it doesn't change anything I said. Azure injects those Application Settings as real process environment variables before the app starts, and app/main.py's load_dotenv(..., override=False) is written to never clobber an existing env var, so Portal-set values always win over any .env file — exactly what you want in production.
 
-Added mysql_connect() + _mysql_ssl() in osticket.py — enables TLS by default, with an optional OSTICKET_DB_SSL_CA for full certificate verification, and OSTICKET_DB_SSL=false escape hatch for a non-TLS local MySQL.
-fetch_osticket_tickets() and osticket_create.py's topic lookup now both go through this one shared helper instead of duplicating the raw connection logic.
-What you need to set in your real .env / Azure App Settings
-Variable	Value
-OSTICKET_DB_HOST	Your MySQL Flexible Server's hostname — Azure Portal → that MySQL resource → Overview → "Server name" (looks like <name>.mysql.database.azure.com)
-OSTICKET_DB_SSL	leave as true (new default)
-One networking thing to check
+So the open items are unchanged, just confirming the mechanism:
 
-Even with the right hostname + TLS, the connection will time out unless the MySQL server's firewall/networking allows the AMS Web App to reach it:
+On the AMS Web App → Configuration → Application settings, make sure these are set (real values, not what's in sample.env):
+OSTICKET_DB_HOST → your MySQL Flexible Server's actual hostname (not 127.0.0.1)
+OSTICKET_DB_SSL=true (new default, but set explicitly to be safe until you redeploy this code)
+OSTICKET_API_KEY (ticket creation fix)
+OSTICKET_BRIDGE_URL / OSTICKET_BRIDGE_SECRET (write-back fix)
+On the osTicket Web App → Configuration → Application settings:
+GW_BRIDGE_SECRET (same value as OSTICKET_BRIDGE_SECRET above)
+Still open — the networking question from before: is your MySQL Flexible Server set to public access (with firewall rules) or private access (VNet)? That determines whether you need to add the AMS Web App's outbound IPs to a firewall rule, or set up VNet integration.
 
-If the MySQL server uses public access — add the AMS Web App's outbound IP addresses (Azure Portal → AMS Web App → Properties → "Outbound IP Addresses") to the MySQL server's Networking → Firewall rules, or enable "Allow public access from any Azure service" there.
-If it uses private access (VNet) — the AMS Web App needs VNet integration into that same (or a peered) virtual network.
-
-Which networking mode is your MySQL Flexible Server using — public access with firewall rules, or private VNet access?
+Have you deployed the code changes yet, or do you want to confirm the networking setup first before redeploying?
