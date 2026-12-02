@@ -1,82 +1,71 @@
-"""Create a ticket in osTicket.
+# Copy to .env and fill in. Never commit .env.
+# Postgres (backend + UI API read PG_*; retrieval_agent reads AZURE_PG_* -- keep both equal until unified)
+PG_HOST=
+PG_PORT=5432
+PG_DATABASE=
+PG_USER=
+PG_PASSWORD=
+PG_SSLMODE=require
+AZURE_PG_HOST=
+AZURE_PG_PORT=5432
+AZURE_PG_DATABASE=
+AZURE_PG_USER=
+AZURE_PG_PASSWORD=
+AZURE_PG_SSLMODE=require
+# Azure OpenAI
+AZURE_OPENAI_API_KEY=
+AZURE_OPENAI_ENDPOINT=
+AZURE_OPENAI_API_VERSION=
+AZURE_OPENAI_CHAT_DEPLOYMENT=
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME=   # backend; must support dimensions=1536
+AZURE_OPENAI_EMBEDDING_DEPLOYMENT=        # retrieval_agent (same deployment)
+EMBEDDING_DIMENSIONS=1536
+KB_EMBEDDING_DIMENSIONS=3072
+# osTicket (source of truth for tickets); in Azure set OSTICKET_URL as a Web App setting
+# so the New Ticket link uses the configured URL at runtime.
+OSTICKET_URL=http://127.0.0.1:8081
+# API key for creating tickets from L0 self-service over osTicket's HTTP API (Admin Panel > Manage > API Keys,
+# restricted to this app's outbound IP). Required when osTicket runs on a different host/App Service than this
+# app (e.g. Azure, each in its own Web App) -- without it, ticket creation falls back to a local php/OSTICKET_DIR
+# install, which only works when both apps share one filesystem.
+OSTICKET_API_KEY=
+# Azure Database for MySQL (Flexible Server): use its real hostname, e.g. <server-name>.mysql.database.azure.com
+# (Azure Portal > that MySQL resource > Overview > "Server name"), not 127.0.0.1 -- that default only applies to
+# a MySQL server on the very same machine as this app, which is not the case when osTicket's database is its own
+# Azure resource. The AMS Web App's outbound IPs (or its VNet) must be allowed through that server's firewall/
+# networking settings, or the connection will time out regardless of these values.
+OSTICKET_DB_HOST=127.0.0.1
+OSTICKET_DB_PORT=3306
+OSTICKET_DB_NAME=osticket
+OSTICKET_DB_USER=
+OSTICKET_DB_PASSWORD=
+# Azure Database for MySQL requires TLS by default; leave this on unless connecting to a plain local MySQL with
+# no TLS at all. OSTICKET_DB_SSL_CA (path to a CA bundle) verifies the server certificate; left blank, the
+# connection is still encrypted but the certificate isn't verified.
+OSTICKET_DB_SSL=true
+OSTICKET_DB_SSL_CA=
+OSTICKET_SYNC_INTERVAL=60
+# Tag new osTicket tickets (module + category) after each sync, using the same classifier as historical tickets
+OSTICKET_AUTOTAG=true
+OSTICKET_TAG_BATCH=10
+# Write back to osTicket (internal notes, attachments, close). off | php
+OSTICKET_WRITEBACK=off
+OSTICKET_WRITEBACK_CLOSE=true
+OSTICKET_CLOSE_STATUS=Closed
+# Preferred when osTicket runs on a different host/App Service than this app (e.g. two separate Azure Web Apps):
+# deploy scripts/osticket/gw_bridge.php to the osTicket web root, then point this app at it over HTTPS.
+OSTICKET_BRIDGE_URL=
+OSTICKET_BRIDGE_SECRET=
+# Local/dev fallback only, used when OSTICKET_BRIDGE_URL is not set: needs php and the osTicket files on this
+# same machine.
+OSTICKET_DIR=~/osticket
+# Serve cards that are not yet SME-approved (demos only). Default: only approved cards are used.
+KB_SERVE_DRAFT=false
 
-Two paths, tried in this order:
-  1. osTicket's own HTTP API (POST {OSTICKET_URL}/api/tickets.json) when OSTICKET_API_KEY is set.
-     Works across hosts -- the only requirement is network reachability, so this is the path for a
-     deployment where osTicket runs in its own App Service/VM, separate from this app (e.g. Azure).
-     Configure the key in osTicket Admin Panel > Manage > API Keys, restricted to this app's outbound
-     IP address(es). The help-topic lookup for `topic` reuses the read-only MySQL connection already
-     used for sync (OSTICKET_DB_*); if that is not reachable the ticket is still created, just untopic'd.
-  2. scripts/osticket/create_ticket.php via a local `php` binary, for a local/dev osTicket install that
-     lives on this same machine (OSTICKET_DIR, default ~/osticket). Used only when OSTICKET_API_KEY is
-     not set, so existing local setups keep working unchanged.
-"""
-import html
-import json
-import os
-import subprocess
-from pathlib import Path
-
-import httpx
-
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "osticket" / "create_ticket.php"
-
-
-class TicketCreateError(RuntimeError):
-    pass
-
-
-def _topic_id(topic: str | None) -> int | None:
-    """Best-effort help-topic id lookup. Never raises: an unmatched/unreachable topic just means no topicId."""
-    if not topic or not os.environ.get("OSTICKET_DB_USER"):
-        return None
-    try:
-        from app.services.osticket import mysql_connect
-        with mysql_connect() as conn, conn.cursor() as cur:
-            cur.execute("SELECT topic_id FROM ost_help_topic WHERE topic = %s LIMIT 1", (topic,))
-            row = cur.fetchone()
-            return int(row["topic_id"]) if row else None
-    except Exception:
-        return None
-
-
-def _create_via_api(name: str, email: str, subject: str, message: str, topic: str | None, base: str, key: str) -> str:
-    payload = {"alert": False, "autorespond": False, "source": "API", "name": name, "email": email,
-              "subject": subject, "message": f"<p>{html.escape(message)}</p>"}
-    topic_id = _topic_id(topic)
-    if topic_id:
-        payload["topicId"] = topic_id
-    try:
-        resp = httpx.post(f"{base}/api/tickets.json", json=payload, headers={"X-API-Key": key}, timeout=30)
-    except httpx.HTTPError as exc:
-        raise TicketCreateError(f"Could not reach osTicket at {base}: {exc}") from exc
-    if resp.status_code != 201:
-        raise TicketCreateError(f"osTicket refused the ticket ({resp.status_code}): {resp.text.strip()[:300]}")
-    return resp.text.strip()
-
-
-def _create_via_php(name: str, email: str, subject: str, message: str, topic: str | None) -> str:
-    root = os.path.expanduser(os.environ.get("OSTICKET_DIR", "~/osticket"))
-    if not Path(root, "bootstrap.php").is_file():
-        raise TicketCreateError("osTicket install not found. Set OSTICKET_DIR to its folder, "
-                                "or set OSTICKET_API_KEY to create tickets over osTicket's HTTP API instead.")
-    payload = json.dumps({"name": name, "email": email, "subject": subject, "message": message, "topic": topic or ""})
-    try:
-        proc = subprocess.run(["php", str(SCRIPT), root], input=payload, capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise TicketCreateError(f"Could not run php: {exc}") from exc
-    try:
-        res = json.loads(proc.stdout.strip().splitlines()[-1])
-    except (IndexError, json.JSONDecodeError):
-        raise TicketCreateError("osTicket did not return a result") from None
-    if not res.get("ok"):
-        raise TicketCreateError(f"osTicket refused the ticket: {res.get('error')}")
-    return res["number"]
-
-
-def create_ticket(name: str, email: str, subject: str, message: str, topic: str | None) -> str:
-    base = os.environ.get("OSTICKET_URL", "").strip().rstrip("/")
-    key = os.environ.get("OSTICKET_API_KEY", "").strip()
-    if base and key:
-        return _create_via_api(name, email, subject, message, topic, base, key)
-    return _create_via_php(name, email, subject, message, topic)
+# Hand the approved requirement document to the AI-in-SDLC team through an Azure Blob container (off by default).
+# Upload happens only when an L3 fix is APPROVED. Set exactly one of the two credentials; keep real values in .env only.
+REQUIREMENT_BLOB=off
+REQUIREMENT_BLOB_CONTAINER=requirements
+REQUIREMENT_BLOB_PREFIX=requirements
+AZURE_STORAGE_CONNECTION_STRING=
+AZURE_STORAGE_ACCOUNT_URL=
