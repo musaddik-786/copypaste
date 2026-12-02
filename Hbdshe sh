@@ -1,16 +1,37 @@
-I have environment variables in webapp added in azure portal for bith the applications of web app os ticket as well as the AMS application I missed to tell you that
+OSTICKET_BRIDGE_URL / OSTICKET_BRIDGE_SECRET
 
-Good — that's the right way to do it (matches what the README already recommends: "Set .env keys as App Service settings"), and it doesn't change anything I said. Azure injects those Application Settings as real process environment variables before the app starts, and app/main.py's load_dotenv(..., override=False) is written to never clobber an existing env var, so Portal-set values always win over any .env file — exactly what you want in production.
+I am not able to understand what is this ?
 
-So the open items are unchanged, just confirming the mechanism:
+Let me explain this in plain terms.
 
-On the AMS Web App → Configuration → Application settings, make sure these are set (real values, not what's in sample.env):
-OSTICKET_DB_HOST → your MySQL Flexible Server's actual hostname (not 127.0.0.1)
-OSTICKET_DB_SSL=true (new default, but set explicitly to be safe until you redeploy this code)
-OSTICKET_API_KEY (ticket creation fix)
-OSTICKET_BRIDGE_URL / OSTICKET_BRIDGE_SECRET (write-back fix)
-On the osTicket Web App → Configuration → Application settings:
-GW_BRIDGE_SECRET (same value as OSTICKET_BRIDGE_SECRET above)
-Still open — the networking question from before: is your MySQL Flexible Server set to public access (with firewall rules) or private access (VNet)? That determines whether you need to add the AMS Web App's outbound IPs to a firewall rule, or set up VNet integration.
+The problem it solves
 
-Have you deployed the code changes yet, or do you want to confirm the networking setup first before redeploying?
+When a support agent resolves a ticket in your AMS app (approves an L3 fix, closes a ticket, etc.), AMS wants to post a note back into osTicket — e.g. "This was resolved with a config change, see attached script" — so the resolution is visible inside osTicket, not just in AMS.
+
+The old code tried to do that by literally running PHP code on the AMS server, pointing at osTicket's files on a local folder. That can't work for you because osTicket lives in a separate Azure Web App — different machine entirely. There's no folder for AMS to "point at."
+
+The fix: a small messenger file
+
+So instead, I wrote one small PHP file — gw_bridge.php — that you deploy inside osTicket's own Web App (alongside its existing files). Think of it as a mailbox slot added to osTicket's front door:
+
+AMS sends it an HTTP request (like visiting a URL, but with data attached) saying "ticket #946493, post this note."
+gw_bridge.php receives that request, runs on the osTicket server where it already has access to osTicket's database/files, and posts the note using osTicket's own internal functions.
+What the two variables actually are
+Variable	What it is	Where it goes
+OSTICKET_BRIDGE_URL	The web address of that mailbox slot — literally the URL where gw_bridge.php ends up once deployed. Something like https://your-osticket-app.azurewebsites.net/gw_bridge.php	Set on the AMS Web App (so AMS knows where to send the request)
+OSTICKET_BRIDGE_SECRET	A password, basically. Since gw_bridge.php is a public URL, anyone who finds it could post fake notes into your tickets unless it checks for a secret first. You invent any long random string and put the same string in two places.	Set on both Web Apps — as OSTICKET_BRIDGE_SECRET on AMS, and as GW_BRIDGE_SECRET on osTicket (note the slightly different name)
+Concretely, step by step
+Make up a secret. Any long random string works — e.g. open PowerShell and run:
+[guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
+
+Copy the result. This is your secret — treat it like a password, don't share it outside your team.
+
+Copy the file to osTicket. Take scripts/osticket/gw_bridge.php from this repo and upload it into the osTicket Web App's files, in the same folder where its index.php lives (use FTP, Kudu/Advanced Tools, or however you normally deploy files to that app).
+On the osTicket Web App → Configuration → Application settings → add:
+GW_BRIDGE_SECRET = the random string from step 1
+On the AMS Web App → Configuration → Application settings → add:
+OSTICKET_BRIDGE_SECRET = the same random string from step 1
+OSTICKET_BRIDGE_URL = https://<your-osticket-webapp-name>.azurewebsites.net/gw_bridge.php (your actual osTicket Web App's domain, found on that Web App's Overview page under "Default domain")
+Restart both apps.
+
+That's it — no code to write, just: one file copied over, and two settings that have to match between the two apps.
