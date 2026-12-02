@@ -1,37 +1,77 @@
-OSTICKET_BRIDGE_URL / OSTICKET_BRIDGE_SECRET
+so tell me what should i do now ? i have already deployed the application before you made all these changes what should i do should i create a zip file and deploy this again?
 
-I am not able to understand what is this ?
+Let me check how this app is actually set up to deploy (any CI/CD config) so I give you the right method instead of guessing.
 
-Let me explain this in plain terms.
+No CI/CD pipeline is set up in this repo (no .github/workflows, no git repo even initialized locally), so you're deploying manually — most likely exactly what you're asking: zip the folder and upload it. Let me check what's actually in the UI build folder first, since that matters for what goes in the zip.
 
-The problem it solves
+Checked something important first: ui/dist (the built UI) doesn't exist in your local folder — it's excluded from the repo by ui/.gitignore (same way .env is). Since your deployed site is clearly serving a working UI (your screenshot), that ui/dist folder exists on Azure right now, built during an earlier deploy — but not in your local working copy. This matters a lot for a zip deploy: if you zip up this folder as-is and upload it, you'd wipe out that built UI with nothing, and the whole site would break (API-only, no pages).
 
-When a support agent resolves a ticket in your AMS app (approves an L3 fix, closes a ticket, etc.), AMS wants to post a note back into osTicket — e.g. "This was resolved with a config change, see attached script" — so the resolution is visible inside osTicket, not just in AMS.
+So before I give you exact steps, I need to know one thing:
 
-The old code tried to do that by literally running PHP code on the AMS server, pointing at osTicket's files on a local folder. That can't work for you because osTicket lives in a separate Azure Web App — different machine entirely. There's no folder for AMS to "point at."
+Do you have Node.js/npm installed on the machine you use to deploy (so you could rebuild the UI there before zipping), or was the UI built by someone else / a different machine originally?
+Yes, Node.js is installed here
+How did you originally deploy this app to the Azure Web App?
+Zip deploy via Azure Portal
 
-The fix: a small messenger file
+Good — with Node installed and zip-deploy-via-portal as your method, here's the exact plan, in order.
 
-So instead, I wrote one small PHP file — gw_bridge.php — that you deploy inside osTicket's own Web App (alongside its existing files). Think of it as a mailbox slot added to osTicket's front door:
+Part 1 — Rebuild the UI (don't skip this)
 
-AMS sends it an HTTP request (like visiting a URL, but with data attached) saying "ticket #946493, post this note."
-gw_bridge.php receives that request, runs on the osTicket server where it already has access to osTicket's database/files, and posts the note using osTicket's own internal functions.
-What the two variables actually are
-Variable	What it is	Where it goes
-OSTICKET_BRIDGE_URL	The web address of that mailbox slot — literally the URL where gw_bridge.php ends up once deployed. Something like https://your-osticket-app.azurewebsites.net/gw_bridge.php	Set on the AMS Web App (so AMS knows where to send the request)
-OSTICKET_BRIDGE_SECRET	A password, basically. Since gw_bridge.php is a public URL, anyone who finds it could post fake notes into your tickets unless it checks for a secret first. You invent any long random string and put the same string in two places.	Set on both Web Apps — as OSTICKET_BRIDGE_SECRET on AMS, and as GW_BRIDGE_SECRET on osTicket (note the slightly different name)
-Concretely, step by step
-Make up a secret. Any long random string works — e.g. open PowerShell and run:
-[guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
+Since ui/dist isn't in your local folder, build it first or your zip will wipe out the working UI on Azure:
 
-Copy the result. This is your secret — treat it like a password, don't share it outside your team.
+npm isn't on PATH in this particular shell session, but since you confirmed Node is installed on your machine, just run these yourself in your own PowerShell window (open a fresh one, not this session, in case it needs its PATH refreshed):
 
-Copy the file to osTicket. Take scripts/osticket/gw_bridge.php from this repo and upload it into the osTicket Web App's files, in the same folder where its index.php lives (use FTP, Kudu/Advanced Tools, or however you normally deploy files to that app).
-On the osTicket Web App → Configuration → Application settings → add:
-GW_BRIDGE_SECRET = the random string from step 1
-On the AMS Web App → Configuration → Application settings → add:
-OSTICKET_BRIDGE_SECRET = the same random string from step 1
-OSTICKET_BRIDGE_URL = https://<your-osticket-webapp-name>.azurewebsites.net/gw_bridge.php (your actual osTicket Web App's domain, found on that Web App's Overview page under "Default domain")
-Restart both apps.
+cd "F:\myrepo-main (4)\AMS_Applicaiton_version_1\ui"
+npm ci
+npm run build
 
-That's it — no code to write, just: one file copied over, and two settings that have to match between the two apps.
+This creates ui/dist. Confirm it worked:
+
+Test-Path "F:\myrepo-main (4)\AMS_Applicaiton_version_1\ui\dist\index.html"
+
+That should print True.
+
+Part 2 — Package the app for zip deploy
+
+Don't just zip the raw folder — it'll include ui/node_modules (huge, unneeded) and must now include the freshly built ui/dist. Run this in PowerShell from the project's parent folder:
+
+$src = "F:\myrepo-main (4)\AMS_Applicaiton_version_1"
+$stage = "$env:TEMP\ams_deploy"
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+robocopy $src $stage /E /XD ".git" ".venv" "node_modules" /XF ".env" /NFL /NDL /NJH /NJS
+Compress-Archive -Path "$stage\*" -DestinationPath "$env:TEMP\ams_deploy.zip" -Force
+
+This copies everything except .git, .venv, node_modules, and any local .env (you don't want a local .env overriding your Azure Application Settings, and it should never be zipped up anyway), then zips it. The zip will be at:
+
+C:\Users\admin\AppData\Local\Temp\ams_deploy.zip
+Part 3 — Deploy that zip to the AMS Web App (same way as before)
+
+Azure Portal → your AMS Web App → Development Tools → Advanced Tools → Go (opens Kudu) → Tools → Zip Push Deploy → drag ams_deploy.zip onto the page. It extracts and restarts the app automatically.
+
+Part 4 — Deploy the bridge file to the osTicket Web App (separate, much smaller step)
+
+This one's just a single file, no zip needed:
+
+Azure Portal → your osTicket Web App → Development Tools → Advanced Tools → Go (opens Kudu for that app) → Debug console → CMD (or Bash) → navigate to site/wwwroot (the same folder osTicket's index.php is in) → drag gw_bridge.php from your local scripts/osticket/gw_bridge.php into that folder listing in the browser.
+
+Part 5 — Application Settings (both apps), if not already done
+
+On AMS Web App → Configuration → Application settings:
+
+OSTICKET_DB_HOST = your MySQL Flexible Server hostname
+OSTICKET_DB_SSL = true
+OSTICKET_API_KEY = (the osTicket API key you created earlier)
+OSTICKET_BRIDGE_URL = https://<osticket-app-name>.azurewebsites.net/gw_bridge.php
+OSTICKET_BRIDGE_SECRET = a long random string you invent
+
+On osTicket Web App → Configuration → Application settings:
+
+GW_BRIDGE_SECRET = the exact same string as OSTICKET_BRIDGE_SECRET above
+
+Click Save on each — that alone restarts the app.
+
+Part 6 — Verify it worked
+Open https://<ams-app-name>.azurewebsites.net/health → should return {"status":"ok"}.
+Open the AMS site, go to L0 self-service chat, try "Create ticket" again — should no longer show "osTicket install not found."
+Resolve a test ticket through the L1/L2/L3 workbench and check the ticket in osTicket itself for the internal note.
+If anything fails, check Log stream (Monitoring → Log stream) on whichever app is misbehaving — it'll show the Python/PHP error directly.
