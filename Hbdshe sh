@@ -1,38 +1,8 @@
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3
-Python 3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0] on linux
-Type "help", "copyright", "credits" or "license" for more information.
-Ctrl click to launch VS Code Native REPL (https://aka.ms/python-native-repl)
->>> from MCP.ticket_mcp.handler import create_ticket
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/ticket_mcp/handler.py", line 36, in <module>
-    create_ticket(3, "software", "low", "Test ticket", "testing create_ticket")
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/ticket_mcp/handler.py", line 5, in create_ticket
-    conn = get_connection()
-           ^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/common/db.py", line 14, in get_connection
-    return psycopg2.connect(
-           ^^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/psycopg2/__init__.py", line 122, in connect
-    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
-
->>> 
->>> from MCP.ticket_mcp.handler import create_ticket
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/ticket_mcp/handler.py", line 36, in <module>
-    create_ticket(3, "software", "low", "Test ticket", "testing create_ticket")
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/ticket_mcp/handler.py", line 5, in create_ticket
-    conn = get_connection()
-           ^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/common/db.py", line 14, in get_connection
-    return psycopg2.connect(
-           ^^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/psycopg2/__init__.py", line 122, in connect
-    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
-
->>> 
+cat > .env << 'EOF'
+PG_HOST=localhost
+PG_PORT=5432
+PG_DATABASE=helpdesk_db
+PG_USER=helpdesk_user
+PG_PASSWORD=Hd7k#mQ2vXz9&pLr4Nw8
+PG_SSLMODE=disable
+EOF
