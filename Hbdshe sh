@@ -1,2 +1,17 @@
-cd ~/Musaddique/helpdesk
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ cd MCP/
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP$ cd ticket_mcp/
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP/ticket_mcp$ python3 handler.py 
+Traceback (most recent call last):
+  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/ticket_mcp/handler.py", line 2, in <module>
+    from MCP.common.db import get_connection
+ModuleNotFoundError: No module named 'MCP'
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP/ticket_mcp$ cd ..
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP$ cd ..
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ cd ..
+(venv) JarvisClaims@JarvisClaims:~/Musaddique$ cd ~/Musaddique/helpdesk
 python3 -m MCP.ticket_mcp.handler
+Test 1 (valid, no asset) — success, ticket_id: 8
+Test 2 (valid, with asset) — success, ticket_id: 9
+Test 3 (bad requester_id) — correctly raised: requester_id 999 does not exist
+Test 4 (bad asset_id) — correctly raised: asset_id 999 does not exist
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
