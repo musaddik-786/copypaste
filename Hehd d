@@ -1,12 +1,17 @@
-JarvisClaims@JarvisClaims:~/Musaddique$ cd ~/helpdesk
+You're actually in the right place now — the prompt `JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$` shows you're inside the project folder already (it's nested under `~/Musaddique/helpdesk`, not directly under `~/helpdesk` — same pattern as your Cedera folder being under `~/Musaddique/cederanew/cederanew`).
+
+Just drop the `cd ~/helpdesk` line and run the rest from where you already are:
+
+```bash
 mkdir -p agents/{supervisor,ticket,knowledge,asset,sla}
 mkdir -p mcp/common mcp/ticket_mcp mcp/knowledge_mcp mcp/asset_mcp mcp/sla_mcp
 touch mcp/common/__init__.py mcp/ticket_mcp/__init__.py mcp/knowledge_mcp/__init__.py mcp/asset_mcp/__init__.py mcp/sla_mcp/__init__.py
-bash: cd: /home/JarvisClaims/helpdesk: No such file or directory
-JarvisClaims@JarvisClaims:~/Musaddique$ cd helpdesk/
-JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ cd ~/helpdesk
-mkdir -p agents/{supervisor,ticket,knowledge,asset,sla}
-mkdir -p mcp/common mcp/ticket_mcp mcp/knowledge_mcp mcp/asset_mcp mcp/sla_mcp
-touch mcp/common/__init__.py mcp/ticket_mcp/__init__.py mcp/knowledge_mcp/__init__.py mcp/asset_mcp/__init__.py mcp/sla_mcp/__init__.py
-bash: cd: /home/JarvisClaims/helpdesk: No such file or directory
-JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
+```
+
+Then confirm with:
+
+```bash
+ls -R agents mcp
+```
+
+Paste that output and we'll move to `requirements.txt` and `db.py`.
