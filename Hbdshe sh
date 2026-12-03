@@ -11,8 +11,10 @@ def create_ticket(requester_id:int, category: str, priority: str, subject: str, 
 
         if asset_id != None:
             curr.execute("Select 1 from assets where asset_id = %s", (asset_id,))
-        if curr.fetchone() is None:
-            raise ValueError(f"asset_id {asset_id} does not exist")
+            if curr.fetchone() is None:
+                raise ValueError(f"asset_id {asset_id} does not exist")
+            else:
+                curr.execute("Insert  ")
          
 
     finally:
