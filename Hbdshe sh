@@ -5,4 +5,14 @@ Traceback (most recent call last):
   File "/home/JarvisClaims/Musaddique/helpdesk/mcp/ticket_mcp/handler.py", line 2, in <module>
     from helpdesk.mcp.common.db import get_connection
 ModuleNotFoundError: No module named 'helpdesk'
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/mcp/ticket_mcp$ 
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/mcp/ticket_mcp$ cd ..
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/mcp$ cd ..
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3
+Python 3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+Ctrl click to launch VS Code Native REPL (https://aka.ms/python-native-repl)
+>>> from mcp.ticket_mcp.handler import create_ticket
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ModuleNotFoundError: No module named 'mcp.ticket_mcp'
+>>> 
