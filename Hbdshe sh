@@ -1,21 +1,24 @@
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ cat > .env << 'EOF'
-PG_HOST=localhost
-PG_PORT=5432
-PG_DATABASE=helpdesk_db
-PG_USER=helpdesk_user
-PG_PASSWORD=Hd7k#mQ2vXz9&pLr4Nw8
-PG_SSLMODE=disable
-EOF
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3
-Python 3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0] on linux
-Type "help", "copyright", "credits" or "license" for more information.
-Ctrl click to launch VS Code Native REPL (https://aka.ms/python-native-repl)
->>> from MCP.ticket_mcp.handler import create_ticket
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/ticket_mcp/handler.py", line 44, in <module>
-    create_ticket(999, "hardware", "high", "Bad test", "should fail")
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/ticket_mcp/handler.py", line 10, in create_ticket
-    raise ValueError(f"requester_id {requester_id} does not exist")
-ValueError: requester_id 999 does not exist
->>> 
+if __name__ == "__main__":
+    try:
+        result = create_ticket(3, "software", "low", "Test ticket", "testing create_ticket")
+        print("Test 1 (valid, no asset) — success, ticket_id:", result)
+    except Exception as e:
+        print("Test 1 (valid, no asset) — unexpected error:", e)
+
+    try:
+        result = create_ticket(1, "hardware", "high", "Another test", "testing with asset", asset_id=1)
+        print("Test 2 (valid, with asset) — success, ticket_id:", result)
+    except Exception as e:
+        print("Test 2 (valid, with asset) — unexpected error:", e)
+
+    try:
+        result = create_ticket(999, "hardware", "high", "Bad test", "should fail")
+        print("Test 3 (bad requester_id) — unexpected success:", result)
+    except ValueError as e:
+        print("Test 3 (bad requester_id) — correctly raised:", e)
+
+    try:
+        result = create_ticket(1, "hardware", "high", "Bad asset test", "should fail", asset_id=999)
+        print("Test 4 (bad asset_id) — unexpected success:", result)
+    except ValueError as e:
+        print("Test 4 (bad asset_id) — correctly raised:", e)
