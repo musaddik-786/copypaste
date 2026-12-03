@@ -14,8 +14,9 @@ def create_ticket(requester_id:int, category: str, priority: str, subject: str, 
             if curr.fetchone() is None:
                 raise ValueError(f"asset_id {asset_id} does not exist")
             else:
-                curr.execute("Insert  ")
-         
+                curr.execute("Insert Into tickets (requester_id, asset_id, category, priority, subject, description) Values (requester_id,asset_id, category,priority, subject, description ) ")
+                if curr.fetchone() is None:
+                            raise ValueError(f"requester_id {requester_id} does not exist")
 
     finally:
         conn.close()
