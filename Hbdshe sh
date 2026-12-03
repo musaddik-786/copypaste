@@ -1,32 +1,15 @@
-from typing import Optional
-from helpdesk.mcp.common.db import get_connection
+. Valid ticket, no asset (like Sofia’s case):
 
-def create_ticket(requester_id:int, category: str, priority: str, subject: str, description :str, asset_id :Optional[int] = None):
-    conn = get_connection()
-    try:
-        curr = conn.cursor()
-        curr.execute("Select 1 from users where user_id = %s ", (requester_id,))
-        if curr.fetchone() is None:
-            raise ValueError(f"requester_id {requester_id} does not exist")
+from mcp.ticket_mcp.handler import create_ticket
+create_ticket(3, "software", "low", "Test ticket", "testing create_ticket")
+This should return a new ticket_id (probably 6, since you seeded 5 already).
 
-        if asset_id != None:
-            curr.execute("Select 1 from assets where asset_id = %s", (asset_id,))
-            if curr.fetchone() is None:
-                raise ValueError(f"asset_id {asset_id} does not exist")
-            # curr.execute("Insert Into tickets (requester_id, asset_id, category, priority, subject, description) Values (%s,%s,%s,%s,%s,%s)", (requester_id,asset_id, category,priority, subject, description,))
-            # if curr.fetchone() is None:
-            #     raise ValueError(f"requester_id {requester_id} does not exist") 
-        curr.execute("Insert Into tickets (requester_id, asset_id, category, priority, subject, description) Values (%s,%s,%s,%s,%s,%s) Returning ticket_id", (requester_id,asset_id, category,priority, subject, description,))
-            # if curr.fetchone() is None:
-            #     raise ValueError(f"requester_id {requester_id} does not exist")             
-        new_ticket_id = curr.fetchone()["ticket_id"]
-        conn.comit()
-    finally:
-        conn.close()
-    return new_ticket_id
+2. Valid ticket, with a real asset:
 
+create_ticket(1, "hardware", "high", "Another test", "testing with asset", asset_id=1)
+3. Invalid requester_id — should raise your ValueError:
 
+create_ticket(999, "hardware", "high", "Bad test", "should fail")
+4. Invalid asset_id — should also raise:
 
-
-
-
+create_ticket(1, "hardware", "high", "Bad asset test", "should fail", asset_id=999)
