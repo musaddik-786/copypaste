@@ -1,13 +1,1 @@
-Musaddique / Kavitha : Testing the Deployed solution end to end and got this two errors
-
-Musaddique:
-(shadowing Rohan whenever needed for deployment and testing)
-debugged this and made code changes
-Write-back (resolution notes) error:
-made code changes no stock API existed for it | Built a small custom HTTP endpoint (gw_bridge.php) have to deploy on the osTicket side,
-called over HTTPS with a shared secret (OSTICKET_BRIDGE_URL/SECRET) |
-
-Kavitha:
-osTicket install not found error :
-debugged this and made code changes
-Rewrote to use osTicket's own HTTP API over the network (OSTICKET_API_KEY env var)
+I want you to check what all apis that we are using in underwriting and claims solutions list them down along with the detials i mean the request body and all so that i can test them in postman myself so guide me for all how to test on postman and so on
