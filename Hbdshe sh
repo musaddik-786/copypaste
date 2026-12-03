@@ -1,2 +1,20 @@
-def create_ticket(requester_id:int, category: str, priority: str, subject: str, description :str, asset_id):
-    
+from typing import Optional
+from helpdesk.mcp.common.db import get_connection
+
+def create_ticket(requester_id:int, category: str, priority: str, subject: str, description :str, asset_id :Optional[int] = None):
+    conn = get_connection()
+    try:
+        curr = conn.cursor()
+        curr.execute("Select 1 from users where user_id = %s ", (requester_id,))
+        if curr.fetchone() is None:
+            raise ValueError(f"requester_id {requester_id} does not exist")
+
+        if asset_id != NULL:
+            curr.execute("Select 1 from asset where asset_id = %s", (asset_id,))
+        else:
+            continue    
+
+    finally:
+        conn.close()
+
+
