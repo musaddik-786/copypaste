@@ -1,8 +1,2 @@
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ cd MCP/
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP$ cd ticket_mcp/
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP/ticket_mcp$ python3 handler.py 
-Traceback (most recent call last):
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/ticket_mcp/handler.py", line 2, in <module>
-    from MCP.common.db import get_connection
-ModuleNotFoundError: No module named 'MCP'
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP/ticket_mcp$ 
+cd ~/Musaddique/helpdesk
+python3 -m MCP.ticket_mcp.handler
