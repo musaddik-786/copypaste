@@ -1,24 +1,8 @@
-if __name__ == "__main__":
-    try:
-        result = create_ticket(3, "software", "low", "Test ticket", "testing create_ticket")
-        print("Test 1 (valid, no asset) — success, ticket_id:", result)
-    except Exception as e:
-        print("Test 1 (valid, no asset) — unexpected error:", e)
-
-    try:
-        result = create_ticket(1, "hardware", "high", "Another test", "testing with asset", asset_id=1)
-        print("Test 2 (valid, with asset) — success, ticket_id:", result)
-    except Exception as e:
-        print("Test 2 (valid, with asset) — unexpected error:", e)
-
-    try:
-        result = create_ticket(999, "hardware", "high", "Bad test", "should fail")
-        print("Test 3 (bad requester_id) — unexpected success:", result)
-    except ValueError as e:
-        print("Test 3 (bad requester_id) — correctly raised:", e)
-
-    try:
-        result = create_ticket(1, "hardware", "high", "Bad asset test", "should fail", asset_id=999)
-        print("Test 4 (bad asset_id) — unexpected success:", result)
-    except ValueError as e:
-        print("Test 4 (bad asset_id) — correctly raised:", e)
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ cd MCP/
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP$ cd ticket_mcp/
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP/ticket_mcp$ python3 handler.py 
+Traceback (most recent call last):
+  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/ticket_mcp/handler.py", line 2, in <module>
+    from MCP.common.db import get_connection
+ModuleNotFoundError: No module named 'MCP'
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/MCP/ticket_mcp$ 
