@@ -1,64 +1,26 @@
-Run these on the VM, from `~/helpdesk`:
-
-**1. Create the folder structure:**
-
-```bash
-cd ~/helpdesk
-mkdir -p agents/{supervisor,ticket,knowledge,asset,sla}
-mkdir -p mcp/common mcp/ticket_mcp mcp/knowledge_mcp mcp/asset_mcp mcp/sla_mcp
-touch mcp/common/__init__.py mcp/ticket_mcp/__init__.py mcp/knowledge_mcp/__init__.py mcp/asset_mcp/__init__.py mcp/sla_mcp/__init__.py
-```
-
-**2. Create `requirements.txt`:**
-
-```bash
-cat > requirements.txt << 'EOF'
-fastapi
-uvicorn[standard]
-psycopg2-binary
-pydantic
-python-dotenv
-langchain
-langgraph
-langchain-openai
-langchain-mcp-adapters
-fastapi-mcp
-EOF
-```
-
-**3. Create `mcp/common/db.py`:**
-
-```bash
-cat > mcp/common/db.py << 'EOF'
-import os
-import psycopg2
-import psycopg2.extras
-
-PG_HOST = os.getenv("PG_HOST", "localhost")
-PG_PORT = os.getenv("PG_PORT", "5432")
-PG_DATABASE = os.getenv("PG_DATABASE", "helpdesk_db")
-PG_USER = os.getenv("PG_USER")
-PG_PASSWORD = os.getenv("PG_PASSWORD")
-PG_SSLMODE = os.getenv("PG_SSLMODE", "disable")
+PS C:\Users\2000137378\Desktop\practice_new> cd ~/helpdesk
+cd : Cannot find path 'C:\Users\2000137378\helpdesk' because it does not exist.
+At line:1 char:1
++ cd ~/helpdesk
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\2000137378\helpdesk:String) [Set-Location], ItemNotFoundExceptio 
+   n
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SetLocationCommand
+ 
+PS C:\Users\2000137378\Desktop\practice_new> cd .\helpdesk\
+PS C:\Users\2000137378\Desktop\practice_new\helpdesk> cd ~/helpdesk
+>> mkdir -p agents/{supervisor,ticket,knowledge,asset,sla}
+>> mkdir -p mcp/common mcp/ticket_mcp mcp/knowledge_mcp mcp/asset_mcp mcp/sla_mcp
+>> touch mcp/common/__init__.py mcp/ticket_mcp/__init__.py mcp/knowledge_mcp/__init__.py mcp/asset_mcp/__init__.py mcp/sla_mcp/__init__.py
+>> 
+At line:2 char:28
++ mkdir -p agents/{supervisor,ticket,knowledge,asset,sla}
++                            ~
+Missing argument in parameter list.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : MissingArgument
+ 
+PS C:\Users\2000137378\Desktop\practice_new\helpdesk> 
 
 
-def get_connection():
-    return psycopg2.connect(
-        host=PG_HOST,
-        port=PG_PORT,
-        dbname=PG_DATABASE,
-        user=PG_USER,
-        password=PG_PASSWORD,
-        sslmode=PG_SSLMODE,
-        cursor_factory=psycopg2.extras.RealDictCursor,
-    )
-EOF
-```
-
-**4. Install dependencies** (if you hit "externally-managed-environment" error, tell me before forcing anything — we'll set up a venv instead):
-
-```bash
-pip install -r requirements.txt
-```
-
-Paste the output of step 4 — once that's clean, create `mcp/ticket_mcp/handler.py` yourself (empty file is fine to start: `touch mcp/ticket_mcp/handler.py`) and that's where `create_ticket` goes, written by you.
+I think threr is some issue
