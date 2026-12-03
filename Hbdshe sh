@@ -16,10 +16,12 @@ def create_ticket(requester_id:int, category: str, priority: str, subject: str, 
             # curr.execute("Insert Into tickets (requester_id, asset_id, category, priority, subject, description) Values (%s,%s,%s,%s,%s,%s)", (requester_id,asset_id, category,priority, subject, description,))
             # if curr.fetchone() is None:
             #     raise ValueError(f"requester_id {requester_id} does not exist") 
-            curr.execute("Insert Into tickets (requester_id, category, priority, subject, description) Values (%s,%s,%s,%s,%s)", (requester_id, category,priority, subject, description,))
+        curr.execute("Insert Into tickets (requester_id, category, priority, subject, description) Values (%s,%s,%s,%s,%s)", (requester_id, category,priority, subject, description,))
             # if curr.fetchone() is None:
             #     raise ValueError(f"requester_id {requester_id} does not exist")             
-            new_ticket_id = curr.fetchone()["ticket_id"]
+        curr.execute("Select ticket_id from tickets where "
+    return ticket_id
+        # new_ticket_id = curr.fetchone()["ticket_id"]
 
 
 
