@@ -1,15 +1,8 @@
-. Valid ticket, no asset (like Sofia’s case):
-
-from mcp.ticket_mcp.handler import create_ticket
-create_ticket(3, "software", "low", "Test ticket", "testing create_ticket")
-This should return a new ticket_id (probably 6, since you seeded 5 already).
-
-2. Valid ticket, with a real asset:
-
-create_ticket(1, "hardware", "high", "Another test", "testing with asset", asset_id=1)
-3. Invalid requester_id — should raise your ValueError:
-
-create_ticket(999, "hardware", "high", "Bad test", "should fail")
-4. Invalid asset_id — should also raise:
-
-create_ticket(1, "hardware", "high", "Bad asset test", "should fail", asset_id=999)
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ cd mcp/
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/mcp$ cd ticket_mcp/
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/mcp/ticket_mcp$ python3 handler.py 
+Traceback (most recent call last):
+  File "/home/JarvisClaims/Musaddique/helpdesk/mcp/ticket_mcp/handler.py", line 2, in <module>
+    from helpdesk.mcp.common.db import get_connection
+ModuleNotFoundError: No module named 'helpdesk'
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk/mcp/ticket_mcp$ 
