@@ -20,6 +20,7 @@ def create_ticket(requester_id:int, category: str, priority: str, subject: str, 
             # if curr.fetchone() is None:
             #     raise ValueError(f"requester_id {requester_id} does not exist")             
         new_ticket_id = curr.fetchone()["ticket_id"]
+        conn.comit()
     finally:
         conn.close()
     return new_ticket_id
