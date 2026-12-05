@@ -1,52 +1,7 @@
-        ticket_row = curr.fetchone()
-        new_ticket_id = ticket_row["ticket_id"]
-        created_at = ticket_row["created_at"]
-
-        curr.execute(
-            "Select sla_policy_id, response_time_hours, resolution_time_hours "
-            "from sla_policies where priority = %s",
-            (priority,),
-        )
-        policy_row = curr.fetchone()
-        if policy_row is None:
-            raise ValueError(f"no sla_policy found for priority {priority}")
-
-        response_due_at = created_at + timedelta(hours=float(policy_row["response_time_hours"]))
-        resolution_due_at = created_at + timedelta(hours=float(policy_row["resolution_time_hours"]))
-
-        curr.execute(
-            "Insert Into sla_tracking (ticket_id, sla_policy_id, response_due_at, resolution_due_at) "
-            "Values (%s,%s,%s,%s)",
-            (new_ticket_id, policy_row["sla_policy_id"], response_due_at, resolution_due_at),
-        )
-
-        conn.commit()
-    finally:
-        conn.close()
-    return new_ticket_id
-
-
-if __name__ == "__main__":
-    try:
-        result = create_ticket(3, "software", "low", "Test ticket", "testing create_ticket")
-        print("Test 1 (valid, no asset) — success, ticket_id:", result)
-    except Exception as e:
-        print("Test 1 (valid, no asset) — unexpected error:", e)
-
-    try:
-        result = create_ticket(1, "hardware", "high", "Another test", "testing with asset", asset_id=1)
-        print("Test 2 (valid, with asset) — success, ticket_id:", result)
-    except Exception as e:
-        print("Test 2 (valid, with asset) — unexpected error:", e)
-
-    try:
-        result = create_ticket(999, "hardware", "high", "Bad test", "should fail")
-        print("Test 3 (bad requester_id) — unexpected success:", result)
-    except ValueError as e:
-        print("Test 3 (bad requester_id) — correctly raised:", e)
-
-    try:
-        result = create_ticket(1, "hardware", "high", "Bad asset test", "should fail", asset_id=999)
-        print("Test 4 (bad asset_id) — unexpected success:", result)
-    except ValueError as e:
-        print("Test 4 (bad asset_id) — correctly raised:", e)
+JarvisClaims@JarvisClaims:~/Musaddique$ cd helpdesk/
+JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3 -m MCP.ticket_mcp.handler
+Test 1 (valid, no asset) — unexpected error: 'created_at'
+Test 2 (valid, with asset) — unexpected error: 'created_at'
+Test 3 (bad requester_id) — correctly raised: requester_id 999 does not exist
+Test 4 (bad asset_id) — correctly raised: asset_id 999 does not exist
+JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
