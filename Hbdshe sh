@@ -1,16 +1,21 @@
-
 def get_ticket(ticket_id: int):
     conn = get_connection()
     try:
         curr = conn.cursor()
-        curr.execute("Select 1 from tickets where ticket_id = %s",(ticket_id,))
-        if curr.fetchone() is None:
-            raise ValueError(f"ticket_id {ticket_id} does not exist")
-        curr.execute("Select  t.requester_id , u.user_id, u.name, u.created_at, t.assigned_agent_id From tickets t,  LEFT JOIN users u ON t.requester_id = u.user_id where t.ticket_id = %s",(ticket_id,))
+        curr.execute(
+            "SELECT t.ticket_id, t.category, t.priority, t.status, t.subject, t.description, "
+            "requester.name AS requester_name, agent.name AS agent_name, "
+            "st.resolved_at, st.is_breached, st.response_due_at, st.resolution_due_at "
+            "FROM tickets t "
+            "JOIN users requester ON t.requester_id = requester.user_id "
+            "LEFT JOIN users agent ON t.assigned_agent_id = agent.user_id "
+            "JOIN sla_tracking st ON t.ticket_id = st.ticket_id "
+            "WHERE t.ticket_id = %s",
+            (ticket_id,),
+        )
         ticket_row = curr.fetchone()
-
-        # curr.execute("Select u.user_id, a.assigned_agent_id, u.name From tickets t JOIN users u ON t.assigned_agent_id = u.user_id where t.ticket_id = %s",(ticket_id,))
-        assigned_agent_row = curr.fetchone()
+        if ticket_row is None:
+            raise ValueError(f"ticket_id {ticket_id} does not exist")
     finally:
         conn.close()
     return ticket_row
