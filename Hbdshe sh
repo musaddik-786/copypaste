@@ -1,21 +1,18 @@
-def get_ticket(ticket_id: int):
-    conn = get_connection()
+if __name__ == "__main__":
     try:
-        curr = conn.cursor()
-        curr.execute(
-            "SELECT t.ticket_id, t.category, t.priority, t.status, t.subject, t.description, "
-            "requester.name AS requester_name, agent.name AS agent_name, "
-            "st.resolved_at, st.is_breached, st.response_due_at, st.resolution_due_at "
-            "FROM tickets t "
-            "JOIN users requester ON t.requester_id = requester.user_id "
-            "LEFT JOIN users agent ON t.assigned_agent_id = agent.user_id "
-            "JOIN sla_tracking st ON t.ticket_id = st.ticket_id "
-            "WHERE t.ticket_id = %s",
-            (ticket_id,),
-        )
-        ticket_row = curr.fetchone()
-        if ticket_row is None:
-            raise ValueError(f"ticket_id {ticket_id} does not exist")
-    finally:
-        conn.close()
-    return ticket_row
+        result = get_ticket(1)
+        print("Test 1 (valid ticket, has agent) — success:", result)
+    except Exception as e:
+        print("Test 1 (valid ticket, has agent) — unexpected error:", e)
+
+    try:
+        result = get_ticket(3)
+        print("Test 2 (valid ticket, no agent) — success:", result)
+    except Exception as e:
+        print("Test 2 (valid ticket, no agent) — unexpected error:", e)
+
+    try:
+        result = get_ticket(999)
+        print("Test 3 (bad ticket_id) — unexpected success:", result)
+    except ValueError as e:
+        print("Test 3 (bad ticket_id) — correctly raised:", e)
