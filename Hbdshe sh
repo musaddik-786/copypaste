@@ -1,76 +1,11 @@
-from typing import Optional
-from datetime import timedelta
-from MCP.common.db import get_connection
-
-
-def create_ticket(requester_id: int, category: str, priority: str, subject: str, description: str, asset_id: Optional[int] = None):
+def get_ticket(ticket_id: int):
     conn = get_connection()
     try:
         curr = conn.cursor()
-
-        curr.execute("Select 1 from users where user_id = %s", (requester_id,))
+        curr.execute("Select 1 from tickets where ticket_id = %s",(ticket_id,))
         if curr.fetchone() is None:
-            raise ValueError(f"requester_id {requester_id} does not exist")
+            raise ValueError(f"ticket_id {ticket_id} does not exist")
+        curr.execute("Select  t.requester_id , t.user_id, t.name, t.created_at From tickets t JOIN users u ON t.requester_id = u.user_id where t.ticket_id = %s",(ticket_id,))
 
-        if asset_id is not None:
-            curr.execute("Select 1 from assets where asset_id = %s", (asset_id,))
-            if curr.fetchone() is None:
-                raise ValueError(f"asset_id {asset_id} does not exist")
-
-        curr.execute(
-            "Insert Into tickets (requester_id, asset_id, category, priority, subject, description) "
-            "Values (%s,%s,%s,%s,%s,%s) Returning ticket_id, created_at",
-            (requester_id, asset_id, category, priority, subject, description),
-        )
-        ticket_row = curr.fetchone()
-        new_ticket_id = ticket_row["ticket_id"]
-        created_at = ticket_row["created_at"]
-
-        curr.execute(
-            "Select sla_policy_id, response_time_hours, resolution_time_hours "
-            "from sla_policies where priority = %s",
-            (priority,),
-        )
-        policy_row = curr.fetchone()
-        if policy_row is None:
-            raise ValueError(f"no sla_policy found for priority {priority}")
-
-        response_due_at = created_at + timedelta(hours=float(policy_row["response_time_hours"]))
-        resolution_due_at = created_at + timedelta(hours=float(policy_row["resolution_time_hours"]))
-
-        curr.execute(
-            "Insert Into sla_tracking (ticket_id, sla_policy_id, response_due_at, resolution_due_at) "
-            "Values (%s,%s,%s,%s)",
-            (new_ticket_id, policy_row["sla_policy_id"], response_due_at, resolution_due_at),
-        )
-
-        conn.commit()
     finally:
         conn.close()
-    return new_ticket_id
-
-
-if __name__ == "__main__":
-    try:
-        result = create_ticket(3, "software", "low", "Test ticket", "testing create_ticket")
-        print("Test 1 (valid, no asset) — success, ticket_id:", result)
-    except Exception as e:
-        print("Test 1 (valid, no asset) — unexpected error:", e)
-
-    try:
-        result = create_ticket(1, "hardware", "high", "Another test", "testing with asset", asset_id=1)
-        print("Test 2 (valid, with asset) — success, ticket_id:", result)
-    except Exception as e:
-        print("Test 2 (valid, with asset) — unexpected error:", e)
-
-    try:
-        result = create_ticket(999, "hardware", "high", "Bad test", "should fail")
-        print("Test 3 (bad requester_id) — unexpected success:", result)
-    except ValueError as e:
-        print("Test 3 (bad requester_id) — correctly raised:", e)
-
-    try:
-        result = create_ticket(1, "hardware", "high", "Bad asset test", "should fail", asset_id=999)
-        print("Test 4 (bad asset_id) — unexpected success:", result)
-    except ValueError as e:
-        print("Test 4 (bad asset_id) — correctly raised:", e)
