@@ -1,18 +1,9 @@
-if __name__ == "__main__":
-    try:
-        result = get_ticket(1)
-        print("Test 1 (valid ticket, has agent) — success:", result)
-    except Exception as e:
-        print("Test 1 (valid ticket, has agent) — unexpected error:", e)
-
-    try:
-        result = get_ticket(3)
-        print("Test 2 (valid ticket, no agent) — success:", result)
-    except Exception as e:
-        print("Test 2 (valid ticket, no agent) — unexpected error:", e)
-
-    try:
-        result = get_ticket(999)
-        print("Test 3 (bad ticket_id) — unexpected success:", result)
-    except ValueError as e:
-        print("Test 3 (bad ticket_id) — correctly raised:", e)
+JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3 -m MCP.ticket_mcp.handler
+Test 1 (valid, no asset) — success, ticket_id: 14
+Test 2 (valid, with asset) — success, ticket_id: 15
+Test 3 (bad requester_id) — correctly raised: requester_id 999 does not exist
+Test 4 (bad asset_id) — correctly raised: asset_id 999 does not exist
+Test 1 (valid ticket, has agent) — success: RealDictRow([('ticket_id', 1), ('category', 'hardware'), ('priority', 'high'), ('status', 'in_progress'), ('subject', "Laptop won't boot after update"), ('description', 'Tried restarting twice, gets stuck on Dell logo screen.'), ('requester_name', 'Alice Chen'), ('agent_name', 'Raj Patel'), ('resolved_at', None), ('is_breached', False), ('response_due_at', datetime.datetime(2026, 11, 27, 4, 22, 23, 457312, tzinfo=datetime.timezone.utc)), ('resolution_due_at', datetime.datetime(2026, 11, 28, 0, 22, 23, 457312, tzinfo=datetime.timezone.utc))])
+Test 2 (valid ticket, no agent) — success: RealDictRow([('ticket_id', 3), ('category', 'software'), ('priority', 'low'), ('status', 'open'), ('subject', 'Excel crashes when opening large file'), ('description', 'Happens specifically with the Q3 budget spreadsheet.'), ('requester_name', 'Sofia Diaz'), ('agent_name', None), ('resolved_at', None), ('is_breached', False), ('response_due_at', datetime.datetime(2026, 11, 28, 2, 52, 23, 457312, tzinfo=datetime.timezone.utc)), ('resolution_due_at', datetime.datetime(2026, 12, 2, 2, 52, 23, 457312, tzinfo=datetime.timezone.utc))])
+Test 3 (bad ticket_id) — correctly raised: ticket_id 999 does not exist
+JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
