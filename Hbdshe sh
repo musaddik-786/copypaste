@@ -1,3 +1,4 @@
+
 def get_ticket(ticket_id: int):
     conn = get_connection()
     try:
@@ -5,7 +6,8 @@ def get_ticket(ticket_id: int):
         curr.execute("Select 1 from tickets where ticket_id = %s",(ticket_id,))
         if curr.fetchone() is None:
             raise ValueError(f"ticket_id {ticket_id} does not exist")
-        curr.execute("Select  t.requester_id , t.user_id, t.name, t.created_at From tickets t JOIN users u ON t.requester_id = u.user_id where t.ticket_id = %s",(ticket_id,))
-
+        curr.execute("Select  t.requester_id , u.user_id, u.name, u.created_at From tickets t JOIN users u ON t.requester_id = u.user_id where t.ticket_id = %s",(ticket_id,))
+        ticket_row = curr.fetchone()
     finally:
         conn.close()
+    return ticket_row
