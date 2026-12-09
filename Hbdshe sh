@@ -1,7 +1,25 @@
-cd ui && npm ci && npm run build && cd ..
-uvicorn app.main:app --port 8000
- 
-osTicket:
-php -S 127.0.0.1:8081 -t ~/osticket
+Good progress — service is running, UI loads, osTicket ticket creation works. The ticket not showing up in "Guidewire AI Insights" means there's likely a **sync/ingestion step** between osTicket's own database and the app's backend that isn't happening automatically. Let's check logs:
 
-and then i forwrd the port 8081 manually in vs code terminal
+**1. Check our own app log** (the FastAPI backend we started):
+```powershell
+tail -100 /tmp/guidewire_demo_logs/app.log
+```
+
+**2. Check osTicket's log** (to confirm the ticket actually wrote to its DB):
+```powershell
+tail -50 /tmp/guidewire_demo_logs/osticket.log
+```
+
+**3. Watch the app log live while you create a test ticket** — this is the most useful one, run it, then go create a ticket in the other tab, then check what printed:
+```powershell
+tail -f /tmp/guidewire_demo_logs/app.log
+```
+(Ctrl+C to stop following once you've seen the result.)
+
+**4. Important — check if there's a Docker container involved that we're not starting.** I noticed in your first screenshot you were trying `docker logs` already — that's worth following up, because if this app's ticket-sync/ingestion runs as a separate Docker container (not part of `uvicorn app.main:app`), our `start_services.sh` wouldn't be starting or aware of it at all:
+```powershell
+sudo docker ps -a
+```
+Paste that output — if there's a container there (especially anything named like "sync", "worker", "ingest", "scheduler", or a database), that's likely the missing piece, and I'll need to add it to `start_services.sh`. If `docker ps -a` shows nothing, the sync logic is probably inside the FastAPI app itself (maybe a scheduled job or a manual "sync" button/endpoint in the UI), and the app log from step 1/3 should reveal what's going wrong.
+
+Paste back whatever these show.
