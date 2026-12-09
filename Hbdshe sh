@@ -1,25 +1,115 @@
-Good progress — service is running, UI loads, osTicket ticket creation works. The ticket not showing up in "Guidewire AI Insights" means there's likely a **sync/ingestion step** between osTicket's own database and the app's backend that isn't happening automatically. Let's check logs:
+JarvisClaims@JarvisClaims:~$ cd Saikiran/
+JarvisClaims@JarvisClaims:~/Saikiran$ code .
+JarvisClaims@JarvisClaims:~/Saikiran$ cd ..
+JarvisClaims@JarvisClaims:~$ cd Musaddique/
+JarvisClaims@JarvisClaims:~/Musaddique$ code .
+JarvisClaims@JarvisClaims:~/Musaddique$ cd ..
+JarvisClaims@JarvisClaims:~$ cd Agent_Verse_Guidewire_AI_AMS
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ sudo logs
+sudo: logs: command not found
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ sudo docker logs
+docker: 'docker logs' requires 1 argument
 
-**1. Check our own app log** (the FastAPI backend we started):
-```powershell
-tail -100 /tmp/guidewire_demo_logs/app.log
-```
+Usage:  docker logs [OPTIONS] CONTAINER
 
-**2. Check osTicket's log** (to confirm the ticket actually wrote to its DB):
-```powershell
-tail -50 /tmp/guidewire_demo_logs/osticket.log
-```
-
-**3. Watch the app log live while you create a test ticket** — this is the most useful one, run it, then go create a ticket in the other tab, then check what printed:
-```powershell
-tail -f /tmp/guidewire_demo_logs/app.log
-```
-(Ctrl+C to stop following once you've seen the result.)
-
-**4. Important — check if there's a Docker container involved that we're not starting.** I noticed in your first screenshot you were trying `docker logs` already — that's worth following up, because if this app's ticket-sync/ingestion runs as a separate Docker container (not part of `uvicorn app.main:app`), our `start_services.sh` wouldn't be starting or aware of it at all:
-```powershell
-sudo docker ps -a
-```
-Paste that output — if there's a container there (especially anything named like "sync", "worker", "ingest", "scheduler", or a database), that's likely the missing piece, and I'll need to add it to `start_services.sh`. If `docker ps -a` shows nothing, the sync logic is probably inside the FastAPI app itself (maybe a scheduled job or a manual "sync" button/endpoint in the UI), and the app log from step 1/3 should reveal what's going wrong.
-
-Paste back whatever these show.
+Run 'docker logs --help' for more information
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ tail -100 /tmp/guidewire_demo_logs/app.log
+INFO:     Started server process [55760]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:43964 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43972 - "GET /assets/index-HXPxueWe.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43964 - "GET /assets/index-B99BcYiU.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43964 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43964 - "GET /api/l0/stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43972 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46756 - "GET /api/fix/819628 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46742 - "GET /api/tickets/819628/attachments HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46760 - "GET /api/kb/known-errors/match?ticket_id=819628&limit=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46742 - "GET /api/fix/819628/handover HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46756 - "GET /api/fix/819628/writeback HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46750 - "POST /api/tickets/similar HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42018 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50764 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59886 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59874 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47002 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47014 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47014 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47014 - "GET /assets/index-B99BcYiU.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:38144 - "GET /assets/index-HXPxueWe.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:38144 - "GET /api/l0/stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47014 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38154 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35484 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35468 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58970 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58970 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47418 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33794 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57694 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57708 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /api/tickets HTTP/1.1" 200 OK
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ tail -50 /tmp/guidewire_demo_logs/osticket.log
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38744 Closing
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38754 [200]: GET /js/jquery-ui-timepicker-addon.js?8d38b06
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38754 Closing
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38766 [200]: GET /js/osticket.js?8d38b06
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38788 Accepted
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38774 [200]: GET /js/filedrop.field.js?8d38b06
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38780 [200]: GET /js/bootstrap-typeahead.js?8d38b06
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38766 Closing
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38774 Closing
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38780 Closing
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38798 Accepted
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38788 [200]: GET /js/redactor.min.js?8d38b06
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38814 Accepted
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38818 Accepted
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38788 Closing
+[Wed Dec  9 10:08:51 2026] 127.0.0.1:38820 Accepted
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38798 [200]: GET /js/redactor-plugins.js?8d38b06
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38814 [200]: GET /js/redactor-osticket.js?8d38b06
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38818 [200]: GET /js/select2.min.js?8d38b06
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38798 Closing
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38814 Closing
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38818 Closing
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38820 [200]: GET /assets/default/images/logo.png
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38820 Closing
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38836 Accepted
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38838 Accepted
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38854 Accepted
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38856 Accepted
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38860 Accepted
+[Wed Dec  9 10:08:52 2026] 127.0.0.1:38866 Accepted
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38836 [200]: GET /assets/default/css/print.css?8d38b06
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38838 [200]: GET /assets/default/images/page_bg.png
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38854 [200]: GET /assets/default/images/nav_bg.png
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38856 [200]: GET /assets/default/images/icons/ok.png
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38860 [200]: GET /assets/default/images/icons/home.png
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38836 Closing
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38838 Closing
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38854 Closing
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38856 Closing
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38860 Closing
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38866 [200]: GET /assets/default/images/icons/new.png
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38866 Closing
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38882 Accepted
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38896 Accepted
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38882 [200]: GET /assets/default/images/icons/status.png
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38896 [200]: GET /assets/default/images/poweredby.png
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38882 Closing
+[Wed Dec  9 10:08:53 2026] 127.0.0.1:38896 Closing
+[Wed Dec  9 10:09:00 2026] 127.0.0.1:41242 Closed without sending a request; it was probably just an unused speculative preconnection
+[Wed Dec  9 10:09:00 2026] 127.0.0.1:41242 Closing
+JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ tail -f /tmp/guidewire_demo_logs/app.log
+INFO:     127.0.0.1:38154 - "GET /favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35484 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35468 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58970 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58970 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47418 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33794 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57694 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57708 - "GET /api/tickets HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /api/tickets HTTP/1.1" 200 OK
