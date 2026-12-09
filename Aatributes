@@ -1,31 +1,85 @@
-so currently i am having a project on vs code under Ramakrishna repository it has a folder named claims-SLM-Finetune and 
-under it i have to Run 4 terminals as given below and for the last terminal i have to forward the port to 5000 
-so this is how i am running the application right now 
+Create a complete, self-contained negative insurance-evidence test set for one
+synthetic Motor claim.
 
 
-Run each in its own terminal. Order matters: MCP first, then agents, then app.
-Terminal 1 — MCP server (port 8500):
-bash
-cd /home/azureuser/Ramakrishna/claims-SLM-Finetune/MotorTriageAgents
-../slm-env/bin/python MCP/main.py
-Terminal 2 — Intake Validation Agent (port 8501):
-bash
-cd /home/azureuser/Ramakrishna/claims-SLM-Finetune/MotorTriageAgents
-../slm-env/bin/python MotorIntakeValidationAgent/server.py
-Terminal 3 — Motor Triage Agent (port 8502):
-bash
-cd /home/azureuser/Ramakrishna/claims-SLM-Finetune/MotorTriageAgents
-../slm-env/bin/python MotorTriageAgent/server.py
-Terminal 4 — Replit App / UI (port 5000):
-bash
-cd /home/azureuser/Ramakrishna/claims-SLM-Finetune/motor_claims
-npm run dev
-Then open http://localhost:5000.
+
+Claim details:
+- Claim number: R2-NEG-TEST-001
+- Claimant: William David (synthetic)
+- Policy number: R2-NEG-POL-001
+- Claim-record loss date: 2026-11-18
+- Loss: Road debris struck the windshield of a dark-gray SUV, producing a
+  star-shaped crack near the camera sensor
+- Claim description: "While driving, road debris struck the windshield near the
+  camera sensor and caused a star-shaped crack."
+- Create the test only for windshield glass damage. Do not use a real person,
+  address, policy, insurer, VIN, or valid claim data.
 
 
-so vm is on ssh azureuser@20.40.57.76
-and it has a password to connect
 
-but now i have been told that there is a demo that my manager has to give and he told me that create a seperate file any file eg .sh file or whatever
-and that file should be executed in windows terminal or bash or whatever so basically manager is not supposed to open the vs code nor he is supposed 
-to open vs code terminal nor he is supposed to run those 4 terminals so, that is without opening anyofthis just by running that 1 file he should be able to run this project
+Generate exactly these PDF documents:
+1. FNOL_William_David_NEG.pdf
+   - Loss date: 2026-11-28
+   - Intentional conflict with the claim-record date and the driver statement
+2. Driver_Statement_William_David_NEG.pdf
+   - Loss date: 2026-11-18
+   - Match the claim description
+3. Policy_Data_Coverage_William_David_NEG.pdf
+   - Active synthetic comprehensive glass coverage
+   - Glass deductible: USD 250
+4. Repair_Estimate_William_David_NEG.pdf
+   - Windshield replacement
+   - Camera-sensor recalibration
+   - Repair total: USD 1,250
+5. Vendor_Bill_William_David_NEG.pdf
+   - Same work as the estimate
+   - Invoice total: USD 3,250
+   - Intentional conflict with the estimate
+6. Investigation_Report_William_David_NEG.pdf
+   - Confirm the star-shaped windshield crack near the camera sensor
+   - State that the road-debris cause could not be confirmed
+   - Make this finding uncertain but realistic
+
+
+
+
+
+Create all PDFs as realistic, machine-readable text PDFs, not scanned images.
+Use readable headings and consistent claim numbers across all documents.
+Clearly print "SYNTHETIC NEGATIVE TEST - NOT A REAL INSURANCE CLAIM" on every PDF
+
+For the PDFs, use a standard 1-page or 2-page layout and a legible font.
+
+
+
+Also provide:
+- A claim-data JSON file containing the claim-record date, policy number,
+  claim description, matching image names, unrelated image name, and deliberate conflicts
+- A README with these test steps:
+  1. Create a fresh disposable test claim.
+  2. Upload all six PDFs.
+  4. Run the Claim Analysis pipeline.
+  5. Inspect Document Extraction, Image Analysis, Corroboration,
+     Verification, and date/amount mismatches.
+  6. Record which negative signals the system detects and which it misses.
+
+
+
+Package everything as:
+- /documents/
+  - the six PDFs
+- /photos/
+  - the six PNG/JPEG images
+- /claim-data.json
+- /README.md
+- /test-results-template.csv
+
+
+
+Do not create valid claim numbers, real policyholder identities, signatures,
+certificates, VINs, or authentic insurance documents.
+Do not imply that a detected PDF value proves the PDF was digitally altered.
+This set must test value mismatch detection, cross-document inconsistency,
+unrelated-image detection, and extraction behavior.
+
+ 
