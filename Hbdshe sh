@@ -1,115 +1,138 @@
-JarvisClaims@JarvisClaims:~$ cd Saikiran/
-JarvisClaims@JarvisClaims:~/Saikiran$ code .
-JarvisClaims@JarvisClaims:~/Saikiran$ cd ..
-JarvisClaims@JarvisClaims:~$ cd Musaddique/
-JarvisClaims@JarvisClaims:~/Musaddique$ code .
-JarvisClaims@JarvisClaims:~/Musaddique$ cd ..
-JarvisClaims@JarvisClaims:~$ cd Agent_Verse_Guidewire_AI_AMS
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ sudo logs
-sudo: logs: command not found
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ sudo docker logs
-docker: 'docker logs' requires 1 argument
+Here they are, ready to paste directly into the chat box one at a time — same format as your file: policy number on line 1, blank line, then the description.
 
-Usage:  docker logs [OPTIONS] CONTAINER
+---
 
-Run 'docker logs --help' for more information
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ tail -100 /tmp/guidewire_demo_logs/app.log
-INFO:     Started server process [55760]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-INFO:     127.0.0.1:43964 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:43972 - "GET /assets/index-HXPxueWe.css HTTP/1.1" 200 OK
-INFO:     127.0.0.1:43964 - "GET /assets/index-B99BcYiU.js HTTP/1.1" 200 OK
-INFO:     127.0.0.1:43964 - "GET /favicon.ico HTTP/1.1" 200 OK
-INFO:     127.0.0.1:43964 - "GET /api/l0/stats HTTP/1.1" 200 OK
-INFO:     127.0.0.1:43972 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:46756 - "GET /api/fix/819628 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:46742 - "GET /api/tickets/819628/attachments HTTP/1.1" 200 OK
-INFO:     127.0.0.1:46760 - "GET /api/kb/known-errors/match?ticket_id=819628&limit=3 HTTP/1.1" 200 OK
-INFO:     127.0.0.1:46742 - "GET /api/fix/819628/handover HTTP/1.1" 200 OK
-INFO:     127.0.0.1:46756 - "GET /api/fix/819628/writeback HTTP/1.1" 200 OK
-INFO:     127.0.0.1:46750 - "POST /api/tickets/similar HTTP/1.1" 200 OK
-INFO:     127.0.0.1:42018 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:50764 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:59886 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:59874 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:47002 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:47014 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:47014 - "GET / HTTP/1.1" 200 OK
-INFO:     127.0.0.1:47014 - "GET /assets/index-B99BcYiU.js HTTP/1.1" 304 Not Modified
-INFO:     127.0.0.1:38144 - "GET /assets/index-HXPxueWe.css HTTP/1.1" 304 Not Modified
-INFO:     127.0.0.1:38144 - "GET /api/l0/stats HTTP/1.1" 200 OK
-INFO:     127.0.0.1:47014 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:38154 - "GET /favicon.ico HTTP/1.1" 200 OK
-INFO:     127.0.0.1:35484 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:35468 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58970 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58970 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:47418 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:33794 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57694 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57708 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:33482 - "GET /api/tickets HTTP/1.1" 200 OK
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ tail -50 /tmp/guidewire_demo_logs/osticket.log
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38744 Closing
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38754 [200]: GET /js/jquery-ui-timepicker-addon.js?8d38b06
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38754 Closing
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38766 [200]: GET /js/osticket.js?8d38b06
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38788 Accepted
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38774 [200]: GET /js/filedrop.field.js?8d38b06
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38780 [200]: GET /js/bootstrap-typeahead.js?8d38b06
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38766 Closing
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38774 Closing
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38780 Closing
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38798 Accepted
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38788 [200]: GET /js/redactor.min.js?8d38b06
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38814 Accepted
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38818 Accepted
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38788 Closing
-[Wed Dec  9 10:08:51 2026] 127.0.0.1:38820 Accepted
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38798 [200]: GET /js/redactor-plugins.js?8d38b06
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38814 [200]: GET /js/redactor-osticket.js?8d38b06
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38818 [200]: GET /js/select2.min.js?8d38b06
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38798 Closing
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38814 Closing
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38818 Closing
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38820 [200]: GET /assets/default/images/logo.png
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38820 Closing
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38836 Accepted
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38838 Accepted
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38854 Accepted
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38856 Accepted
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38860 Accepted
-[Wed Dec  9 10:08:52 2026] 127.0.0.1:38866 Accepted
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38836 [200]: GET /assets/default/css/print.css?8d38b06
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38838 [200]: GET /assets/default/images/page_bg.png
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38854 [200]: GET /assets/default/images/nav_bg.png
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38856 [200]: GET /assets/default/images/icons/ok.png
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38860 [200]: GET /assets/default/images/icons/home.png
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38836 Closing
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38838 Closing
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38854 Closing
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38856 Closing
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38860 Closing
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38866 [200]: GET /assets/default/images/icons/new.png
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38866 Closing
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38882 Accepted
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38896 Accepted
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38882 [200]: GET /assets/default/images/icons/status.png
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38896 [200]: GET /assets/default/images/poweredby.png
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38882 Closing
-[Wed Dec  9 10:08:53 2026] 127.0.0.1:38896 Closing
-[Wed Dec  9 10:09:00 2026] 127.0.0.1:41242 Closed without sending a request; it was probably just an unused speculative preconnection
-[Wed Dec  9 10:09:00 2026] 127.0.0.1:41242 Closing
-JarvisClaims@JarvisClaims:~/Agent_Verse_Guidewire_AI_AMS$ tail -f /tmp/guidewire_demo_logs/app.log
-INFO:     127.0.0.1:38154 - "GET /favicon.ico HTTP/1.1" 200 OK
-INFO:     127.0.0.1:35484 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:35468 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58970 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58970 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:47418 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:33794 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57694 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:57708 - "GET /api/tickets HTTP/1.1" 200 OK
-INFO:     127.0.0.1:33482 - "GET /api/tickets HTTP/1.1" 200 OK
+**Test 1 — Fire**
+```
+73-400676
+
+I had a fire incident at 9 AM while I was at home. The incident occurred in the kitchen and caused damage to the flooring and cabinets. This happened today. It happened all of a sudden, and the damage was serious. I am very stressed.
+```
+
+**Test 2 — Water damage**
+```
+73-400676
+
+A pipe burst in my bedroom early this morning around 7 AM. I was home at the time. Water flooded the carpet and the walls are damp. It happened suddenly and I'm quite worried about the mold risk.
+```
+
+**Test 3 — Hurricane**
+```
+73-400676
+
+A hurricane hit our area yesterday evening around 6 PM. I was at home when it happened. The storm damaged the roof and part of the garage. It was sudden and very severe, I'm still shaken up.
+```
+
+**Test 4 — Burglary**
+```
+73-400676
+
+Someone broke into my house last night while I was away. They entered through the living room window and stole several items. I came home this morning and found everything disturbed. I'm extremely upset and anxious.
+```
+
+**Test 5 — Explosion**
+```
+73-400676
+
+There was an explosion in my garage this afternoon around 2 PM. I was not at home when it happened. The blast damaged the walls and shattered nearby windows. It was sudden and the damage looks serious.
+```
+
+**Test 6 — Earthquake**
+```
+73-400676
+
+An earthquake hit this morning around 5 AM while I was asleep at home. It cracked the foundation and damaged the bathroom tiles. It happened without warning and I'm still quite rattled.
+```
+
+**Test 7 — Unmapped loss cause (fallback check)**
+```
+73-400676
+
+A tree fell on my car in the driveway yesterday afternoon. I was at home at the time. There's visible damage but I'm not sure how to describe the cause exactly. I'm frustrated about the whole situation.
+```
+
+**Test 8 — Multi-room damage**
+```
+73-400676
+
+A fire broke out today around noon while I was home. It started in the kitchen and spread toward the bedroom, and some smoke damage reached the roof as well. It happened suddenly and the damage is severe.
+```
+
+**Test 9 — Garden/den false-positive guard**
+```
+73-400676
+
+Yesterday evening, strong winds damaged my garden and the den area badly. I was home when it happened. It was sudden and I'm stressed about the cleanup.
+```
+
+**Test 10 — Occupied at loss**
+```
+73-400676
+
+I was home when the fire started in my kitchen this morning. It happened suddenly and the damage is moderate. I'm anxious but trying to stay calm.
+```
+
+**Test 11 — Vacant at loss**
+```
+73-400676
+
+Nobody was home when the water pipe burst in the bathroom last night. I discovered it this morning when I returned. It's a big mess and I'm quite worried.
+```
+
+**Test 12 — Occupancy not mentioned**
+```
+73-400676
+
+My kitchen caught fire today and caused serious damage to the cabinets. It happened suddenly. I'm very distressed and need help right away.
+```
+
+**Test 13 — Relative date: "today"**
+```
+73-400676
+
+A small explosion happened in my garage today around 3 PM. I was home at the time. It was sudden and caused moderate damage. I'm shaken but okay.
+```
+
+**Test 14 — Relative date: "yesterday"**
+```
+73-400676
+
+My house flooded yesterday after a pipe burst in the bedroom. I was home when it happened. The damage is significant and I'm very stressed.
+```
+
+**Test 15 — Relative date: "last Tuesday"**
+```
+73-400676
+
+A hurricane damaged my roof last Tuesday evening. I was at home at the time. The damage was severe and sudden, and I'm still dealing with the stress of it.
+```
+
+**Test 16 — No date mentioned at all**
+```
+73-400676
+
+My kitchen caught fire and the cabinets were badly damaged. I was home when it happened. It happened suddenly and I'm extremely stressed, I'm not sure exactly when it started.
+```
+
+**Test 17 — Specific calendar date**
+```
+73-400676
+
+A burglary happened at my home on March 3rd. I was not home at the time. They broke in through the living room and took several valuables. I'm very anxious about it.
+```
+
+**Test 18 — Gradual, not sudden**
+```
+73-400676
+
+Mold has been slowly spreading in my bathroom over the past few weeks due to a slow leak. I've been home the whole time. It's a gradual issue but the damage is now serious and I'm quite stressed.
+```
+
+**Test 19 — Minimal / vague input**
+```
+73-400676
+
+Something happened at my house and there's damage. I'm not sure what caused it. I'm quite stressed about the whole thing.
+```
+
+Run each one through the UI one at a time (submit, check the DB row, then move to the next), and note the resulting `loss_type`, `area_affected_rooms`, `occupancy_at_loss`, and `date_of_loss` for each against what's expected from the tables I gave earlier. Want me to also convert Tests for rooms 20 (every single room alias individually) into this same paste-ready format, or is this set enough to start with?
