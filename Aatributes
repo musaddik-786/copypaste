@@ -1,85 +1,59 @@
-Create a complete, self-contained negative insurance-evidence test set for one
-synthetic Motor claim.
+Here's a clean sequence. Run these one by one in that same PowerShell terminal (confirm you're still in the right folder first).
 
+**1. Remove the old half-done git setup and start over**
 
+```powershell
+Remove-Item -Recurse -Force .git
+git init
+git branch -M main
+```
 
-Claim details:
-- Claim number: R2-NEG-TEST-001
-- Claimant: William David (synthetic)
-- Policy number: R2-NEG-POL-001
-- Claim-record loss date: 2026-11-18
-- Loss: Road debris struck the windshield of a dark-gray SUV, producing a
-  star-shaped crack near the camera sensor
-- Claim description: "While driving, road debris struck the windshield near the
-  camera sensor and caused a star-shaped crack."
-- Create the test only for windshield glass damage. Do not use a real person,
-  address, policy, insurer, VIN, or valid claim data.
+**2. Add a `.gitignore` so junk/secrets never get committed (important — do this before `git add`)**
 
+```powershell
+@"
+node_modules/
+.env
+.pnpm-store/
+.pytest_cache/
+venv/
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+"@ | Out-File -Encoding utf8 .gitignore
+```
 
+**3. Stage and commit everything**
 
-Generate exactly these PDF documents:
-1. FNOL_William_David_NEG.pdf
-   - Loss date: 2026-11-28
-   - Intentional conflict with the claim-record date and the driver statement
-2. Driver_Statement_William_David_NEG.pdf
-   - Loss date: 2026-11-18
-   - Match the claim description
-3. Policy_Data_Coverage_William_David_NEG.pdf
-   - Active synthetic comprehensive glass coverage
-   - Glass deductible: USD 250
-4. Repair_Estimate_William_David_NEG.pdf
-   - Windshield replacement
-   - Camera-sensor recalibration
-   - Repair total: USD 1,250
-5. Vendor_Bill_William_David_NEG.pdf
-   - Same work as the estimate
-   - Invoice total: USD 3,250
-   - Intentional conflict with the estimate
-6. Investigation_Report_William_David_NEG.pdf
-   - Confirm the star-shaped windshield crack near the camera sensor
-   - State that the road-debris cause could not be confirmed
-   - Make this finding uncertain but realistic
+```powershell
+git add .
+git commit -m "Initial commit"
+```
 
+**4. Set the remote (this will error if `origin` already exists from last time — that's fine, the next command handles it)**
 
+```powershell
+git remote remove origin
+git remote add origin https://github.com/musaddik-786/myrepo.git
+```
 
+**5. Push**
 
+```powershell
+git push -u origin main
+```
 
-Create all PDFs as realistic, machine-readable text PDFs, not scanned images.
-Use readable headings and consistent claim numbers across all documents.
-Clearly print "SYNTHETIC NEGATIVE TEST - NOT A REAL INSURANCE CLAIM" on every PDF
+If GitHub asks for credentials, it'll either pop up a browser login or ask for a personal access token (not your GitHub password — GitHub stopped accepting those for git operations).
 
-For the PDFs, use a standard 1-page or 2-page layout and a legible font.
+**6. Verify everything actually went up**
 
+```powershell
+git log --oneline -5
+git status
+```
 
+`git status` should say "nothing to commit, working tree clean" and `git log` should show your commit. Then check on github.com/musaddik-786/myrepo that files are actually there, including things like `lib/`, `src/`, `.agents/`, etc.
 
-Also provide:
-- A claim-data JSON file containing the claim-record date, policy number,
-  claim description, matching image names, unrelated image name, and deliberate conflicts
-- A README with these test steps:
-  1. Create a fresh disposable test claim.
-  2. Upload all six PDFs.
-  4. Run the Claim Analysis pipeline.
-  5. Inspect Document Extraction, Image Analysis, Corroboration,
-     Verification, and date/amount mismatches.
-  6. Record which negative signals the system detects and which it misses.
-
-
-
-Package everything as:
-- /documents/
-  - the six PDFs
-- /photos/
-  - the six PNG/JPEG images
-- /claim-data.json
-- /README.md
-- /test-results-template.csv
-
-
-
-Do not create valid claim numbers, real policyholder identities, signatures,
-certificates, VINs, or authentic insurance documents.
-Do not imply that a detected PDF value proves the PDF was digitally altered.
-This set must test value mismatch detection, cross-document inconsistency,
-unrelated-image detection, and extraction behavior.
-
- 
+One more thing worth confirming before you push: does `myrepo` on GitHub already exist and is it empty, or does it already have content from a previous attempt? If it has old content, `git push -u origin main` may be rejected (non-fast-forward). Tell me what you see after step 5 and I'll help if that happens.
