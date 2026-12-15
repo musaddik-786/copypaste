@@ -1,53 +1,602 @@
-Here's a clean sequence. Run these one by one in that same PowerShell terminal (confirm you're still in the right folder first).
+I need you to replicate a specific, already-designed set of changes into this
+repo — the AgentVerse Claims Solution (Jarvis_claims_agents_v3_copy_new). This
+is a GlassBoxGovernance integration: a logging shim that captures governance
+events (what an agent did, what a human decided, what evidence was added,
+what gate/control ran, what rationale an agent gave) into per-claim JSONL log
+files, additively — no existing DB writes, return values, or control flow
+change. Every hook below is ONE import line + ONE function call added AFTER
+the existing code's own conn.commit() succeeds. Do not refactor anything else.
 
-1. Remove the old half-done git setup and start over
+Locate the repo root first (search for a folder named
+"Jarvis_claims_agents_v3_copy_new" containing both "PolicyholderAgents" and
+"AdjusterAgents"). All paths below are relative to that root.
 
-powershell
-Remove-Item -Recurse -Force .git
-git init
-git branch -M main
+====================================================================
+STEP 1 — Create two new files (identical content, just this docstring note
+differs at the bottom of the Adjuster copy — see below)
+====================================================================
 
-2. Add a .gitignore so junk/secrets never get committed (important — do this before git add)
+FILE: PolicyholderAgents/MCP/common/glassbox_governance_logger.py
 
-powershell
-@"
-node_modules/
-.env
-.pnpm-store/
-.pytest_cache/
-venv/
-.venv/
-__pycache__/
-*.pyc
-dist/
-build/
-"@ | Out-File -Encoding utf8 .gitignore
+"""
+Governance event logger for GlassBoxGovernance's "shared log file" integration.
 
-3. Stage and commit everything
+Each call appends one JSON line to governance_logs/<claim_id>.jsonl — a
+block-tagged event instead of a free-text section header, since that's what a
+downstream parser can actually read reliably. GlassBoxGovernance reads all
+lines for a claim_id and groups them by blockType the same way it would group
+sections in a headed log file.
 
-powershell
-git add .
-git commit -m "Initial commit"
+Block types in use: "run" (agent/model/tool invocation), "event" (stage/
+journey transition), "evidence" (document), "review" (human decision),
+"controls" (a compliance/gate check), "explanation" (an agent's own
+plain-language rationale for a decision).
 
-4. Set the remote (this will error if origin already exists from last time — that's fine, the next command handles it)
+Known limitation: appends from one process are made atomic by _LOCK, but
+Claims runs as several separate OS processes (per persona/agent), and this
+lock does not coordinate across processes. Two agents in different processes
+writing to the same claim's file at the same instant can still interleave.
+This mirrors the limitation already flagged when this approach was chosen
+over a single ingestion API — it is accepted here, not solved.
+"""
+import json
+import logging
+import os
+import threading
+from datetime import datetime, timezone
 
-powershell
-git remote remove origin
-git remote add origin https://github.com/musaddik-786/myrepo.git
+_LOCK = threading.Lock()
+_LOG_DIR = os.getenv(
+    "GLASSBOX_GOVERNANCE_LOG_DIR",
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "governance_logs"),
+)
+SOLUTION_ID = "claims"
+_logger = logging.getLogger(__name__)
 
-5. Push
 
-powershell
-git push -u origin main
+def log_governance_event(persona: str, block_type: str, claim_id: str, payload: dict) -> None:
+    """
+    Append one governance event for GlassBoxGovernance to governance_logs/<claim_id>.jsonl.
 
-If GitHub asks for credentials, it'll either pop up a browser login or ask for a personal access token (not your GitHub password — GitHub stopped accepting those for git operations).
+    persona: "policyholder" | "adjuster"
+    block_type: "run" | "event" | "evidence" | "review" | "controls" | "explanation"
+    claim_id: the claim/case this event belongs to
+    payload: block-specific fields, passed through as-is
 
-6. Verify everything actually went up
+    Fire-and-forget: this must never block or fail the business transaction
+    that already committed to Postgres, so every error here is logged and
+    swallowed, never raised.
+    """
+    try:
+        safe_claim_id = claim_id or "UNKNOWN_CLAIM"
+        event = {
+            "solutionId": SOLUTION_ID,
+            "persona": persona,
+            "caseId": safe_claim_id,
+            "blockType": block_type,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "payload": payload,
+        }
+        os.makedirs(_LOG_DIR, exist_ok=True)
+        file_path = os.path.join(_LOG_DIR, f"{safe_claim_id}.jsonl")
+        line = json.dumps(event, default=str) + "\n"
+        with _LOCK:
+            with open(file_path, "a", encoding="utf-8") as f:
+                f.write(line)
+    except Exception as e:
+        _logger.error(
+            "glassbox governance log write failed (persona=%s, block=%s, claim=%s): %s",
+            persona, block_type, claim_id, e,
+        )
 
-powershell
-git log --oneline -5
-git status
+FILE: AdjusterAgents/MCP/common/glassbox_governance_logger.py
+— byte-for-byte the same file, except add one paragraph to the end of the
+module docstring (after "it is accepted here, not solved."):
 
-git status should say "nothing to commit, working tree clean" and git log should show your commit. Then check on github.com/musaddik-786/myrepo that files are actually there, including things like lib/, src/, .agents/, etc.
+This file is kept byte-for-byte identical to its Policyholder-side copy at
+PolicyholderAgents/MCP/common/glassbox_governance_logger.py. There is no
+shared package the two personas both import today, so until one exists this
+module is duplicated rather than imported across persona boundaries.
 
-One more thing worth confirming before you push: does myrepo on GitHub already exist and is it empty, or does it already have content from a previous attempt? If it has old content, git push -u origin main may be rejected (non-fast-forward). Tell me what you see after step 5 and I'll help if that happens.
+====================================================================
+STEP 2 — Policyholder hooks (5 files, 6 call sites)
+====================================================================
+
+2a. PolicyholderAgents/MCP/document_submission_mcp/handler.py
+    Function: upload_document_file
+    - Add import near the top (after the other "from X import Y  # noqa: E402"
+      lines that follow the sys.path.insert for "../common"):
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+    - Find the documents INSERT (record = row_to_dict(cur.fetchone());
+      conn.commit() inside the try/except/finally block). Immediately AFTER
+      that whole try/except/finally block (i.e. after conn.close() in
+      finally, at the same indentation as the "try:" that started it), add:
+
+    log_governance_event(
+        persona="policyholder",
+        block_type="evidence",
+        claim_id=claim_number,
+        payload={
+            "evidenceId": document_id,
+            "title": file_name,
+            "category": document_type,
+            "status": "Available",
+            "confidence": 100,
+            "uploadedBy": uploaded_by,
+            "uploadedByRole": uploaded_by_role,
+        },
+    )
+
+2b. PolicyholderAgents/MCP/claim_readiness_mcp/handler.py
+    Function: score_claim_readiness
+    - Add import after the existing imports (after "from openai import
+      AzureOpenAI"):
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+    - Right after the intake_validation_result_output INSERT's
+      try/except/finally block finishes (after conn2.close() in finally),
+      and BEFORE the function's final `return { ... }`, add:
+
+    log_governance_event(
+        persona="policyholder",
+        block_type="controls",
+        claim_id=claim_number,
+        payload={
+            "gateName": "intake_readiness_check",
+            "gateResult": overall_result,
+            "valueEvaluated": completeness_score,
+            "thresholdUsed": "completeness_score >= 80 AND docs_status == Complete AND fraud_risk not in (Medium, High)",
+            "evaluatedAt": datetime.utcnow().isoformat(),
+        },
+    )
+    log_governance_event(
+        persona="policyholder",
+        block_type="explanation",
+        claim_id=claim_number,
+        payload={
+            "heading": "Intake readiness & fraud pre-screen",
+            "answer": llm_result.get("recommendation"),
+            "sourceIds": [claim_number],
+        },
+    )
+
+2c. PolicyholderAgents/MCP/segmentation_mcp/handler.py
+    Function: compute_stp_score
+    - Add import after "from db import get_db_connection, row_to_dict  #
+      noqa: E402":
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+    - After the stp_classification + segmentation_result_output INSERTs'
+      try/except/finally block finishes (after conn.close() in finally), and
+      BEFORE the function's final `return { ... }`, add:
+
+    log_governance_event(
+        persona="policyholder",
+        block_type="controls",
+        claim_id=claim_number,
+        payload={
+            "gateName": "stp_segmentation_gate",
+            "gateResult": stp_category,
+            "valueEvaluated": stp_score,
+            "thresholdUsed": "stp_score >= 85 -> Full STP; >= 70 -> Fast Track; >= 50 with vendor -> Vendor STP; else Manual Review",
+            "evaluatedAt": datetime.now().isoformat(),
+        },
+    )
+    log_governance_event(
+        persona="policyholder",
+        block_type="run",
+        claim_id=claim_number,
+        payload={
+            "agent": "SegmentationAgent",
+            "input": {"readiness": readiness, "fraud_ambiguity": fraud_ambiguity, "subrogation": subrogation, "vis": vis},
+            "output": {"stp_score": stp_score, "stp_category": stp_category},
+            # No agentVersion/promptVersion/model field exists anywhere in this
+            # codebase today — this agent is deterministic rule-based code, not
+            # an LLM call, so there is no model/deployment to report either.
+        },
+    )
+
+2d. PolicyholderAgents/MCP/voice_text_intake_mcp/fnol_handler.py
+    Function: save_ai_inferences
+    - Find the ACTIVE (uncommented) imports block, around "from db import
+      get_db_connection, row_to_dict  # noqa: E402" followed by "from
+      guidewire_mappings import (...)". Add right after the db import:
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+    - Inside save_ai_inferences, right after "conn.commit()" and BEFORE
+      "return created" (still inside the try block, after the for-loop that
+      builds `created`), add a second loop:
+
+        for item in req.inferences:
+            # caseId is the fnol_id, not a claim_number — a claim may not
+            # exist yet at this point in the journey. GlassBoxGovernance would
+            # need to resolve fnol_id -> claim_number later, the same way
+            # score_claim_readiness() already does by policy_number.
+            log_governance_event(
+                persona="policyholder",
+                block_type="run",
+                claim_id=req.fnol_id,
+                payload={
+                    "agent": "FnolExtractionAgent",
+                    "caseIdType": "fnol_id",
+                    "output": {
+                        "fieldName": item.field_name,
+                        "inferredValue": item.inferred_value,
+                        "confidence": item.confidence,
+                        "source": item.source,
+                        "sourceDetails": item.source_details,
+                    },
+                },
+            )
+
+2e. PolicyholderAgents/MCP/claim_status_mcp/handler.py
+    Functions: advance_claim_stage AND log_policyholder_action
+    - Add import after "from db import get_db_connection, row_to_dict  #
+      noqa: E402":
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+    - In advance_claim_stage: right after "conn.commit()" and BEFORE "return
+      get_claim_journey(claim_number)", add:
+
+        log_governance_event(
+            persona="policyholder",
+            block_type="event",
+            claim_id=claim_number,
+            payload={
+                "actorType": "System",
+                "actor": "ClaimStatusAgent",
+                "title": stage_name,
+                "detail": f"Claim advanced to stage {new_stage} ({stage_name})"
+                           + (f", sub-status {sub_status}" if sub_status else ""),
+            },
+        )
+
+    - In log_policyholder_action: right after "result = row_to_dict(...)"
+      and "conn.commit()", and BEFORE "return result", add:
+
+        log_governance_event(
+            persona="policyholder",
+            block_type="review",
+            claim_id=claim_number,
+            payload={
+                "role": "Policyholder",
+                "action": action_type,
+                "rationale": details,
+                "title": action_label,
+                "stageAtAction": stage,
+            },
+        )
+
+====================================================================
+STEP 3 — FNOLOrchestrator (1 file, 2 call sites in stream_graph + background task)
+====================================================================
+
+FILE: PolicyholderAgents/FNOLOrchestrator/server.py
+
+- Right before "load_dotenv(find_dotenv())" near the top (after all the
+  other imports, including "from pydantic import BaseModel"), add:
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "MCP", "common"))
+from glassbox_governance_logger import log_governance_event  # noqa: E402
+
+- Replace the entire existing `stream_graph` function with this version
+  (adds a helper function above it and instruments on_tool_end):
+
+def _extract_claim_id(tool_input: dict) -> str:
+    # Every MCP tool here takes the claim/fnol identifier under one of these
+    # names — there is no per-request claim context on /chat, so the
+    # governance event has to read it off the tool call's own arguments.
+    tool_input = tool_input or {}
+    for key in ("claim_number", "claim_id", "fnol_id"):
+        if tool_input.get(key):
+            return str(tool_input[key])
+    return "UNKNOWN_CLAIM"
+
+
+async def stream_graph(graph, initial_state, config):
+    pending_inputs: dict = {}
+    async for event in graph.astream_events(initial_state, config=config, version="v2"):
+        kind = event.get("event", "")
+
+        if kind == "on_chat_model_stream":
+            chunk = event["data"].get("chunk")
+            if chunk and hasattr(chunk, "content") and chunk.content:
+                yield f"data: {chunk.content}\n\n"
+
+        elif kind == "on_tool_start":
+            tool_name = event.get("name", "unknown_tool")
+            agent_name = _TOOL_TO_AGENT.get(tool_name, "UnknownAgent")
+            tool_input = event.get("data", {}).get("input")
+            pending_inputs[event.get("run_id")] = tool_input
+            logger.info("▶ %-40s  tool → %s", f"[{agent_name}]", tool_name)
+            yield f"data: [Tool: {tool_name}] Starting...\n\n"
+
+        elif kind == "on_tool_end":
+            tool_name = event.get("name", "unknown_tool")
+            agent_name = _TOOL_TO_AGENT.get(tool_name, "UnknownAgent")
+            tool_input = pending_inputs.pop(event.get("run_id"), None)
+            tool_output = event.get("data", {}).get("output")
+            log_governance_event(
+                persona="policyholder",
+                block_type="run",
+                claim_id=_extract_claim_id(tool_input),
+                payload={
+                    "agent": agent_name,
+                    "tool": tool_name,
+                    # No per-invocation model/deployment field exists anywhere
+                    # in this codebase — AzureChatOpenAI is built once at
+                    # process startup (see AZURE_OPENAI_CHAT_DEPLOYMENT below),
+                    # never tied back to a specific tool call.
+                    "model": os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT"),
+                    "input": tool_input,
+                    "output": str(tool_output) if tool_output is not None else None,
+                },
+            )
+            logger.info("✓ %-40s  tool → %s", f"[{agent_name}]", tool_name)
+            yield f"data: [Tool: {tool_name}] Done\n\n"
+
+- In `_run_background_processing(claim_number)`, inside its own
+  astream_events loop, find the `elif kind == "on_tool_end":` branch (the
+  one logging "✓ [BG] ..."). Add this call right before that logger.info line:
+
+                log_governance_event(
+                    persona="policyholder",
+                    block_type="run",
+                    claim_id=claim_number,
+                    payload={
+                        "agent": agent_name,
+                        "tool": tool_name,
+                        "model": os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT"),
+                        "output": str(event.get("data", {}).get("output")),
+                    },
+                )
+
+====================================================================
+STEP 4 — Adjuster hooks (6 files, 7 call sites)
+====================================================================
+
+4a. AdjusterAgents/MCP/orchestration_mcp/handler.py
+    - Add import after "from db import get_db_connection, row_to_dict  #
+      noqa: E402":
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+
+    - In create_approval_request: right after "new_id = cur.fetchone()['id']"
+      and "conn.commit()", BEFORE the function's `return { ... }` (the one
+      with "refreshed": False), add:
+
+        log_governance_event(
+            persona="adjuster",
+            block_type="review",
+            claim_id=claim_id,
+            payload={
+                "role": gate_type,
+                "action": "requested",
+                "rationale": summary,
+                "approvalId": approval_id,
+                "requestedBy": requested_by,
+            },
+        )
+
+    - In decide_approval: right after the try/except/finally block that does
+      "conn.commit()" + fetches `result`, and BEFORE the
+      "if result and decision == 'Approved' and ..." line, add:
+
+    if result:
+        log_governance_event(
+            persona="adjuster",
+            block_type="review",
+            claim_id=result.get("claim_id"),
+            payload={
+                "role": result.get("gate_type"),
+                "action": decision,
+                "rationale": notes,
+                "decidedBy": decided_by,
+                "approvalId": approval_id,
+            },
+        )
+
+    - In _advance_claim_journey_stage: right after the stage_time_sla_tracking
+      INSERT and "conn.commit()" (still inside the try, before "except
+      Exception:"), add:
+
+        log_governance_event(
+            persona="adjuster",
+            block_type="event",
+            claim_id=claim_number,
+            payload={
+                "actorType": "System",
+                "actor": "AdjusterOrchestrator",
+                "title": stage_name,
+                "detail": f"Claim advanced to stage {new_stage} ({stage_name})"
+                           + (f", sub-status {sub_status}" if sub_status else ""),
+            },
+        )
+
+4b. AdjusterAgents/MCP/payment_eligibility_mcp/handler.py
+    Function: _write_audit_trace_logs
+    - Add import after "from db import get_db_connection, row_to_dict,
+      resolve_repair_vs_replacement  # noqa: E402":
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+    - Inside the `for gate_name, gate_data in gates.items():` loop, right
+      after the audit_trace_logs cur.execute(...) call for that gate (still
+      inside the loop, before the loop's next iteration / before
+      "conn.commit()" which comes after the loop), add:
+
+            log_governance_event(
+                persona="adjuster",
+                block_type="controls",
+                claim_id=claim_id,
+                payload={
+                    "gateName": gate_name,
+                    "gateResult": result,
+                    "valueEvaluated": gate_data.get("value"),
+                    "thresholdUsed": gate_data.get("threshold"),
+                },
+            )
+
+4c. AdjusterAgents/MCP/reserve_recommendation_mcp/handler.py
+    Function: recommend_reserve
+    - Add import after "from db import get_db_connection, row_to_dict,
+      resolve_repair_vs_replacement  # noqa: E402":
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+    - Right after the adjuster_findings INSERT/UPDATE try/finally block
+      closes (after conn.close() in finally), BEFORE the function's final
+      `return { ... }`, add:
+
+    log_governance_event(
+        persona="adjuster",
+        block_type="run",
+        claim_id=claim_id,
+        payload={
+            "agent": "ReserveRecommendationAgent",
+            "output": {
+                "systemRecommendedReserve": recommended_reserve,
+                "coverageConfirmed": coverage_confirmed,
+                "fraudScore": fraud_score,
+            },
+        },
+    )
+    log_governance_event(
+        persona="adjuster",
+        block_type="explanation",
+        claim_id=claim_id,
+        payload={
+            "heading": "Reserve recommendation rationale",
+            "answer": rationale,
+            "sourceIds": [claim_id],
+        },
+    )
+
+4d. AdjusterAgents/MCP/settlement_recommendation_mcp/handler.py
+    Function: recommend_settlement
+    - Add import after "from db import get_db_connection, row_to_dict,
+      resolve_repair_vs_replacement  # noqa: E402":
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+    - Right after the ai_decision_recommendations INSERT's try/finally block
+      closes, BEFORE the function's final `return { ... }`, add:
+
+    log_governance_event(
+        persona="adjuster",
+        block_type="run",
+        claim_id=claim_id,
+        payload={
+            "agent": "SettlementRecommendationAgent",
+            "output": {
+                "recommendationId": recommendation_id,
+                "settlementAmount": settlement_amount,
+                "recommendedAction": parsed.get("recommended_action", ""),
+                "stpScore": stp_score,
+            },
+        },
+    )
+    if parsed.get("notes"):
+        # "notes" is the agent's own rationale but ai_decision_recommendations
+        # has no column for it, so today it's returned to the caller and then
+        # discarded — this is the only place it survives.
+        log_governance_event(
+            persona="adjuster",
+            block_type="explanation",
+            claim_id=claim_id,
+            payload={
+                "heading": "Settlement recommendation rationale",
+                "answer": parsed.get("notes"),
+                "sourceIds": [claim_id],
+            },
+        )
+
+4e. AdjusterAgents/MCP/financial_leakage_mcp/handler.py
+    Function: save_financial_leakage_score
+    - Add import after "from db import get_db_connection, row_to_dict  #
+      noqa: E402":
+        from glassbox_governance_logger import log_governance_event  # noqa: E402
+    - Right after "conn.commit()" inside the try block (before "except
+      Exception:"), add:
+
+        log_governance_event(
+            persona="adjuster",
+            block_type="controls",
+            claim_id=result["claim_id"],
+            payload={
+                "gateName": "financial_leakage_risk_check",
+                "gateResult": result.get("final_risk_level") or result.get("leakage_risk"),
+                "valueEvaluated": result.get("leakage_score"),
+                "thresholdUsed": "risk_flags raised by FinancialLeakageAgent; see payload.riskFlags",
+                "riskFlags": result.get("risk_flags"),
+            },
+        )
+        log_governance_event(
+            persona="adjuster",
+            block_type="explanation",
+            claim_id=result["claim_id"],
+            payload={
+                "heading": "Financial leakage recommendation",
+                "answer": result.get("recommendation"),
+                "sourceIds": [result["claim_id"]],
+            },
+        )
+
+4f. AdjusterAgents/AdjusterOrchestrator/server.py
+    - Right before "load_dotenv(find_dotenv())" near the top (after all the
+      other imports, including "from pydantic import BaseModel"), add:
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "MCP", "common"))
+from glassbox_governance_logger import log_governance_event  # noqa: E402
+
+    - Replace the existing `stream_graph` function with this version:
+
+def _extract_claim_id(tool_input: dict) -> str:
+    # Every MCP tool here takes the claim identifier under one of these
+    # names — there is no per-request claim context on /chat, so the
+    # governance event has to read it off the tool call's own arguments.
+    tool_input = tool_input or {}
+    for key in ("claim_number", "claim_id"):
+        if tool_input.get(key):
+            return str(tool_input[key])
+    return "UNKNOWN_CLAIM"
+
+
+async def stream_graph(graph, initial_state, config):
+    pending_inputs: dict = {}
+    async for event in graph.astream_events(initial_state, config=config, version="v2"):
+        kind = event.get("event", "")
+
+        if kind == "on_chat_model_stream":
+            chunk = event["data"].get("chunk")
+            if chunk and hasattr(chunk, "content") and chunk.content:
+                yield f"data: {chunk.content}\n\n"
+
+        elif kind == "on_tool_start":
+            tool_name = event.get("name", "unknown_tool")
+            agent_name = _TOOL_TO_AGENT.get(tool_name, "UnknownAgent")
+            pending_inputs[event.get("run_id")] = event.get("data", {}).get("input")
+            logger.info("▶ %-40s  tool → %s", f"[{agent_name}]", tool_name)
+            yield f"data: [Tool: {tool_name}] Starting...\n\n"
+
+        elif kind == "on_tool_end":
+            tool_name = event.get("name", "unknown_tool")
+            agent_name = _TOOL_TO_AGENT.get(tool_name, "UnknownAgent")
+            tool_input = pending_inputs.pop(event.get("run_id"), None)
+            tool_output = event.get("data", {}).get("output")
+            log_governance_event(
+                persona="adjuster",
+                block_type="run",
+                claim_id=_extract_claim_id(tool_input),
+                payload={
+                    "agent": agent_name,
+                    "tool": tool_name,
+                    "model": os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT"),
+                    "input": tool_input,
+                    "output": str(tool_output) if tool_output is not None else None,
+                },
+            )
+            logger.info("✓ %-40s  tool → %s", f"[{agent_name}]", tool_name)
+            yield f"data: [Tool: {tool_name}] Done\n\n"
+
+   (Keep any other `elif` branches already in that function, such as the
+   coverage_gate_check on_chain_end handler, exactly as they are — only
+   on_tool_start/on_tool_end change.)
+
+====================================================================
+STEP 5 — Verify
+====================================================================
+
+Byte-compile every file touched (python -m py_compile <path>) and confirm no
+errors. Then grep each file for "log_governance_event" to confirm the import
+and the call(s) both landed. Report back a short checklist of the 14 files
+confirming each hook is present and the repo still compiles.
