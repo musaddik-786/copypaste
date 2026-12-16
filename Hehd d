@@ -1,17 +1,161 @@
-You're actually in the right place now — the prompt `JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$` shows you're inside the project folder already (it's nested under `~/Musaddique/helpdesk`, not directly under `~/helpdesk` — same pattern as your Cedera folder being under `~/Musaddique/cederanew/cederanew`).
+PS C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution> Remove-Item -Recurse -Force .git
+Remove-Item : Cannot find path 
+'C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution\.git' because it does 
+not exist.
+At line:1 char:1
++ Remove-Item -Recurse -Force .git
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\200013...s_Solution\.git:String) [Remove-Item], ItemNotFoundExc 
+   eption
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+PS C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution> Remove-Item -Recurse -Force .git
+Remove-Item : Cannot find path 
+'C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution\.git' because it does 
+not exist.
+At line:1 char:1
++ Remove-Item -Recurse -Force .git
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\200013...s_Solution\.git:String) [Remove-Item], ItemNotFoundExc 
+   eption
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.RemoveItemCommand
+ 
+PS C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution> git init
+Initialized empty Git repository in C:/Users/2000137378/Downloads/AgentVerse_Claims_Solution/Glass_Box_AgentVerse_Claims_Solution/.git/
+PS C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution> git branch -M main
+>> 
+PS C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution> git branch -M main
+PS C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution> git add .
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/.claude/settings.local.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/.phase_a_baseline_CLM-2026-1001.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/.claude/settings.local.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/.vite/deps/_metadata.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/.vite/deps/package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/AdjusterOrchestrator/dockerfile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/AdjusterOrchestrator/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/ClaimClassificationAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/DamageAssessmentAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/EvidenceValidationAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/ExternalDataAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/FinancialLeakageAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/FraudScreeningAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/LossAssessmentAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/claim_classification_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/claim_classification_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/claim_classification_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/common/glassbox_governance_logger.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/common/init_db.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/damage_assessment_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/damage_assessment_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/damage_assessment_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/dockerfile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/evidence_validation_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/evidence_validation_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/evidence_validation_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/external_data_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/external_data_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/external_data_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/financial_leakage_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/fraud_screening_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/fraud_screening_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/loss_assessment_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/loss_assessment_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/main.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/orchestration_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/orchestration_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/orchestration_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/payment_eligibility_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/payment_eligibility_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/payment_trigger_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/payment_trigger_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/repair_vs_replacement_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/repair_vs_replacement_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/reserve_recommendation_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/routing_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/settlement_recommendation_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/triage_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/verification_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/verification_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP/verification_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/PaymentEligibilityAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/PaymentTriggerAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/RepairVsReplacementAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/ReserveRecommendationAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/RoutingAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/SettlementRecommendationAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/TriageAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/VerificationAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/AdjusterAgents/requirements.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/CLAUDE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/ClaimReadinessAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/ClaimSegmentationAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/ClaimStatusAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/CommunicationAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/DocumentSubmissionAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/DuplicateClaimCheckAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/FNOLOrchestrator/Dockerfile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/FNOLOrchestrator/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/FeedbackAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/.dockerignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/Dockerfile', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/claim_readiness_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/claim_readiness_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/claim_status_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/claim_status_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/claim_status_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/common/glassbox_governance_logger.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/common/init_db.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/communication_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/communication_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/document_submission_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/document_submission_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/document_submission_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/duplicate_check_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/duplicate_check_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/duplicate_check_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/feedback_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/feedback_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/feedback_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/main.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/policy_coverage_mcp/guidewire_client.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/policy_coverage_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/policy_coverage_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/policy_coverage_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/segmentation_mcp/handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/segmentation_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/segmentation_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/voice_text_intake_mcp/fnol_handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/voice_text_intake_mcp/models.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/voice_text_intake_mcp/voice_handler.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP/voice_text_intake_router.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/PolicyCoverageVerificationAgent/server.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.agents/agent_assets_metadata.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.agents/memory/MEMORY.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.agents/memory/app-architecture.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.agents/memory/local-backend-endpoints.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.agents/memory/project-structure.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.agents/memory/vite-middleware-api.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.agents/memory/vite-watcher-enospc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.npmrc', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.replit', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/.replitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/Dockerfile', LF will be replaced by CRLF the next time Git touches it
+error: open("Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/attached_assets/Pasted--found-true-policy-gw-policy-id-pc-Se-HISGTYk-K8z0ffYUc_1782733477041.txt"): Filename too long
+error: unable to index file 'Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/Updated_claims_UI/attached_assets/Pasted--found-true-policy-gw-policy-id-pc-Se-HISGTYk-K8z0ffYUc_1782733477041.txt'
+fatal: adding files failed
+PS C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution> git commit -m "Initial commit"
+On branch main
 
-Just drop the `cd ~/helpdesk` line and run the rest from where you already are:
+Initial commit
 
-```bash
-mkdir -p agents/{supervisor,ticket,knowledge,asset,sla}
-mkdir -p mcp/common mcp/ticket_mcp mcp/knowledge_mcp mcp/asset_mcp mcp/sla_mcp
-touch mcp/common/__init__.py mcp/ticket_mcp/__init__.py mcp/knowledge_mcp/__init__.py mcp/asset_mcp/__init__.py mcp/sla_mcp/__init__.py
-```
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        Jarvis_claims_agents_v3_copy_new/
+        claims-solution-integration/
+        docker-compose.yml
 
-Then confirm with:
-
-```bash
-ls -R agents mcp
-```
-
-Paste that output and we'll move to `requirements.txt` and `db.py`.
+nothing added to commit but untracked files present (use "git add" to track)
+PS C:\Users\2000137378\Downloads\AgentVerse_Claims_Solution\Glass_Box_AgentVerse_Claims_Solution> 
