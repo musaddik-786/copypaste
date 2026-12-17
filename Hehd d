@@ -1,1 +1,8 @@
-grep -c claimMasterData "/home/azureuser/Musaddique/myrepo-main/Jarvis_claims_agents_v3_copy_new/governance_logs/51876.jsonl"
+cd "/home/azureuser/Musaddique/myrepo-main/Jarvis_claims_agents_v3_copy_new/governance_logs"
+for f in *.jsonl; do
+  if grep -q claimMasterData "$f"; then
+    echo "HAS master data: $f"
+  else
+    echo "MISSING master data: $f"
+  fi
+done
