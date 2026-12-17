@@ -1,346 +1,231 @@
-// Generic ingestion bridge: turns any AI solution's governance_logs/<caseId>.jsonl
-// files (the {solutionId, persona, caseId, blockType, timestamp, payload} envelope
-// documented in Jarvis_claims_agents_v3_copy_new's glassbox_governance_logger.py/.ts)
-// into this app's own AssuranceClaim shape, so a new AI solution only has to adopt
-// that tiny shared envelope — no code here needs to change per new solution, only
-// a new entry in the GLASSBOX_INGEST_SOURCES env var.
-//
-// Deliberately file-based, not a POST endpoint: every solution onboarded so far
-// runs on the same host as this app, so reading its log directory needs no new
-// network surface. A POST /api/glassbox/events endpoint remains a natural
-// extension if a future solution runs on a different host — buildClaimFromBlocks
-// below would be reused unchanged, only the transport would differ.
-import fs from "node:fs";
-import path from "node:path";
-import { pool } from "@workspace/db";
-import type { Claim } from "./glassbox-types";
-import { logger } from "./logger";
+import { Router, type IRouter } from "express";
+import { randomUUID, createHash } from "node:crypto";
+import { pool, db, assuranceClaims } from "@workspace/db";
+import {
+  GetAssuranceClaimParams, GetAssuranceClaimResponse, ListAssuranceClaimsResponse,
+  GetAssuranceSummaryResponse, GetAssuranceGovernanceResponse,
+  AddAssuranceReviewBody, AddAssuranceReviewParams, AddAssuranceReviewResponse,
+  CreateAssuranceExportBody, CreateAssuranceExportParams, CreateAssuranceExportResponse,
+  GetAssuranceFileParams,
+} from "@workspace/api-zod";
+import { seedClaims, governance } from "../lib/glassbox-seed";
+import { exportSnapshot, htmlReport } from "../lib/glassbox-export";
+import type { Claim } from "../lib/glassbox-types";
+import { presentationSeed, migrateSourceRecords, sourceDocumentManifest, PRESENTATION_VERSION } from "../lib/glassbox-presentation";
+import { evidenceObject, ensureRenderedPdf, isRenderedPdf, provisionEvidencePdfs } from "../lib/glassbox-files";
+import { logger } from "../lib/logger";
+import { withAiSteps } from "../lib/glassbox-steps";
+import { ingestAllSolutions } from "../lib/glassbox-ingest";
 
-export type SolutionSource = { solutionId: string; logDir: string };
-
-let warnedNoSources = false;
-
-// No default path is guessed here on purpose: the two apps' checkout
-// locations relative to each other vary per environment (this dev checkout
-// has them as unrelated siblings under different numbered folders, which
-// won't match the real VM's layout either) — a hardcoded relative guess
-// would silently point at the wrong directory instead of failing loudly.
-// Set GLASSBOX_INGEST_SOURCES to a JSON array of {solutionId, logDir}, e.g.:
-//   [{"solutionId":"claims","logDir":"/abs/path/to/Jarvis_claims_agents_v3_copy_new/governance_logs"}]
-function resolveSources(): SolutionSource[] {
-  const raw = process.env.GLASSBOX_INGEST_SOURCES;
-  if (!raw) {
-    if (!warnedNoSources) {
-      logger.warn(
-        "GLASSBOX_INGEST_SOURCES is not set — no external solution logs will be ingested; only the synthetic demo claims will show."
-      );
-      warnedNoSources = true;
-    }
-    return [];
-  }
-  try {
-    const parsed = JSON.parse(raw) as SolutionSource[];
-    if (!Array.isArray(parsed)) throw new Error("not an array");
-    return parsed;
-  } catch (err) {
-    logger.error({ err, raw }, "GLASSBOX_INGEST_SOURCES is not valid JSON — ingesting nothing this pass");
-    return [];
-  }
-}
-
-type Envelope = {
-  solutionId: string;
-  persona: string;
-  caseId: string;
-  blockType: string;
-  timestamp: string;
-  payload: Record<string, unknown>;
-};
-
-function readClaimBlocks(logDir: string, caseId: string): Envelope[] {
-  const filePath = path.join(logDir, `${caseId}.jsonl`);
-  let text: string;
-  try {
-    text = fs.readFileSync(filePath, "utf-8");
-  } catch {
-    return [];
-  }
-  const blocks: Envelope[] = [];
-  for (const line of text.split("\n")) {
-    if (!line.trim()) continue;
+const router: IRouter = Router();
+let seeded: Promise<void> | undefined;
+async function ensureSeeds() {
+  if (!seeded) seeded = (async()=>{
+    const baseline = seedClaims();
+    const updated = baseline.map(presentationSeed);
+    const seeds = updated.map(c=>({id:c.id,solutionId:"demo",demoOrder:c.demoOrder,record:GetAssuranceClaimResponse.parse(c)}));
+    await db.insert(assuranceClaims).values(seeds).onConflictDoNothing();
+    const client=await pool.connect();
     try {
-      blocks.push(JSON.parse(line) as Envelope);
-    } catch {
-      // Partial write from a concurrent process — skip this line, not the file.
-    }
-  }
-  blocks.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-  return blocks;
-}
-
-function listCaseIds(logDir: string): string[] {
-  try {
-    return fs
-      .readdirSync(logDir, { withFileTypes: true })
-      .filter((e) => e.isFile() && e.name.endsWith(".jsonl"))
-      .map((e) => e.name.slice(0, -".jsonl".length));
-  } catch {
-    return [];
-  }
-}
-
-function fmtAuthority(authority: unknown): string {
-  if (authority && typeof authority === "object") {
-    const a = authority as { scope?: string; maxAmount?: number | null };
-    if (a.maxAmount != null) return `${a.scope}: authority up to $${a.maxAmount.toLocaleString()}`;
-    return String(a.scope ?? "unscoped");
-  }
-  return String(authority ?? "unscoped");
-}
-
-function fmtControlDetail(payload: Record<string, unknown>): string {
-  const parts: string[] = [];
-  if (payload.thresholdUsed) parts.push(`Threshold: ${payload.thresholdUsed}.`);
-  if (payload.valueEvaluated !== undefined) parts.push(`Observed: ${payload.valueEvaluated}.`);
-  if (Array.isArray(payload.riskFlags) && payload.riskFlags.length) {
-    parts.push(`Risk flags: ${(payload.riskFlags as unknown[]).join(", ")}.`);
-  }
-  return parts.join(" ") || String(payload.gateName ?? "Gate check");
-}
-
-// Extracts a US state code from a free-text address, since Claims logs a
-// single address string, not a structured jurisdiction field.
-function jurisdictionFromAddress(address: unknown): string | undefined {
-  if (typeof address !== "string") return undefined;
-  const match = address.match(/,\s*([A-Z]{2})\s*\d{5}/);
-  return match ? match[1] : undefined;
-}
-
-/**
- * Folds one claim's raw blocks into GBG's AssuranceClaim shape. Fields with
- * no real per-field provenance data behind them (aiSteps/StepAudit) are left
- * out entirely — both optional in the schema — rather than fabricated; see
- * the "field provenance" deferral decision this normalizer implements.
- */
-export function buildClaimFromBlocks(source: SolutionSource, caseId: string, blocks: Envelope[]): Claim {
-  const id = `${source.solutionId}::${caseId}`;
-  const runs: Claim["runs"] = [];
-  const reviews: Claim["reviews"] = [];
-  const controls: Claim["controls"] = [];
-  const evidence: Claim["evidence"] = [];
-  const explanation: Claim["explanation"] = [];
-  const stageOrder: string[] = [];
-  const stageEvents = new Map<string, Claim["stages"][number]["events"]>();
-  let claimMaster: Record<string, unknown> | undefined;
-  let latestReviewerName: string | undefined;
-  let latestPendingText: string | undefined;
-  let anyControlFailed = false;
-  let anyEvidenceMissing = false;
-  let outcome = "Pending";
-
-  const pushStageEvent = (stage: string | undefined, event: Claim["stages"][number]["events"][number]) => {
-    const label = stage || "Unstaged";
-    if (!stageEvents.has(label)) {
-      stageEvents.set(label, []);
-      stageOrder.push(label);
-    }
-    stageEvents.get(label)!.push(event);
-  };
-
-  blocks.forEach((block, idx) => {
-    const p = block.payload || {};
-    const sourceIds = Array.isArray(p.sourceIds) ? (p.sourceIds as string[]) : [];
-    switch (block.blockType) {
-      case "run": {
-        const run = {
-          id: String(p.id ?? `RUN-${caseId}-${idx}`),
-          agent: String(p.agent ?? "Unknown agent"),
-          provider: String(p.provider ?? "Unknown"),
-          model: String(p.model ?? "Unknown"),
-          agentVersion: String(p.agentVersion ?? "unversioned"),
-          promptVersion: String(p.promptVersion ?? "unversioned"),
-          timestamp: block.timestamp,
-          mode: String(p.mode ?? "Live execution"),
-          inputs: typeof p.input === "string" ? p.input : JSON.stringify(p.input ?? {}),
-          output: typeof p.output === "string" ? p.output : JSON.stringify(p.output ?? {}),
-          tools: p.tool ? [String(p.tool)] : [],
-          sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
-        };
-        runs.push(run);
-        pushStageEvent(p.stage as string | undefined, {
-          id: run.id, actorType: "AI", actor: run.agent,
-          title: `${run.agent} ran`, timestamp: block.timestamp,
-          detail: run.output.slice(0, 500), handoff: "", sourceIds: run.sourceIds,
-        });
-        break;
-      }
-      case "review": {
-        const review = {
-          id: String(p.id ?? `REV-${caseId}-${idx}`),
-          name: String(p.name ?? "Unassigned"),
-          title: String(p.title ?? ""),
-          role: String(p.role ?? "reviewer"),
-          action: String(p.action ?? "update"),
-          rationale: String(p.rationale ?? ""),
-          timestamp: block.timestamp,
-          authority: fmtAuthority(p.authority),
-          sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
-        };
-        reviews.push(review);
-        latestReviewerName = review.name;
-        if (review.action === "requested") {
-          latestPendingText = String(p.status ?? `Awaiting ${review.role.replace(/_/g, " ")}`);
-        } else {
-          latestPendingText = undefined;
+      await client.query("BEGIN");
+      for(const old of baseline) {
+        const result=await client.query("SELECT record FROM glassbox_claims WHERE id=$1 FOR UPDATE",[old.id]);
+        const current=result.rows[0]?.record;
+        if(!current || (current.presentationVersion??0)>=PRESENTATION_VERSION) continue;
+        const next=GetAssuranceClaimResponse.parse(migrateSourceRecords(current,old));
+        if(["MC-1042","MC-1043","MC-1044"].includes(old.id)) {
+          const bytes=Buffer.from(JSON.stringify(current,null,2));
+          const digest=createHash("sha256").update(bytes).digest("hex");
+          const fileName=`prior-scenario-r${current.revision}-${digest.slice(0,12)}.json`;
+          await evidenceObject(old.id,fileName).save(bytes,{contentType:"application/json"});
+          next.evidence.push({id:"ARCHIVE-28",title:"Prior demonstration record — retained history",category:"Archived scenario",version:String(current.revision),date:new Date().toISOString(),status:"Available",synthetic:true,provenance:"Exact prior stored record including user reviews and release history.",
+            content:"The demonstration scenario/source presentation was revised by request. The complete prior record is retained separately; it is not evidence for the current loss. Current documents and step views refer to the revised scenario.",
+            locator:"Prior record JSON",attachments:[{id:`${old.id}-archive`,title:"Download prior record",fileName,url:`/api/glassbox/files/${old.id}/${fileName}`,mimeType:"application/json",origin:"Preserved previous record",locator:"Full prior JSON snapshot",sha256:digest}]});
         }
-        if (review.role === "claim_decision_review" && review.action !== "requested") {
-          outcome = review.action === "reject" || review.action === "Rejected" ? "Denied"
-            : review.action === "forward_siu" ? "Reopened"
-            : "Authorised — not communicated";
-        }
-        if (review.role === "payment_release_approval" && p.disbursed === true) {
-          outcome = "Paid";
-        }
-        pushStageEvent(p.stage as string | undefined, {
-          id: review.id, actorType: "Human", actor: `${review.name} · ${review.title || review.role}`,
-          title: `Review: ${review.role.replace(/_/g, " ")} — ${review.action}`, timestamp: block.timestamp,
-          detail: review.rationale, handoff: "", sourceIds: review.sourceIds,
-        });
-        break;
+        next.presentationVersion=PRESENTATION_VERSION;
+        await client.query("UPDATE glassbox_claims SET record=$2::jsonb WHERE id=$1",[old.id,JSON.stringify(next)]);
       }
-      case "controls": {
-        const status = String(p.gateResult ?? "Not evaluated");
-        if (status === "FAIL") anyControlFailed = true;
-        controls.push({
-          id: String(p.id ?? `CTL-${caseId}-${idx}`),
-          name: String(p.gateName ?? "Unnamed gate"),
-          status,
-          detail: fmtControlDetail(p),
-          sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
-        });
-        break;
-      }
-      case "evidence": {
-        const status = String(p.status ?? "Available");
-        if (status.toLowerCase().includes("missing")) anyEvidenceMissing = true;
-        evidence.push({
-          id: String(p.evidenceId ?? `EVID-${caseId}-${idx}`),
-          title: String(p.title ?? "Evidence item"),
-          category: String(p.category ?? "Document"),
-          version: String(p.version ?? "1"),
-          date: String(p.date ?? block.timestamp),
-          status,
-          provenance: String(p.provenance ?? ""),
-          content: String(p.content ?? p.title ?? ""),
-          locator: String(p.locator ?? p.evidenceId ?? caseId),
-          synthetic: Boolean(p.synthetic ?? false),
-        });
-        break;
-      }
-      case "event": {
-        if (p.claimMasterData && typeof p.claimMasterData === "object") {
-          claimMaster = p.claimMasterData as Record<string, unknown>;
-        }
-        pushStageEvent(p.stage as string | undefined, {
-          id: `EVT-${caseId}-${idx}`, actorType: (p.actorType as "AI" | "Human" | "System") ?? "System",
-          actor: String(p.actor ?? "System"), title: String(p.detail ?? "Event"), timestamp: block.timestamp,
-          detail: String(p.detail ?? ""), handoff: "", sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
-        });
-        break;
-      }
-      case "explanation": {
-        explanation.push({
-          heading: String(p.heading ?? "Explanation"),
-          answer: String(p.answer ?? ""),
-          sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
-        });
-        break;
-      }
-    }
-  });
-
-  const stages: Claim["stages"] = stageOrder.map((label, i) => ({
-    id: `STAGE-${i + 1}`,
-    label,
-    status: i === stageOrder.length - 1 ? "In progress" : "Completed",
-    events: stageEvents.get(label) ?? [],
+      // Close only the original completed demo claim; preserve all evidence and reviews.
+      // The prior-stage guard makes this transition idempotent and leaves future states alone.
+      await client.query(`UPDATE glassbox_claims
+        SET record = jsonb_set(
+          jsonb_set(jsonb_set(record, '{stage}', '"Claim declined and closed"'::jsonb),
+            '{nextAction}', '"None"'::jsonb),
+          '{revision}', to_jsonb((record->>'revision')::integer + 1))
+        WHERE id = 'MC-1042' AND record->>'stage' = 'Denial communicated'
+          AND record->>'nextAction' = 'Review examiner report'`);
+      await client.query("COMMIT");
+    } catch(error) { await client.query("ROLLBACK");throw error; }
+    finally {client.release();}
+    const all=await pool.query("SELECT record FROM glassbox_claims ORDER BY demo_order");
+    const created=await provisionEvidencePdfs(all.rows.map(r=>r.record as Claim));
+    if(created) logger.info({created},"Generated missing evidence PDFs in the evidence store");
+  })().catch(e=>{seeded=undefined; throw e;});
+  await seeded;
+}
+router.use("/glassbox", async (_req, res, next)=>{
+  res.setHeader("Cache-Control","no-store");
+  await ensureSeeds();
+  // Re-reads every configured solution's own governance log on each request
+  // (cheap at POC volumes, same per-request pattern as ensureSeeds above)
+  // rather than running a separate background watcher process.
+  await ingestAllSolutions().catch((err)=>logger.error({err},"Governance log ingestion failed"));
+  next();
+});
+router.get("/glassbox/claims", async(req,res)=>{
+  const solutionId = typeof req.query.solutionId === "string" ? req.query.solutionId : undefined;
+  const rows = solutionId
+    ? await pool.query("SELECT record FROM glassbox_claims WHERE solution_id=$1 ORDER BY demo_order",[solutionId])
+    : await pool.query("SELECT record FROM glassbox_claims ORDER BY demo_order");
+  res.json(ListAssuranceClaimsResponse.parse(rows.rows.map(r=>withAiSteps(GetAssuranceClaimResponse.parse(r.record)))));
+});
+router.get("/glassbox/summary", async(req,res)=>{
+  const solutionId = typeof req.query.solutionId === "string" ? req.query.solutionId : undefined;
+  const rows = solutionId
+    ? await pool.query("SELECT record FROM glassbox_claims WHERE solution_id=$1 ORDER BY demo_order",[solutionId])
+    : await pool.query("SELECT record FROM glassbox_claims ORDER BY demo_order");
+  const claims:Claim[]=rows.rows.map(r=>GetAssuranceClaimResponse.parse(r.record));
+  const rowsWithSolution=await pool.query<{solution_id:string}>(
+    solutionId
+      ? "SELECT DISTINCT solution_id FROM glassbox_claims WHERE solution_id=$1"
+      : "SELECT DISTINCT solution_id FROM glassbox_claims",
+    solutionId?[solutionId]:[]
+  );
+  const hasLiveSolutions=rowsWithSolution.rows.some(r=>r.solution_id!=="demo");
+  res.json(GetAssuranceSummaryResponse.parse({
+    total:claims.length, aiInvolved:claims.filter(c=>c.aiInvolved).length,
+    pendingReview:claims.filter(c=>!["Evidence complete","Not assessed"].includes(c.assuranceStatus)).length,
+    exceptions:claims.filter(c=>["Evidence missing","Conflict flagged","Reopened"].includes(c.assuranceStatus)).length,
+    liveAiAvailable:hasLiveSolutions,
+    notice:hasLiveSolutions
+      ? "Includes claims ingested from a connected AI solution's own governance log, alongside the synthetic Motor-demo claims."
+      : "Synthetic demonstration. Historical model runs and examiner narratives are curated examples. Live AI unavailable: organisation AI integrations are disabled; administrator enablement required.",
   }));
-
-  // assuranceStatus mirrors the taxonomy the demo claims already use
-  // (AssuranceSummary filters on these exact strings) — derived heuristically
-  // from the blocks seen above, not a value any agent logs directly.
-  let assuranceStatus = "Not assessed";
-  if (anyControlFailed) assuranceStatus = "Conflict flagged";
-  else if (anyEvidenceMissing) assuranceStatus = "Evidence missing";
-  else if (latestPendingText) assuranceStatus = "Awaiting review";
-  else if (runs.length) assuranceStatus = "Evidence complete";
-
-  const insured = String(claimMaster?.policyholder_name ?? "Unknown");
-  const scenario = String(claimMaster?.loss_type ?? "Unknown loss type");
-  const amount = Number(claimMaster?.estimated_cost ?? 0) || 0;
-  const jurisdiction = jurisdictionFromAddress(claimMaster?.location) ?? "Unknown";
-
-  const claim: Claim = {
-    id,
-    insured,
-    scenario,
-    // AssuranceClaim.vehicle is a Motor-LOB-specific field name inherited
-    // from the original demo schema; there's no vehicle for a Homeowners
-    // claim, so this cites the loss type instead of leaving it blank.
-    // Renaming this field (e.g. to subjectOfLoss) is a separate schema
-    // change, tracked but not done here.
-    vehicle: scenario,
-    stage: stageOrder[stageOrder.length - 1] ?? "Claim Initiated",
-    aiInvolved: runs.length > 0,
-    aiDecisions: runs.length,
-    assuranceStatus,
-    nextAction: latestPendingText ?? (outcome === "Pending" ? "Continue claim processing" : "None"),
-    owner: latestReviewerName ?? "Unassigned",
-    jurisdiction,
-    lossDate: String(claimMaster?.date_of_loss ?? ""),
-    amount,
-    outcome,
-    revision: reviews.length,
-    demoOrder: 1000 + (Math.abs(hashCode(id)) % 9000),
-    summary: `${insured} — ${scenario} claim ${caseId}, currently ${assuranceStatus.toLowerCase()}.`,
-    stages,
-    evidence,
-    controls,
-    runs,
-    reviews,
-    explanation,
-    exports: [],
-  };
-  return claim;
-}
-
-function hashCode(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
-  return h;
-}
-
-/** Re-reads every configured solution's log directory and upserts each claim's
- * current state. Idempotent and cheap at POC log volumes — called on every
- * /glassbox/claims* request (mirrors ensureSeeds()'s existing per-request
- * pattern) rather than adding a separate background-watcher process. */
-export async function ingestAllSolutions(): Promise<void> {
-  for (const source of resolveSources()) {
-    const caseIds = listCaseIds(source.logDir);
-    for (const caseId of caseIds) {
-      try {
-        const blocks = readClaimBlocks(source.logDir, caseId);
-        if (!blocks.length) continue;
-        const claim = buildClaimFromBlocks(source, caseId, blocks);
-        await pool.query(
-          `INSERT INTO glassbox_claims (id, solution_id, demo_order, record)
-           VALUES ($1, $2, $3, $4::jsonb)
-           ON CONFLICT (id) DO UPDATE SET record = EXCLUDED.record, demo_order = EXCLUDED.demo_order`,
-          [claim.id, source.solutionId, claim.demoOrder, JSON.stringify(claim)]
-        );
-      } catch (err) {
-        logger.error({ err, solutionId: source.solutionId, caseId }, "Failed to ingest governance log for claim");
-      }
+});
+router.get("/glassbox/governance", (_req,res)=>res.json(GetAssuranceGovernanceResponse.parse(governance)));
+router.get("/glassbox/files/:claimId/:fileName",async(req,res):Promise<void>=>{
+  const params=GetAssuranceFileParams.safeParse(req.params);
+  if(!params.success){res.status(404).json({error:"Attachment unavailable"});return;}
+  const {claimId,fileName}=params.data;
+  const result=await pool.query("SELECT record FROM glassbox_claims WHERE id=$1",[claimId]);
+  const storedClaim=result.rows[0]?.record as Claim|undefined;
+  const claim=storedClaim ? withAiSteps(storedClaim) : undefined;
+   const matches=(a:NonNullable<Claim["evidence"][number]["attachments"]>[number])=>a.fileName===fileName || a.annotatedUrl===`/api/glassbox/files/${claimId}/${fileName}`;
+   type Owner={claim:Claim;evidence:Claim["evidence"][number]};
+   const find=(c:Claim|undefined)=>{
+     for(const e of c?.evidence.filter(e=>e.status==="Available")??[]) {
+       const a=(e.attachments??[]).find(matches);
+       if(a) return {attachment:a,owner:{claim:c!,evidence:e} as Owner};
+     }
+     return undefined;
+   };
+   let found=find(claim),attachment=found?.attachment,owner=found?.owner;
+   // Archived snapshots retain access to their original files, without presenting
+   // those documents as evidence for the revised scenario.
+   if(!attachment) {
+     const archives=claim?.evidence.filter(e=>["AUDIT-HISTORY-04","AUDIT-HISTORY-03","AUDIT-HISTORY-02","AUDIT-HISTORY-01","ARCHIVE-28"].includes(e.id)).flatMap(e=>e.attachments?.slice(0,1)??[])??[];
+     for(const archive of archives) {
+       const [snapshotBytes]=await evidenceObject(claimId,archive.fileName).download();
+       const previous=GetAssuranceClaimResponse.parse(JSON.parse(snapshotBytes.toString()));
+       if(previous.id===claimId) { found=find(previous as Claim); attachment=found?.attachment; owner=found?.owner; }
+       if(attachment) break;
+     }
+   }
+  if(!attachment){res.status(404).json({error:"Attachment not on file"});return;}
+  const file=evidenceObject(claimId,fileName);
+  let [exists]=await file.exists();
+  // Rendered evidence PDFs are generated into the active store on first request.
+  if(!exists && owner && isRenderedPdf(owner.evidence,fileName)) { await ensureRenderedPdf(owner.claim,owner.evidence); exists=true; }
+  if(!exists){res.status(404).json({error:"Attachment file unavailable"});return;}
+  const [bytes]=await file.download();
+  res.setHeader("Content-Type",attachment.mimeType);
+   res.setHeader("Content-Disposition",`inline; filename="${fileName}"`);
+   const derivative = Object.values(sourceDocumentManifest[claimId]??{}).flatMap(e=>e.derivedFiles??[]).find(f=>f.fileName===fileName);
+   const digest = derivative?.sha256 ?? (attachment.fileName===fileName?attachment.sha256:undefined);
+   if (digest) res.setHeader("X-Content-SHA256",digest);
+  res.setHeader("X-Content-Type-Options","nosniff");
+  res.send(bytes);
+});
+router.get("/glassbox/claims/:id", async(req,res):Promise<void>=>{
+  const p=GetAssuranceClaimParams.safeParse(req.params);
+  if(!p.success){res.status(400).json({error:"Invalid claim ID"});return;}
+  const rows=await pool.query("SELECT record FROM glassbox_claims WHERE id=$1",[p.data.id]);
+  if(!rows.rowCount){res.status(404).json({error:"Claim not found"});return;}
+  res.json(GetAssuranceClaimResponse.parse(withAiSteps(GetAssuranceClaimResponse.parse(rows.rows[0].record))));
+});
+router.post("/glassbox/claims/:id/reviews", async(req,res):Promise<void>=>{
+  const p=AddAssuranceReviewParams.safeParse(req.params), b=AddAssuranceReviewBody.safeParse(req.body);
+  if(!p.success||!b.success){res.status(400).json({error:"Select a role, action, evidence and a rationale of 20–3000 characters."});return;}
+  const input=b.data;
+  if(input.rationale.trim().length<20){res.status(400).json({error:"A substantive rationale is required."});return;}
+  const allowed=input.role==="adjuster"?["accept","modify","reject","request_evidence"]:["approve","return","request_evidence"];
+   if(!allowed.includes(input.action)){res.status(403).json({error:"This action is outside the selected role's authority."});return;}
+  const client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    const rows=await client.query("SELECT record FROM glassbox_claims WHERE id=$1 FOR UPDATE",[p.data.id]);
+    if(!rows.rowCount){await client.query("ROLLBACK");res.status(404).json({error:"Claim not found"});return;}
+    const c=GetAssuranceClaimResponse.parse(rows.rows[0].record);
+    const fail=async(message:string,status=409)=>{await client.query("ROLLBACK");res.status(status).json({error:message});};
+    if(c.revision!==input.revision){await fail("The record changed. Refresh and review the latest revision.");return;}
+    if(input.sourceIds.some(id=>!c.evidence.some(e=>e.id===id&&e.status==="Available"))){await fail("Review citations must refer to available evidence.",400);return;}
+    if(["Denied","Settled","Paid"].includes(c.outcome)&&input.action!=="request_evidence"){await fail("Completed decisions are preserved. Request evidence to open reconsideration instead.");return;}
+    if(["accept","approve"].includes(input.action)&&c.controls.some(x=>["C03","C04"].includes(x.id)&&x.status!=="Passed")){
+      await fail("Cannot accept or approve while causation evidence is missing, conflicting or not assessed. Request evidence or return for review.");return;
     }
-  }
-}
+    if(input.action==="approve"){
+      const latestAdjuster=[...c.reviews].reverse().find(r=>r.role==="adjuster");
+      if(!latestAdjuster||latestAdjuster.action!=="accept"){await fail("A current adjuster acceptance is required before supervisor approval.");return;}
+      if(c.amount>50000){await fail("Amount exceeds the selected supervisor's authority.");return;}
+    }
+    const timestamp=new Date().toISOString(),rid=`REV-${randomUUID()}`;
+    const name=input.role==="adjuster"?"Jordan Ellis":"Morgan Reed";
+    const title=input.role==="adjuster"?"Senior Motor Claims Adjuster":"Motor Claims Supervisor";
+    const review={id:rid,name,title,role:input.role,action:input.action,rationale:input.rationale.trim(),timestamp,authority:input.role==="adjuster"?"AUTH-01: recommendation authority only":"AUTH-02: review authority up to $50,000",sourceIds:input.sourceIds};
+    c.reviews.push(review); c.revision++;
+    const reopened=["Denied","Settled","Paid"].includes(c.outcome);
+    if(reopened)c.outcome="Reopened";
+    const stageId=reopened?"closure":"decision";
+    let decisionStage=c.stages.find(s=>s.id===stageId);
+    if(!decisionStage){decisionStage={id:stageId,label:reopened?"Reconsideration":"Human review",status:"Review required",events:[]};c.stages.push(decisionStage);}
+    decisionStage.status="Review required";
+    decisionStage.events.push({id:rid,actorType:"Human",actor:`${name} · ${title}`,title:`Review recorded: ${input.action}`,timestamp,detail:review.rationale,handoff:input.action==="accept"?"Adjuster → Supervisor":"Human review → Assigned claim owner",sourceIds:input.sourceIds});
+    if(input.action==="approve"){
+      decisionStage.status="Completed";c.assuranceStatus="Evidence complete";c.nextAction="Await core-platform communication";c.owner="Morgan Reed";c.stage="Human decision";
+      c.outcome="Authorised — not communicated";
+      const ctl=c.controls.find(x=>x.id==="C05");if(ctl){ctl.status="Passed";ctl.detail="Separate adjuster and supervisor reviews recorded under delegated authority.";}
+    } else if(input.action==="accept"){
+      c.assuranceStatus="Awaiting review";c.nextAction="Supervisor review";c.owner="Morgan Reed";c.stage="Supervisor review";
+    } else{
+      if(!["Evidence missing","Conflict flagged"].includes(c.assuranceStatus))c.assuranceStatus=reopened?"Reopened":"Awaiting review";
+      c.nextAction=input.action==="request_evidence"?"Obtain requested evidence":input.action==="reject"?"Reassess AI recommendation":"Address reviewer findings";
+      c.owner="Jordan Ellis";c.stage=reopened?"Reconsideration":"Adjuster review";
+    }
+    c.explanation.push({heading:`Subsequent review — revision ${c.revision}`,answer:`${name}, ${title}, recorded ${input.action} at ${timestamp}. ${review.rationale} Current outcome: ${c.outcome}. Earlier explanation sections describe the preserved earlier snapshot; this later event does not rewrite prior evidence or imply new communication.`,sourceIds:input.sourceIds});
+    await client.query("UPDATE glassbox_claims SET record=$2::jsonb WHERE id=$1",[c.id,JSON.stringify(c)]);
+    await client.query("COMMIT");
+    res.status(201).json(AddAssuranceReviewResponse.parse(withAiSteps(c)));
+  }catch(e){await client.query("ROLLBACK");throw e;}finally{client.release();}
+});
+router.post("/glassbox/claims/:id/exports", async(req,res):Promise<void>=>{
+  const p=CreateAssuranceExportParams.safeParse(req.params),b=CreateAssuranceExportBody.safeParse(req.body);
+  if(!p.success||!b.success){res.status(400).json({error:"Invalid export options"});return;}
+  const client=await pool.connect();
+  try{
+    await client.query("BEGIN");
+    const rows=await client.query("SELECT record FROM glassbox_claims WHERE id=$1 FOR UPDATE",[p.data.id]);
+    if(!rows.rowCount){await client.query("ROLLBACK");res.status(404).json({error:"Claim not found"});return;}
+    const c=GetAssuranceClaimResponse.parse(rows.rows[0].record);
+    const release={id:`EXP-${randomUUID()}`,timestamp:new Date().toISOString(),recipient:b.data.recipient,format:b.data.format,revision:c.revision,redacted:b.data.redact};
+    c.exports.push(release);
+    const rawOrigin=req.get("origin") ?? req.get("referer");
+    let origin="";
+    if(rawOrigin){try { const url=new URL(rawOrigin);if(["http:","https:"].includes(url.protocol))origin=url.origin; }catch{/* Non-browser clients keep relative asset references. */}}
+    const bundle=exportSnapshot(withAiSteps(c),b.data.redact,origin);
+    const content=b.data.format==="json"?JSON.stringify(bundle,null,2):htmlReport(bundle);
+    await client.query("UPDATE glassbox_claims SET record=$2::jsonb WHERE id=$1",[c.id,JSON.stringify(c)]);
+    await client.query("COMMIT");
+    res.status(201).json(CreateAssuranceExportResponse.parse({filename:`${c.id}-evidence-v${c.revision}.${b.data.format}`,mimeType:b.data.format==="json"?"application/json":"text/html",content,release}));
+  }catch(e){await client.query("ROLLBACK");throw e;}finally{client.release();}
+});
+export default router;
