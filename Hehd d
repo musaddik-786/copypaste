@@ -1,6 +1,68 @@
-azureuser@slm-ft-t4:~/Musaddique/myrepo-main/Jarvis_claims_agents_v3_copy_new$ source venv/bin/activate
-(venv) azureuser@slm-ft-t4:~/Musaddique/myrepo-main/Jarvis_claims_agents_v3_copy_new$ python3 backfill_claim_master_data.py
-Backfilled (1): ['000-00-000389']
-Already had master data (2): ['000-00-000392', '000-00-000395']
-No matching claims row, skipped (17): ['100233', '10042', '500', '501', '502', '503', '504', '505', '506', '507', '508', '509', '510', '511', '51876', '73-400676', 'UNKNOWN_CLAIM']
-(venv) azureuser@slm-ft-t4:~/Musaddique/myrepo-main/Jarvis_claims_agents_v3_copy_new$ 
+azureuser@slm-ft-t4:~/Musaddique/Glassbox-governance$ pnpm run build
+$ pnpm run typecheck && pnpm -r --if-present run build
+$ pnpm run typecheck:libs && pnpm -r --filter "./artifacts/**" --filter "./scripts" --if-present run typecheck
+$ tsc --build
+Scope: 5 of 10 workspace projects
+artifacts/decision-assurance typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 1.5s
+artifacts/api-server typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 1.5s
+artifacts/glass-box-architecture typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 1.5s
+artifacts/glass-box-poc typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 1.9s
+scripts typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 589ms
+Scope: 9 of 10 workspace projects
+artifacts/decision-assurance build$ vite build --config vite.config.ts
+└─ Failed in 252ms at /home/azureuser/Musaddique/Glassbox-governance/artifacts/decision-assurance
+artifacts/api-server build$ node ./build.mjs
+└─ Failed in 252ms at /home/azureuser/Musaddique/Glassbox-governance/artifacts/api-server
+artifacts/glass-box-poc build$ vite build --config vite.config.ts
+│ failed to load config from /home/azureuser/Musaddique/Glassbox-governance/artifacts/glass-bo…
+│ error during build:
+│ Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'dotenv' imported from /home/azureuser/Mus…
+│     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+│     at packageResolve (node:internal/modules/esm/resolve:768:81)
+│     at moduleResolve (node:internal/modules/esm/resolve:855:18)
+│     at defaultResolve (node:internal/modules/esm/resolve:985:11)
+│     at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
+│     at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)
+│     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)
+│     at ModuleJob._link (node:internal/modules/esm/module_job:182:49)
+└─ Failed in 233ms at /home/azureuser/Musaddique/Glassbox-governance/artifacts/glass-box-poc
+artifacts/glass-box-architecture build$ vite build --config vite.config.ts
+└─ Failed in 254ms at /home/azureuser/Musaddique/Glassbox-governance/artifacts/glass-box-architecture
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with signal SIGKILL.
+[ELIFECYCLE] Command failed with signal SIGKILL.
+[ELIFECYCLE] Command failed with signal SIGKILL.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/azureuser/Musaddique/Glassbox-governance/artifacts/
+  │ glass-box-poc
+
+[ELIFECYCLE] Command failed with exit code 1.
+azureuser@slm-ft-t4:~/Musaddique/Glassbox-governance$ npm start
+
+> workspace@0.0.0 start
+> EVIDENCE_STORAGE=azure node --env-file=.env artifacts/api-server/dist/index.mjs
+
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '/home/azureuser/Musaddique/Glassbox-governance/artifacts/api-server/dist/index.mjs'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.23.2
+azureuser@slm-ft-t4:~/Musaddique/Glassbox-governance$ 
