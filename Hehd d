@@ -1,4 +1,1 @@
-cd lib/db
-pnpm push
-cd ../..
-npm start
+curl -s "http://localhost:3000/api/glassbox/claims?solutionId=claims" | head -c 1000
