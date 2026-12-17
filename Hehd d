@@ -1,1 +1,89 @@
-curl -s "http://localhost:3000/api/glassbox/claims?solutionId=claims" | head -c 1000
+azureuser@slm-ft-t4:~/Musaddique/Glassbox-governance$ pnpm run build
+$ pnpm run typecheck && pnpm -r --if-present run build
+$ pnpm run typecheck:libs && pnpm -r --filter "./artifacts/**" --filter "./scripts" --if-present run typecheck
+$ tsc --build
+Scope: 5 of 10 workspace projects
+artifacts/api-server typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 2.4s
+artifacts/glass-box-architecture typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 5.2s
+artifacts/glass-box-poc typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 6.7s
+artifacts/decision-assurance typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 5.3s
+scripts typecheck$ tsc -p tsconfig.json --noEmit
+└─ Done in 605ms
+Scope: 9 of 10 workspace projects
+artifacts/decision-assurance build$ vite build --config vite.config.ts
+└─ Running...
+artifacts/glass-box-architecture build$ vite build --config vite.config.ts
+└─ Running...
+artifacts/glass-box-poc build$ vite build --config vite.config.ts
+│ failed to load config from /home/azureuser/Musaddique/Glassbox-governance/artifacts/glass-bo…
+│ error during build:
+│ Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'dotenv' imported from /home/azureuser/Mus…
+│     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+│     at packageResolve (node:internal/modules/esm/resolve:768:81)
+│     at moduleResolve (node:internal/modules/esm/resolve:855:18)
+│     at defaultResolve (node:internal/modules/esm/resolve:985:11)
+│     at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
+│     at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)
+│     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)
+│     at ModuleJob._link (node:internal/modules/esm/module_job:182:49)
+└─ Failed in 285ms at /home/azureuser/Musaddique/Glassbox-governance/artifacts/glass-box-poc
+artifacts/api-server build$ node ./build.mjs
+[5 lines collapsed]
+│   artifacts/api-server/dist/pino-pretty.mjs                114.8kb
+│   artifacts/api-server/dist/thread-stream-worker.mjs         7.3kb
+│   artifacts/api-server/dist/index.mjs.map                    5.7mb
+│   artifacts/api-server/dist/sync-evidence.mjs.map            1.6mb
+│   artifacts/api-server/dist/pino-worker.mjs.map            257.0kb
+│   artifacts/api-server/dist/pino-file.mjs.map              229.1kb
+│   artifacts/api-server/dist/pino-pretty.mjs.map            209.5kb
+│   artifacts/api-server/dist/thread-stream-worker.mjs.map    12.0kb
+│ 
+│ ⚡ Done in 201ms
+└─ Done in 274ms
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with signal SIGKILL.
+[ELIFECYCLE] Command failed with signal SIGKILL.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/azureuser/Musaddique/Glassbox-governance/artifacts/
+  │ glass-box-poc
+
+[ELIFECYCLE] Command failed with exit code 1.
+azureuser@slm-ft-t4:~/Musaddique/Glassbox-governance$ npm start
+
+> workspace@0.0.0 start
+> EVIDENCE_STORAGE=azure node --env-file=.env artifacts/api-server/dist/index.mjs
+
+[08:58:42.820] INFO (50160): Evidence storage ready
+    mode: "azure"
+    target: "lifeinsuranceuw/glassbox-governance-azure"
+[08:58:42.822] INFO (50160): Server listening
+    port: 3000
+(node:50160) Warning: SECURITY WARNING: The SSL modes 'prefer', 'require', and 'verify-ca' are treated as aliases for 'verify-full'.
+In the next major version (pg-connection-string v3.0.0 and pg v9.0.0), these modes will adopt standard libpq semantics, which have weaker security guarantees.
+
+To prepare for this change:
+- If you want the current behavior, explicitly use 'sslmode=verify-full'
+- If you want libpq compatibility now, use 'uselibpqcompat=true&sslmode=require'
+
+See https://www.postgresql.org/docs/current/libpq-ssl.html for libpq SSL mode definitions.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[08:58:54.541] INFO (50160): request completed
+    req: {
+      "id": 1,
+      "method": "GET",
+      "url": "/api/glassbox/claims"
+    }
+    res: {
+      "statusCode": 200
+    }
+    responseTime: 1405
+
+
+ applicable","applicabilityReazureuser@slm-ft-t4:~/Musaddique/Glassbox-governance$ curl -s "http://localhost:3000/api/glassbox/claims?solutionId=claims" | head -c 1000
+[{"id":"claims::51876","insured":"Unknown","scenario":"Unknown loss type","stage":"Unstaged","aiInvolved":true,"aiDecisions":13,"assuranceStatus":"Evidence complete","nextAction":"Continue claim processing","owner":"Unassigned","jurisdiction":"Unknown","lossDate":"","amount":0,"vehicle":"Unknown loss type","outcome":"Pending","revision":0,"demoOrder":2028,"summary":"Unknown — Unknown loss type claim 51876, currently evidence complete.","aiSteps":[{"id":"RUN-51876-0","label":"VoiceTextIntakeAgent","stageId":"","runIds":["RUN-51876-0"],"eventIds":[],"evidenceIds":[],"reviewIds":[],"subsequentReviewIds":[],"controls":[{"id":"C01","name":"C01","status":"Not applicable","detail":"This step does not determine coverage. A later policy interpretation is not represented as a check performed by this agent.","sourceIds":[],"scope":"Step record check","applicability":"Not applicable","applicabilityReason":"This action does not interpret policy coverage."},{"id":"C02",
+azureuser@slm-ft-t4:~/Musaddique/Glassbox-governance$ 
