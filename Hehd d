@@ -1,17 +1,346 @@
-import { pgTable, text, jsonb, integer } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
+// Generic ingestion bridge: turns any AI solution's governance_logs/<caseId>.jsonl
+// files (the {solutionId, persona, caseId, blockType, timestamp, payload} envelope
+// documented in Jarvis_claims_agents_v3_copy_new's glassbox_governance_logger.py/.ts)
+// into this app's own AssuranceClaim shape, so a new AI solution only has to adopt
+// that tiny shared envelope — no code here needs to change per new solution, only
+// a new entry in the GLASSBOX_INGEST_SOURCES env var.
+//
+// Deliberately file-based, not a POST endpoint: every solution onboarded so far
+// runs on the same host as this app, so reading its log directory needs no new
+// network surface. A POST /api/glassbox/events endpoint remains a natural
+// extension if a future solution runs on a different host — buildClaimFromBlocks
+// below would be reused unchanged, only the transport would differ.
+import fs from "node:fs";
+import path from "node:path";
+import { pool } from "@workspace/db";
+import type { Claim } from "./glassbox-types";
+import { logger } from "./logger";
 
-// solutionId distinguishes the 8 synthetic Motor-demo claims ("demo") from
-// claims ingested from a real AI solution's own governance log (e.g.
-// "claims" for the Homeowners Claims solution). id stays the single primary
-// key the existing /glassbox/claims/:id and /glassbox/files/:claimId routes
-// already use — ingested rows are keyed "<solutionId>::<caseId>" so a real
-// claim number can never collide with a demo claim id or another solution's.
-export const assuranceClaims = pgTable("glassbox_claims", {
-  id: text("id").primaryKey(),
-  solutionId: text("solution_id").notNull().default("demo"),
-  demoOrder: integer("demo_order").notNull(),
-  record: jsonb("record").notNull(),
-});
-export const insertAssuranceClaimSchema = createInsertSchema(assuranceClaims);
-export type AssuranceClaimRow = typeof assuranceClaims.$inferSelect;
+export type SolutionSource = { solutionId: string; logDir: string };
+
+let warnedNoSources = false;
+
+// No default path is guessed here on purpose: the two apps' checkout
+// locations relative to each other vary per environment (this dev checkout
+// has them as unrelated siblings under different numbered folders, which
+// won't match the real VM's layout either) — a hardcoded relative guess
+// would silently point at the wrong directory instead of failing loudly.
+// Set GLASSBOX_INGEST_SOURCES to a JSON array of {solutionId, logDir}, e.g.:
+//   [{"solutionId":"claims","logDir":"/abs/path/to/Jarvis_claims_agents_v3_copy_new/governance_logs"}]
+function resolveSources(): SolutionSource[] {
+  const raw = process.env.GLASSBOX_INGEST_SOURCES;
+  if (!raw) {
+    if (!warnedNoSources) {
+      logger.warn(
+        "GLASSBOX_INGEST_SOURCES is not set — no external solution logs will be ingested; only the synthetic demo claims will show."
+      );
+      warnedNoSources = true;
+    }
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw) as SolutionSource[];
+    if (!Array.isArray(parsed)) throw new Error("not an array");
+    return parsed;
+  } catch (err) {
+    logger.error({ err, raw }, "GLASSBOX_INGEST_SOURCES is not valid JSON — ingesting nothing this pass");
+    return [];
+  }
+}
+
+type Envelope = {
+  solutionId: string;
+  persona: string;
+  caseId: string;
+  blockType: string;
+  timestamp: string;
+  payload: Record<string, unknown>;
+};
+
+function readClaimBlocks(logDir: string, caseId: string): Envelope[] {
+  const filePath = path.join(logDir, `${caseId}.jsonl`);
+  let text: string;
+  try {
+    text = fs.readFileSync(filePath, "utf-8");
+  } catch {
+    return [];
+  }
+  const blocks: Envelope[] = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      blocks.push(JSON.parse(line) as Envelope);
+    } catch {
+      // Partial write from a concurrent process — skip this line, not the file.
+    }
+  }
+  blocks.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+  return blocks;
+}
+
+function listCaseIds(logDir: string): string[] {
+  try {
+    return fs
+      .readdirSync(logDir, { withFileTypes: true })
+      .filter((e) => e.isFile() && e.name.endsWith(".jsonl"))
+      .map((e) => e.name.slice(0, -".jsonl".length));
+  } catch {
+    return [];
+  }
+}
+
+function fmtAuthority(authority: unknown): string {
+  if (authority && typeof authority === "object") {
+    const a = authority as { scope?: string; maxAmount?: number | null };
+    if (a.maxAmount != null) return `${a.scope}: authority up to $${a.maxAmount.toLocaleString()}`;
+    return String(a.scope ?? "unscoped");
+  }
+  return String(authority ?? "unscoped");
+}
+
+function fmtControlDetail(payload: Record<string, unknown>): string {
+  const parts: string[] = [];
+  if (payload.thresholdUsed) parts.push(`Threshold: ${payload.thresholdUsed}.`);
+  if (payload.valueEvaluated !== undefined) parts.push(`Observed: ${payload.valueEvaluated}.`);
+  if (Array.isArray(payload.riskFlags) && payload.riskFlags.length) {
+    parts.push(`Risk flags: ${(payload.riskFlags as unknown[]).join(", ")}.`);
+  }
+  return parts.join(" ") || String(payload.gateName ?? "Gate check");
+}
+
+// Extracts a US state code from a free-text address, since Claims logs a
+// single address string, not a structured jurisdiction field.
+function jurisdictionFromAddress(address: unknown): string | undefined {
+  if (typeof address !== "string") return undefined;
+  const match = address.match(/,\s*([A-Z]{2})\s*\d{5}/);
+  return match ? match[1] : undefined;
+}
+
+/**
+ * Folds one claim's raw blocks into GBG's AssuranceClaim shape. Fields with
+ * no real per-field provenance data behind them (aiSteps/StepAudit) are left
+ * out entirely — both optional in the schema — rather than fabricated; see
+ * the "field provenance" deferral decision this normalizer implements.
+ */
+export function buildClaimFromBlocks(source: SolutionSource, caseId: string, blocks: Envelope[]): Claim {
+  const id = `${source.solutionId}::${caseId}`;
+  const runs: Claim["runs"] = [];
+  const reviews: Claim["reviews"] = [];
+  const controls: Claim["controls"] = [];
+  const evidence: Claim["evidence"] = [];
+  const explanation: Claim["explanation"] = [];
+  const stageOrder: string[] = [];
+  const stageEvents = new Map<string, Claim["stages"][number]["events"]>();
+  let claimMaster: Record<string, unknown> | undefined;
+  let latestReviewerName: string | undefined;
+  let latestPendingText: string | undefined;
+  let anyControlFailed = false;
+  let anyEvidenceMissing = false;
+  let outcome = "Pending";
+
+  const pushStageEvent = (stage: string | undefined, event: Claim["stages"][number]["events"][number]) => {
+    const label = stage || "Unstaged";
+    if (!stageEvents.has(label)) {
+      stageEvents.set(label, []);
+      stageOrder.push(label);
+    }
+    stageEvents.get(label)!.push(event);
+  };
+
+  blocks.forEach((block, idx) => {
+    const p = block.payload || {};
+    const sourceIds = Array.isArray(p.sourceIds) ? (p.sourceIds as string[]) : [];
+    switch (block.blockType) {
+      case "run": {
+        const run = {
+          id: String(p.id ?? `RUN-${caseId}-${idx}`),
+          agent: String(p.agent ?? "Unknown agent"),
+          provider: String(p.provider ?? "Unknown"),
+          model: String(p.model ?? "Unknown"),
+          agentVersion: String(p.agentVersion ?? "unversioned"),
+          promptVersion: String(p.promptVersion ?? "unversioned"),
+          timestamp: block.timestamp,
+          mode: String(p.mode ?? "Live execution"),
+          inputs: typeof p.input === "string" ? p.input : JSON.stringify(p.input ?? {}),
+          output: typeof p.output === "string" ? p.output : JSON.stringify(p.output ?? {}),
+          tools: p.tool ? [String(p.tool)] : [],
+          sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
+        };
+        runs.push(run);
+        pushStageEvent(p.stage as string | undefined, {
+          id: run.id, actorType: "AI", actor: run.agent,
+          title: `${run.agent} ran`, timestamp: block.timestamp,
+          detail: run.output.slice(0, 500), handoff: "", sourceIds: run.sourceIds,
+        });
+        break;
+      }
+      case "review": {
+        const review = {
+          id: String(p.id ?? `REV-${caseId}-${idx}`),
+          name: String(p.name ?? "Unassigned"),
+          title: String(p.title ?? ""),
+          role: String(p.role ?? "reviewer"),
+          action: String(p.action ?? "update"),
+          rationale: String(p.rationale ?? ""),
+          timestamp: block.timestamp,
+          authority: fmtAuthority(p.authority),
+          sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
+        };
+        reviews.push(review);
+        latestReviewerName = review.name;
+        if (review.action === "requested") {
+          latestPendingText = String(p.status ?? `Awaiting ${review.role.replace(/_/g, " ")}`);
+        } else {
+          latestPendingText = undefined;
+        }
+        if (review.role === "claim_decision_review" && review.action !== "requested") {
+          outcome = review.action === "reject" || review.action === "Rejected" ? "Denied"
+            : review.action === "forward_siu" ? "Reopened"
+            : "Authorised — not communicated";
+        }
+        if (review.role === "payment_release_approval" && p.disbursed === true) {
+          outcome = "Paid";
+        }
+        pushStageEvent(p.stage as string | undefined, {
+          id: review.id, actorType: "Human", actor: `${review.name} · ${review.title || review.role}`,
+          title: `Review: ${review.role.replace(/_/g, " ")} — ${review.action}`, timestamp: block.timestamp,
+          detail: review.rationale, handoff: "", sourceIds: review.sourceIds,
+        });
+        break;
+      }
+      case "controls": {
+        const status = String(p.gateResult ?? "Not evaluated");
+        if (status === "FAIL") anyControlFailed = true;
+        controls.push({
+          id: String(p.id ?? `CTL-${caseId}-${idx}`),
+          name: String(p.gateName ?? "Unnamed gate"),
+          status,
+          detail: fmtControlDetail(p),
+          sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
+        });
+        break;
+      }
+      case "evidence": {
+        const status = String(p.status ?? "Available");
+        if (status.toLowerCase().includes("missing")) anyEvidenceMissing = true;
+        evidence.push({
+          id: String(p.evidenceId ?? `EVID-${caseId}-${idx}`),
+          title: String(p.title ?? "Evidence item"),
+          category: String(p.category ?? "Document"),
+          version: String(p.version ?? "1"),
+          date: String(p.date ?? block.timestamp),
+          status,
+          provenance: String(p.provenance ?? ""),
+          content: String(p.content ?? p.title ?? ""),
+          locator: String(p.locator ?? p.evidenceId ?? caseId),
+          synthetic: Boolean(p.synthetic ?? false),
+        });
+        break;
+      }
+      case "event": {
+        if (p.claimMasterData && typeof p.claimMasterData === "object") {
+          claimMaster = p.claimMasterData as Record<string, unknown>;
+        }
+        pushStageEvent(p.stage as string | undefined, {
+          id: `EVT-${caseId}-${idx}`, actorType: (p.actorType as "AI" | "Human" | "System") ?? "System",
+          actor: String(p.actor ?? "System"), title: String(p.detail ?? "Event"), timestamp: block.timestamp,
+          detail: String(p.detail ?? ""), handoff: "", sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
+        });
+        break;
+      }
+      case "explanation": {
+        explanation.push({
+          heading: String(p.heading ?? "Explanation"),
+          answer: String(p.answer ?? ""),
+          sourceIds: sourceIds.length ? sourceIds : [`claims:${caseId}`],
+        });
+        break;
+      }
+    }
+  });
+
+  const stages: Claim["stages"] = stageOrder.map((label, i) => ({
+    id: `STAGE-${i + 1}`,
+    label,
+    status: i === stageOrder.length - 1 ? "In progress" : "Completed",
+    events: stageEvents.get(label) ?? [],
+  }));
+
+  // assuranceStatus mirrors the taxonomy the demo claims already use
+  // (AssuranceSummary filters on these exact strings) — derived heuristically
+  // from the blocks seen above, not a value any agent logs directly.
+  let assuranceStatus = "Not assessed";
+  if (anyControlFailed) assuranceStatus = "Conflict flagged";
+  else if (anyEvidenceMissing) assuranceStatus = "Evidence missing";
+  else if (latestPendingText) assuranceStatus = "Awaiting review";
+  else if (runs.length) assuranceStatus = "Evidence complete";
+
+  const insured = String(claimMaster?.policyholder_name ?? "Unknown");
+  const scenario = String(claimMaster?.loss_type ?? "Unknown loss type");
+  const amount = Number(claimMaster?.estimated_cost ?? 0) || 0;
+  const jurisdiction = jurisdictionFromAddress(claimMaster?.location) ?? "Unknown";
+
+  const claim: Claim = {
+    id,
+    insured,
+    scenario,
+    // AssuranceClaim.vehicle is a Motor-LOB-specific field name inherited
+    // from the original demo schema; there's no vehicle for a Homeowners
+    // claim, so this cites the loss type instead of leaving it blank.
+    // Renaming this field (e.g. to subjectOfLoss) is a separate schema
+    // change, tracked but not done here.
+    vehicle: scenario,
+    stage: stageOrder[stageOrder.length - 1] ?? "Claim Initiated",
+    aiInvolved: runs.length > 0,
+    aiDecisions: runs.length,
+    assuranceStatus,
+    nextAction: latestPendingText ?? (outcome === "Pending" ? "Continue claim processing" : "None"),
+    owner: latestReviewerName ?? "Unassigned",
+    jurisdiction,
+    lossDate: String(claimMaster?.date_of_loss ?? ""),
+    amount,
+    outcome,
+    revision: reviews.length,
+    demoOrder: 1000 + (Math.abs(hashCode(id)) % 9000),
+    summary: `${insured} — ${scenario} claim ${caseId}, currently ${assuranceStatus.toLowerCase()}.`,
+    stages,
+    evidence,
+    controls,
+    runs,
+    reviews,
+    explanation,
+    exports: [],
+  };
+  return claim;
+}
+
+function hashCode(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+  return h;
+}
+
+/** Re-reads every configured solution's log directory and upserts each claim's
+ * current state. Idempotent and cheap at POC log volumes — called on every
+ * /glassbox/claims* request (mirrors ensureSeeds()'s existing per-request
+ * pattern) rather than adding a separate background-watcher process. */
+export async function ingestAllSolutions(): Promise<void> {
+  for (const source of resolveSources()) {
+    const caseIds = listCaseIds(source.logDir);
+    for (const caseId of caseIds) {
+      try {
+        const blocks = readClaimBlocks(source.logDir, caseId);
+        if (!blocks.length) continue;
+        const claim = buildClaimFromBlocks(source, caseId, blocks);
+        await pool.query(
+          `INSERT INTO glassbox_claims (id, solution_id, demo_order, record)
+           VALUES ($1, $2, $3, $4::jsonb)
+           ON CONFLICT (id) DO UPDATE SET record = EXCLUDED.record, demo_order = EXCLUDED.demo_order`,
+          [claim.id, source.solutionId, claim.demoOrder, JSON.stringify(claim)]
+        );
+      } catch (err) {
+        logger.error({ err, solutionId: source.solutionId, caseId }, "Failed to ingest governance log for claim");
+      }
+    }
+  }
+}
