@@ -1,65 +1,64 @@
-No problem, here's the complete flow from zero — just follow top to bottom, nothing else.
+Smart move — checking size first avoids running out of disk space mid-download. Here's the complete flow from the start, this time ending with a **size-check step instead of the actual download**.
 
 ## Full steps (Windows, VS Code)
 
-**1. Open VS Code on your laptop.**
+**1. Open VS Code → open terminal:** `` Ctrl + ` ``
+Confirm it says "powershell" at bottom-right of the terminal panel.
 
-**2. Open a terminal:** press `` Ctrl + ` ``
-Check bottom-right of the terminal panel says **"powershell"**. If not, click the dropdown next to the `+` icon and pick PowerShell.
-
-**3. Create and move into a backup folder:**
+**2. Create working folder:**
 ```powershell
 mkdir C:\azure-blob-backup
 cd C:\azure-blob-backup
 ```
 
-**4. Install Azure CLI:**
+**3. Install Azure CLI** (skip if already installed):
 ```powershell
 winget install Microsoft.AzureCLI
 ```
-After this finishes, **close the terminal and open a new one** (`` Ctrl + ` `` again) so the `az` command works.
+Close and reopen the terminal after this.
 
-**5. Install AzCopy:**
-```powershell
-Invoke-WebRequest -Uri "https://aka.ms/downloadazcopy-v10-windows" -OutFile "azcopy.zip"
-Expand-Archive -Path "azcopy.zip" -DestinationPath "."
-Copy-Item .\azcopy_windows_amd64_*\azcopy.exe .\azcopy.exe
-```
-
-**6. Login to Azure CLI:**
+**4. Login:**
 ```powershell
 az login
 ```
-A browser window opens → sign in with your normal Azure account → come back to the terminal.
+Browser opens → sign in → return to terminal.
 
-**7. Login to AzCopy:**
-```powershell
-.\azcopy.exe login
-```
-Same thing — browser opens → sign in → come back.
-
-**8. Set the correct subscription:**
+**5. Set the subscription:**
 ```powershell
 az account set --subscription "EA-AZ-Dev-GenAI"
 ```
 
-**9. Get the storage account key:**
+**6. Get the storage account key:**
 ```powershell
 $key = az storage account keys list --account-name "agenticai1new" --query "[0].value" -o tsv
 ```
 
-**10. Generate a temporary SAS token:**
+**7. Now run this size-check script** — paste this whole block at once:
 ```powershell
-$expiry = (Get-Date).ToUniversalTime().AddHours(2).ToString("yyyy-MM-ddTHH:mmZ")
-$sas = az storage account generate-sas --account-name "agenticai1new" --account-key $key --expiry $expiry --permissions rl --resource-types sco --services b -o tsv
+$containers = az storage container list --account-name "agenticai1new" --account-key $key --query "[].name" -o tsv
+
+$totalBytes = 0
+
+foreach ($container in $containers) {
+    Write-Host "Scanning container: $container"
+    $sizes = az storage blob list --account-name "agenticai1new" --account-key $key --container-name $container --query "[].properties.contentLength" -o tsv
+    foreach ($size in $sizes) {
+        $totalBytes += [int64]$size
+    }
+}
+
+$totalGB = [math]::Round($totalBytes / 1GB, 2)
+Write-Host "`nTotal size across all containers in 'agenticai1new': $totalGB GB"
 ```
 
-**11. Download everything:**
+This will go through every container in `agenticai1new`, add up the size of every blob, and print the total in GB at the end. Depending on how many blobs you have, this might take a minute or two to scan (it's just checking sizes, not downloading anything).
+
+**8. Once you see the total GB**, check your free disk space:
 ```powershell
-New-Item -ItemType Directory -Force -Path "C:\azure-blob-backup\agenticai1new" | Out-Null
-.\azcopy.exe copy "https://agenticai1new.blob.core.windows.net/?$sas" "C:\azure-blob-backup\agenticai1new" --recursive
+Get-PSDrive C | Select-Object Used,Free
 ```
+Compare the "Free" number (in bytes — divide by 1GB to compare) against the total size from step 7.
 
-That's it. Once step 11 finishes, go check `C:\azure-blob-backup\agenticai1new` in File Explorer — all your blobs will be sitting there.
+---
 
-Just paste each numbered command block into the terminal, one at a time, press Enter, and wait for it to finish before moving to the next. Tell me if any step throws an error and paste the exact message — I'll fix it from there.
+Run through steps 1–8 and paste me the total GB it reports — I'll tell you if your disk has enough room, and then we move to the actual download.
