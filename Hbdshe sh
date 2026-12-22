@@ -1,17 +1,4 @@
-from fastapi import FastAPI
-from fastapi_mcp import FastApiMCP
-from MCP.ticket_router import router as ticket_router
-from MCP.asset_router import router as asset_router
-
-app = FastAPI(title="Helpdesk MCP")
-app.include_router(ticket_router, prefix="/api/v1")
-app.include_router(asset_router, prefix="/api/v1")
-
-mcp = FastApiMCP(
-    app,
-    include_operations=[
-        "create_ticket", "get_ticket", "assign_ticket", "resolve_ticket", "list_tickets",
-        "create_asset", "get_asset",
-    ],
-)
-mcp.mount()
+SELECT column_name, data_type
+FROM information_schema.columns
+WHERE table_name IN ('system_manuals', 'manual_chunks')
+ORDER BY table_name, ordinal_position;
