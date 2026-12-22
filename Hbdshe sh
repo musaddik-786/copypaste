@@ -1,59 +1,25 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from MCP.ticket_mcp.handler import (
-    create_ticket, get_ticket, assign_ticket, resolve_ticket, list_tickets,
-)
+from MCP.asset_mcp.handler import create_asset, get_asset
 
 router = APIRouter()
 
 
-class CreateTicketRequest(BaseModel):
-    requester_id: int
-    category: str
-    priority: str
-    subject: str
-    description: str
-    asset_id: Optional[int] = None
+class CreateAssetRequest(BaseModel):
+    asset_type: str
+    serial_number: str
+    assigned_user_id: Optional[int] = None
 
 
-class AssignTicketRequest(BaseModel):
-    ticket_id: int
-    agent_id: int
+@router.post("/assets", operation_id="create_asset")
+def create_asset_endpoint(payload: CreateAssetRequest):
+    return {"asset_id": create_asset(**payload.model_dump())}
 
 
-@router.post("/tickets", operation_id="create_ticket")
-def create_ticket_endpoint(payload: CreateTicketRequest):
+@router.get("/assets/{asset_id}", operation_id="get_asset")
+def get_asset_endpoint(asset_id: int):
     try:
-        return {"ticket_id": create_ticket(**payload.model_dump())}
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-@router.get("/tickets/{ticket_id}", operation_id="get_ticket")
-def get_ticket_endpoint(ticket_id: int):
-    try:
-        return get_ticket(ticket_id)
+        return get_asset(asset_id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
-
-
-@router.post("/tickets/assign", operation_id="assign_ticket")
-def assign_ticket_endpoint(payload: AssignTicketRequest):
-    try:
-        return assign_ticket(payload.ticket_id, payload.agent_id)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-@router.post("/tickets/{ticket_id}/resolve", operation_id="resolve_ticket")
-def resolve_ticket_endpoint(ticket_id: int):
-    try:
-        return resolve_ticket(ticket_id)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-
-@router.get("/tickets", operation_id="list_tickets")
-def list_tickets_endpoint(status: Optional[str] = None, priority: Optional[str] = None, requester_id: Optional[int] = None):
-    return list_tickets(status=status, priority=priority, requester_id=requester_id)
