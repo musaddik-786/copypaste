@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GlassBox Governance: 3 integration approaches</title>
+<style>
+:root{--bg:#0b1020;--card:#141b30;--card2:#1b2440;--line:#2b365c;--text:#e8ecf8;--dim:#9aa6c8;--a:#5eead4;--b:#818cf8;--c:#fbbf24;--bad:#fb7185;--ok:#4ade80;--acc:var(--a)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.55 "Segoe UI",system-ui,sans-serif;background:radial-gradient(1200px 500px at 20% -10%,#1d2a55,transparent),var(--bg);color:var(--text);min-height:100vh;padding:24px}
+.wrap{max-width:1180px;margin:auto}
+h1{font-size:28px;background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:21px;margin-bottom:6px}h3{font-size:16px;margin:0 0 8px}
+p.sub{color:var(--dim)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;position:sticky;top:0;background:#0b1020ee;padding:10px 0;z-index:5}
+button{font:inherit;cursor:pointer;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#08101f;border-color:var(--acc);font-weight:600}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:14px 0}
+.node{width:130px;text-align:center;position:relative;background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px 8px;transition:.3s;margin:6px 0}
+.node .ic{font-size:26px;display:block}.node small{display:block;color:var(--dim);font-size:11px}
+.node.on{border-color:var(--acc);box-shadow:0 0 22px -2px var(--acc);transform:translateY(-4px);background:#232e52;color:var(--text)}
+.badge{position:absolute;top:-9px;right:-7px;background:var(--bad);color:#210;border-radius:20px;font-size:11px;font-weight:700;padding:1px 7px}
+.pipe{width:30px;align-self:center;height:3px;background:var(--line);position:relative;overflow:visible}
+.pipe::after{content:"";position:absolute;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--acc);animation:go 1.4s linear infinite}
+@keyframes go{from{left:-4px;opacity:0}20%{opacity:1}to{left:25px;opacity:0}}
+.io{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:12px}
+pre{background:#080d1c;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font:12.5px/1.5 Consolas,monospace;max-height:340px;white-space:pre}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin-bottom:4px}
+details{border:1px solid #55304a;border-left:4px solid var(--bad);border-radius:10px;padding:9px 12px;margin-top:8px;background:#1f1830}
+summary{cursor:pointer;font-weight:600}
+details ul{margin:8px 0 0 18px}details li{margin-bottom:3px}li b{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{color:var(--acc)}
+.scroll{overflow-x:auto}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;border-radius:20px;padding:1px 10px;font-size:12px;border:1px solid var(--line);color:var(--dim)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.warn{color:var(--c);border-color:var(--c)}.tag.bad{color:var(--bad);border-color:var(--bad)}
+.note{border-left:4px solid var(--c);background:#2a2415;padding:10px 14px;border-radius:8px;margin-top:12px}
+label.sw{display:flex;gap:10px;align-items:center;padding:7px 0;cursor:pointer}
+.widget{background:#f8fafc;color:#111827;border-radius:14px;padding:16px;border:6px solid #313c66}
+.w{border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-top:8px;background:#fff;transition:.3s}
+.w.off{border-style:dashed;background:#fff7ed;color:#9a3412}
+.bar{height:10px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#0d9488;transition:width .5s}
+.fade{animation:f .4s}@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>GlassBox Governance: plugging into any AI application</h1>
+<p class="sub">One example everywhere: <b>an AI reads claim C-401, recommends "approve", and a manager confirms.</b> All names and data are made up. Designs marked <span class="tag warn">proposed</span> are not built yet.</p>
+<nav id="nav"></nav>
+<main id="view"></main>
+</div>
+<script>
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const P=(t,fix)=>({t,fix});
+
+const OUR=`{"solutionId":"claims-app","persona":"adjuster","caseId":"C-401",
+ "blockType":"run","timestamp":"2026-03-02T10:02:11Z",
+ "payload":{"agent":"Claim Decision Agent","model":"gpt-4o",
+   "input":"claim amount 4200, photos 3",
+   "output":"Recommend approve","sourceIds":["DOC-1","DOC-2"]}}
+{"solutionId":"claims-app","persona":"manager","caseId":"C-401",
+ "blockType":"review","timestamp":"2026-03-02T11:40:03Z",
+ "payload":{"name":"R. Sen","role":"claim_decision_review",
+   "action":"approve","rationale":"Photos match the estimate"}}`;
+
+const A1={color:"#5eead4",title:"Approach 1: Translate the customer's log files",
+line:"The customer changes nothing in code. They share logs; we convert them into our format.",
+steps:[
+{ic:"📄",n:"Customer logs",s:"any shape",what:"The customer's application already writes logs. They can look like anything: JSON, plain text, or both mixed in one file.",
+in:`# Style A: plain text
+2026-03-02 10:02:11 INFO [req-9f2] claim=C-401 loaded docs=DOC-1,DOC-2
+2026-03-02 10:02:14 INFO [req-9f2] llm=gpt-4o tokens=1840 latency=2.9s
+2026-03-02 10:02:14 INFO [req-9f2] ClaimDecisionAgent rec=APPR conf=0.82
+2026-03-02 10:02:15 WARN [req-9f2] fraud_score=0.64 threshold=0.60
+2026-03-02 11:40:03 INFO [sess-77] R.Sen ok'd C-401 "photos match estimate"
+
+# Style B: JSON
+{"ts":1772445731,"evt":"agent_done","ref":"C-401","bot":"decider",
+ "res":{"r":"APPR","c":0.82},"region":"west","retry":1}`,
+issues:[P("We may not be allowed to take the logs out",["<b>Run the translator inside the customer's environment</b>","Send only the translated events out","Agree what is collected and for how long"]),
+P("Logs may not contain what we need",["<b>Show it as missing</b> on the UI; never guess","Fetch human approvals through their API or database","Give the customer a short list of what to start logging"])]},
+{ic:"📥",n:"Collect",s:"read in chunks",what:"We read new lines only, in small pieces, so even a very large file is fine. Each line gets a number so nothing can silently disappear.",
+out:`line 1 | 2026-03-02 10:02:11 INFO [req-9f2] claim=C-401 ...
+line 2 | 2026-03-02 10:02:14 INFO [req-9f2] llm=gpt-4o ...
+checkpoint: file app.log, byte 48213`,
+issues:[P("Files are huge",["<b>Stream in chunks</b>, remember where we stopped","Drop noise (health checks, debug) with rules, and count what was dropped"]),
+P("One event spread over many lines",["Join lines that have no new timestamp to the line above","Keep whole JSON objects together"])]},
+{ic:"🧹",n:"Prepare",s:"detect, group, mask",what:"Code detects the format, hides personal data and groups lines that have the same shape. A million lines often reduce to far fewer shapes.",
+out:`shape S1: <date> INFO [<req>] claim=<case> loaded docs=<docs>
+shape S2: <date> INFO [<req>] <agent> rec=<code> conf=<n>
+shape S3: <date> INFO [<sess>] <person> ok'd <case> "<reason>"
+masked: R.Sen -> PERSON_1`,
+issues:[P("Private data could reach the AI model",["<b>Mask before any model call</b>","Keep the mask table inside the customer boundary"]),
+P("Logs can contain instructions that try to trick the AI",["Treat log text as data only","The model may only return our fixed structure; it has no tools or actions"])]},
+{ic:"🧠",n:"Translate",s:"AI + our guidebook",what:"The model reads our format rules and examples, then converts each shape. See the five ways to do this below the flow.",
+in:`GUIDEBOOK (found by search = RAG)
+ block types: run, evidence, controls, review, event, explanation
+ example: "rec=DECL" -> run, output "Recommend decline"
+LOG SHAPE
+ <date> INFO [<req>] <agent> rec=<code> conf=<n>`,
+out:`{"blockType":"run",
+ "map":{"timestamp":"date","agent":"agent",
+        "output":{"from":"code","APPR":"Recommend approve"}},
+ "extra":{"confidence":"n"},
+ "sure":0.93}`,
+issues:[P("The model gets it wrong or invents values",["<b>Every value must exist in the original line</b>","Low-confidence results go to a person","Fixed output structure (structured outputs)"]),
+P("Too costly or slow for big logs",["<b>Model explains a shape once; code converts the rest</b>","Batch processing for free text"]),
+P("RAG returns only a few matching pieces",["<b>Search the guidebook, not the logs</b>","Feed every log chunk through, in order"]),
+P("Extra information gets lost because we ask for fixed fields",["<b>Everything unmapped goes into <code>extra</code></b>","See 'Nothing gets lost' below"])]},
+{ic:"✅",n:"Check",s:"rules + person",what:"Code checks types and counts. A person approves new mappings once; after that they run automatically.",
+out:`lines in: 10,000
+converted: 9,610
+skipped as noise: 342
+needs review: 48
+accounted for: 10,000 ✔`,
+issues:[P("Lines vanish without anyone noticing",["<b>Lines in = converted + skipped + review</b>"]),
+P("The customer changes their log format",["Alert when unknown shapes rise","Version every mapping"])]},
+{ic:"🔗",n:"Link to case",s:"join the lines",what:"Lines use different IDs. We connect request ID and session ID to one claim.",
+in:`[req-9f2] claim=C-401      -> req-9f2 = C-401
+[sess-77] R.Sen ok'd C-401  -> sess-77 = C-401`,
+out:OUR,
+issues:[P("A line has no claim number",["Use a chain: request ID → session ID → claim","If still unknown, <b>park it as unlinked</b>; don't guess"])]},
+{ic:"🗄️",n:"Store in tables",s:"proposed",what:"Save the result in tables so GlassBox reads from the database. The current app already saves each claim as one record in glassbox_claims; the other three tables are proposed.",
+out:`raw_records   (id, app_id, line_no, raw_text, hash)        -- proposed
+mappings      (id, app_id, shape, rules, version, approved_by) -- proposed
+events        (event_id, app_id, case_id, block_type, ts,
+               payload JSONB, extra JSONB, raw_id,
+               confidence, mapping_id)                     -- proposed
+glassbox_claims (id, solution_id, demo_order, record JSONB) -- exists`,
+issues:[P("The same file is loaded twice",["Unique event ID made from the line hash"]),
+P("Storage grows fast",["Retention period per customer","Move old raw text to cheap storage"])]},
+{ic:"🖥️",n:"GlassBox UI",s:"show it",what:"The UI shows agents, evidence, controls and human review, and clearly marks what is missing.",
+out:`C-401 | Recommend approve | Reviewed: approved
+Evidence: 2   Controls: fraud 0.64 > 0.60 (review)
+Extra: confidence 0.82
+Evaluation: not provided`}]};
+
+const A2={color:"#818cf8",title:"Approach 2: The customer calls our APIs",
+line:"Their application sends each step to us as it happens. Clean data, but they must write code.",
+steps:[
+{ic:"📝",n:"Register",s:"once",what:"The customer registers their application and gets a key. They also say which kinds of data they will send, so the UI knows what to expect.",
+in:`POST /v1/sources            (proposed)
+{"name":"claims-app","sends":["run","evidence","review"]}`,
+out:`{"appId":"app_12","apiKey":"<shown once>"}`,
+issues:[P("Key leaks",["Short-lived tokens, rotation, one key per app"])]},
+{ic:"⚙️",n:"Add calls",s:"their code",what:"Developers add a call after each AI step and each human decision. A small SDK makes this a few lines.",
+in:`glassbox.run(case_id="C-401", agent="Claim Decision Agent",
+             model="gpt-4o", output="Recommend approve")
+glassbox.review(case_id="C-401", name="R. Sen", action="approve")`,
+issues:[P("Customer says: we cannot change our code",["<b>Use approach 1 or 3 instead</b>"]),
+P("Developers miss some steps",["Coverage page shows which steps never arrive","Provide an SDK and a test checklist"])]},
+{ic:"📤",n:"Send event",s:"POST /v1/events",what:"Each event goes to one API. Extra fields are allowed and kept.",
+in:`POST /v1/events             (proposed)
+{"eventId":"e-881","caseId":"C-401","blockType":"run",
+ "timestamp":"2026-03-02T10:02:14Z",
+ "payload":{"agent":"Claim Decision Agent","model":"gpt-4o",
+            "output":"Recommend approve"},
+ "extra":{"confidence":0.82,"region":"west"}}`,
+out:`202 Accepted {"eventId":"e-881"}`,
+issues:[P("GlassBox is down and events are lost",["SDK queues and retries","Never block the customer's business flow"]),
+P("Slows their application",["Send in the background, in batches"])]},
+{ic:"🛡️",n:"Validate",s:"check",what:"We check the key, required fields and duplicates.",
+out:`✔ key belongs to app_12
+✔ caseId, blockType, timestamp present
+✔ eventId e-881 not seen before`,
+issues:[P("Retries create duplicates",["<b>Unique eventId</b>, ignore repeats"]),
+P("Events arrive out of order",["Sort by event time, not arrival time"]),
+P("Customer sends the old or wrong structure",["Version the API","Return a clear error; keep rejected events for replay"])]},
+{ic:"🗄️",n:"Store",s:"same tables",what:"Events go into the same tables as approach 1. This is why one GlassBox UI works for every approach.",
+out:`events(event_id='e-881', case_id='C-401', block_type='run',
+       payload={...}, extra={"confidence":0.82,"region":"west"})`},
+{ic:"🖥️",n:"GlassBox UI",s:"near real time",what:"The case updates shortly after each call.",out:`C-401: run received → waiting for human review → approved`}]};
+
+const A3={color:"#fbbf24",title:"Approach 3: Combine third-party tools",
+line:"The customer (or we) use observability tools. GlassBox pulls from each and joins them by one ID.",
+steps:[
+{ic:"🧩",n:"Instrument",s:"set up once",what:"The application is set up to send data to the tools. Automatic instrumentation can cover many AI frameworks, but it is still a change to their setup or code.",
+in:`trace_id = 4bf92f35   <- must travel to every tool
+case_id  = C-401     <- add it as an attribute`,
+issues:[P("Still needs a change in their application",["Use auto-instrumentation where possible","If impossible, use approach 1"]),
+P("Prompts and answers are often not captured by default",["Turn content capture on, with masking"])]},
+{ic:"🔭",n:"Tools collect",s:"6 tools",what:"Each tool records one part of the story. Click a tool below the flow to see what it takes and gives.",
+issues:[P("Tools overlap (Phoenix and Langfuse both trace and handle prompts)",["<b>Pick one as the main trace source</b>","Start with fewer tools; add only when needed"]),
+P("Sampling means some cases are never recorded",["Keep 100% for governed decisions"])]},
+{ic:"🔌",n:"Connectors",s:"pull data",what:"One connector per tool reads its data through the tool's API or query interface.",
+in:`Langfuse : GET /api/public/v2/observations?traceId=4bf92f35
+Azure    : AppRequests | where OperationId == "4bf92f35"
+others   : connector per tool (to be designed)`,
+issues:[P("Tool API changes or limits requests",["Version connectors, pull in pages, retry slowly"]),
+P("Old data already deleted by the tool",["Copy into our tables soon after it appears"])]},
+{ic:"🪢",n:"Join",s:"one trace ID",what:"Records from different tools are merged into one case. DeepEval and RAGAS only score what you give them, so their scores must be saved with the trace ID.",
+in:`phoenix  trace 4bf92f35  agent steps
+langfuse trace 4bf92f35  prompt v7
+deepeval ????           score 0.91   <- ID missing!`,
+out:`4bf92f35 = case C-401
+  agent steps + prompt v7 + HTTP timing + score 0.91`,
+issues:[P("IDs do not match across tools",["<b>One trace ID everywhere, plus case_id</b>","Unmatched records shown as unlinked"]),
+P("Same step appears twice",["Remove duplicates by span ID; main source wins"])]},
+{ic:"🙋",n:"Add approvals",s:"extra source",what:"None of the record types we checked has a built-in business approval field. The manager's decision must come from the customer's application, API or database.",
+out:OUR.split("\n").slice(4).join("\n"),
+issues:[P("Human review is missing if we rely on tools alone",["<b>Add a review event through our API</b>","Or read their database","Otherwise show 'approval: not provided'"])]},
+{ic:"🗄️",n:"Store + UI",s:"same as others",what:"Merged data goes into the same tables and UI. Unused tool fields are kept in extra.",out:`C-401 | agent, prompt, timing, score | approval from API`}]};
+
+const TOOLS=[
+["Arize Phoenix","Agent traceability","OpenTelemetry spans from the instrumented application","Which agent, model and tool ran; inputs, outputs, tokens, retrieved documents","Business approval",
+`span_id: a1   trace_id: 4bf92f35
+openinference.span.kind: AGENT
+input.value: "claim amount 4200, photos 3"
+output.value: "Recommend approve"
+llm.model_name: gpt-4o
+llm.token_count.total: 1840`,0],
+["Langfuse","Prompt traceability","Calls sent by its SDK or integrations","Observations with input, output, model, usage, cost, prompt, user and session. Also has scores and annotation queues","A business approval field",
+`id: obs-22   traceId: 4bf92f35   type: GENERATION
+name: claim-decision     sessionId: sess-77
+input: "...prompt version 7..."
+output: "Recommend approve"
+model: gpt-4o
+usageDetails: {input: 1500, output: 340}`,1],
+["OpenTelemetry","System tracing","Instrumentation in the application (a standard, not a storage tool)","Span name, IDs, parent, start and end, status, attributes, events","Inputs and outputs unless instrumentation adds them",
+`name: "POST /claims/decide"
+trace_id: 4bf92f35  span_id: 00f0  parent_id: ""
+start: 10:02:11.000  end: 10:02:14.200
+kind: Server        status: Ok
+attributes: {case_id: "C-401"}`,1],
+["Azure Monitor","Application monitoring","Application Insights telemetry","AppRequests, AppDependencies, AppTraces: duration, result code, success, errors, messages","The AI's reasoning or evidence",
+`AppRequests
+  OperationId: 4bf92f35   Name: POST /claims/decide
+  DurationMs: 3200  ResultCode: 200  Success: true
+AppDependencies
+  Target: model endpoint  DurationMs: 2900
+AppTraces
+  Message: "fraud score 0.64 over threshold"  SeverityLevel: 2`,1],
+["DeepEval","Evaluation","You give it: input, actual_output, optional expected_output and context","Score 0 to 1, pass or fail against a threshold, reason","It does not collect logs itself",
+`input: "claim amount 4200, photos 3"
+actual_output: "Recommend approve"
+-> metric score: 0.91  threshold: 0.5
+   successful: true
+   reason: "Answer follows from the input"`,1],
+["RAGAS (optional)","Retrieval evaluation","You give it: user_input, retrieved_contexts, response, reference","Scores on whether retrieval and answer are grounded","It does not collect logs itself",
+`user_input: "Is water damage covered?"
+retrieved_contexts: ["Section 4: sudden leaks covered"]
+response: "Yes, for sudden leaks"
+-> faithfulness: 0.95   context_precision: 0.88`,2]];
+const VER=[["warn","sample fields not checked against docs"],["ok","main fields checked against docs"],["warn","inputs checked; score names not checked"]];
+
+const WAYS=[
+["Hand-written parser","A developer writes rules for each customer.","Exact and cheap to run","Not plug and play; breaks when format changes","When there are very few formats"],
+["LLM prompt on every line","Send logs to the model with instructions.","Very fast to build; reads any format","Big logs cost a lot; results can differ; context limits","Small demos, free text"],
+["RAG + LLM","Search our format rules and examples, then the model converts.","Learns from earlier customers; consistent with our format","Search must be over the guidebook, never used to pick which log lines count","Many customers with similar logs"],
+["AI Foundry","The Azure platform that runs the model, search, PII detection and evaluations.","Ready-made parts, structured outputs","It is a platform, not a method; data leaves to Azure; customer may be on another cloud","If the customer allows Azure"],
+["Recommended: hybrid","Model writes the rules once per log shape; code converts; model handles only free text.","Cheap on big logs, repeatable, checkable","More to build","Production"]];
+
+const TABS=["Big picture","1 · Log translation","2 · Our APIs","3 · Third-party tools","Dynamic UI + widget","Compare"];
+let tab=0,step=0,timer=null,way=4,tool=0;
+const data={environment:null};
+const have={agent:true,prompt:true,system:true,monitor:false,eval:false,rag:false,human:true,extra:true};
+const view=document.getElementById("view");
+function stop(){clearInterval(timer);timer=null}
+
+function nav(){document.getElementById("nav").innerHTML=TABS.map((t,i)=>`<button class="${i==tab?"on":""}" onclick="go(${i})">${t}</button>`).join("")}
+function go(i){stop();tab=i;step=0;const c=["#5eead4","#5eead4","#818cf8","#fbbf24","#5eead4","#5eead4"][i];document.documentElement.style.setProperty("--acc",c);render()}
+function pick(i){stop();step=i;render()}
+function move(d,n){stop();step=(step+d+n)%n;render()}
+function play(n){if(timer){stop();render();return}step=0;timer=setInterval(()=>{if(step>=n-1){stop()}else step++;render()},3200);render()}
+
+function flow(A){
+ const s=A.steps[step],n=A.steps.length;
+ let h=`<div class="panel"><h2>${A.title}</h2><p class="sub">${A.line}</p>
+ <div class="ctrl" style="margin-top:10px"><button onclick="play(${n})">${timer?"⏸ Stop":"▶ Play the flow"}</button><button onclick="move(-1,${n})">◀ Back</button><button onclick="move(1,${n})">Next ▶</button><span class="sub">Click any step. A red number means problems happen there.</span></div>
+ <div class="flow">${A.steps.map((x,i)=>`${i?'<div class="pipe"></div>':''}<button class="node ${i==step?"on":""}" onclick="pick(${i})">${x.issues?`<span class="badge">${x.issues.length}</span>`:""}<span class="ic">${x.ic}</span>${x.n}<small>${x.s}</small></button>`).join("")}</div></div>
+ <div class="panel fade"><h3>Step ${step+1} of ${n}: ${s.n}</h3><p>${s.what}</p><div class="io">
+ ${s.in?`<div><div class="lbl">What goes in</div><pre>${esc(s.in)}</pre></div>`:""}
+ ${s.out?`<div><div class="lbl">What comes out</div><pre>${esc(s.out)}</pre></div>`:""}</div>
+ ${s.issues?`<h3 style="margin-top:14px">⚠️ Problems at this step (click for ways to deal)</h3>`+s.issues.map(i=>`<details><summary>${i.t}</summary><ul>${i.fix.map(f=>`<li>${f}</li>`).join("")}</ul></details>`).join(""):""}</div>`;
+ return h}
+
+function ways(){const w=WAYS[way];return `<div class="panel"><h2>Five ways to do the "Translate" step</h2><div class="ctrl">${WAYS.map((x,i)=>`<button class="${i==way?"on":""}" onclick="way=${i};render()">${x[0]}</button>`).join("")}</div>
+<div class="fade" style="margin-top:12px"><p>${w[1]}</p><p><span class="tag ok">good</span> ${w[2]}</p><p><span class="tag bad">problem</span> ${w[3]}</p><p><span class="tag">use when</span> ${w[4]}</p></div></div>
+<div class="panel"><h2>Nothing gets lost: the extra information problem</h2><p>If we only ask for a fixed list of fields, anything else is silently dropped. Three safety nets <span class="tag warn">proposed</span>:</p>
+<div class="io"><div><div class="lbl">Customer's line</div><pre>{"evt":"agent_done","ref":"C-401",
+ "res":{"r":"APPR","c":0.82},
+ "region":"west","retry":1}</pre></div><div><div class="lbl">What we store</div><pre>raw   : the whole original line
+payload: {"output":"Recommend approve"}
+extra : {"confidence":0.82,
+         "region":"west","retry":1}</pre></div></div>
+<ul style="margin:10px 0 0 18px"><li><b>Keep the original</b>, so it can be translated again later.</li><li><b>Code, not the AI, collects leftovers</b> into <code>extra</code> for structured logs. For free text, ask the model for "other facts" and keep the raw text.</li><li><b>Show "Additional information"</b> on the UI. If a field appears often, suggest promoting it to a real field.</li></ul></div>`}
+
+function tools(){const t=TOOLS[tool],v=VER[t[6]];return `<div class="panel"><h2>What each tool can give us</h2><div class="ctrl">${TOOLS.map((x,i)=>`<button class="${i==tool?"on":""}" onclick="tool=${i};render()">${x[0]}</button>`).join("")}</div>
+<div class="fade" style="margin-top:12px"><h3>${t[0]} · ${t[1]} <span class="tag ${v[0]}">${v[1]}</span></h3><p><b>Takes:</b> ${t[2]}</p><p><b>Gives:</b> ${t[3]}</p><p><b>Does not give:</b> ${t[4]}</p><div class="lbl" style="margin-top:8px">Illustrative record</div><pre>${esc(t[5])}</pre></div></div>`}
+
+const SRC=[["agent","Agent trace","Agents and steps","Claim Decision Agent → Recommend approve","Send traces (Phoenix) or run events"],
+["prompt","Prompt trace","Prompt and model","Prompt v7 · gpt-4o · 1,840 tokens","Add Langfuse or send prompt version"],
+["system","System trace","Timeline","3 steps · 3.2 seconds","Turn on OpenTelemetry"],
+["monitor","Monitoring","Errors and uptime","0 errors · 200 OK","Connect Azure Monitor"],
+["eval","Evaluation","Quality score","0.91 · passed","Add DeepEval scores"],
+["rag","Retrieval evaluation","Grounding","Faithfulness 0.95","Add RAGAS (only if the app retrieves documents)"],
+["human","Human review","Who decided","R. Sen approved · 11:40","Send review events or connect database"],
+["extra","Extra fields","Additional information","confidence 0.82 · region west","Keep unmapped fields"]];
+function ui(){const on=SRC.filter(s=>have[s[0]]).length,pc=Math.round(on/SRC.length*100);
+return `<div class="panel"><h2>Dynamic UI: show what we have, explain what we don't</h2><p class="sub">Switch data sources on and off. The preview on the right changes. <span class="tag warn">proposed design</span></p>
+<div class="io"><div>${SRC.map(s=>`<label class="sw"><input type="checkbox" ${have[s[0]]?"checked":""} onchange="have['${s[0]}']=this.checked;render()">${s[1]}</label>`).join("")}</div>
+<div class="widget"><b>GlassBox widget · claim C-401</b><div>Coverage ${pc}% (${on} of ${SRC.length})</div><div class="bar"><i style="width:${pc}%"></i></div>
+${have.human?"":'<div class="w off"><b>Cannot confirm human oversight</b></div>'}
+${SRC.map(s=>have[s[0]]?`<div class="w"><b>${s[2]}</b><br>${s[3]}</div>`:`<div class="w off"><b>${s[2]}: not provided</b><br><small>To enable: ${s[4]}</small></div>`).join("")}</div></div>
+<div class="note">Rule: <b>missing is never shown as zero or as passed.</b> "0 reviews" and "review data not received" mean different things.</div></div>
+<div class="panel"><h2>GlassBox as a widget inside any AI application</h2><div class="io"><div><div class="lbl">Customer adds two lines</div><pre>${esc(`<script src="https://<your-glassbox>/widget.js"><\/script>
+<glassbox-widget case-id="C-401" token="<short-lived>">
+</glassbox-widget>`)}</pre></div><div><div class="lbl">How it flows</div><pre>Their app backend asks GlassBox for a short-lived token
+        ↓
+Their page shows the widget for one case
+        ↓
+Widget reads: which data exists for this app?
+        ↓
+It draws only those panels, and marks the rest</pre></div></div>
+<p>A web component (or an iframe for stricter isolation) works with most web front ends.</p>
+<details><summary>Problems with a widget</summary><ul><li><b>Security:</b> short-lived token, one customer can never see another's cases.</li><li><b>Browser rules:</b> allow-list the customer's domain.</li><li><b>Styling clashes:</b> isolate with shadow DOM or iframe.</li><li><b>Needs a small change in their front end.</b> If they cannot, give a standalone GlassBox page.</li></ul></details></div>`}
+
+function compare(){return `<div class="panel scroll"><h2>Side by side</h2><table><tr><th></th><th>1 · Log translation</th><th>2 · Our APIs</th><th>3 · Third-party tools</th></tr>
+${[["Customer code change","None","Yes","Some setup or instrumentation"],["Data quality","Depends on their logs","Best, if they send everything","Rich technical detail"],["Human approval","Only if logged","Yes, if they send it","Needs another source"],["Live?","Delayed","Near real time","Near real time or delayed"],["Effort for us","Translator and checks","APIs and SDK","A connector per tool"],["Running cost","AI calls","Low","Tool hosting or licences"],["Biggest risk","Wrong translation","Customer refuses to change","IDs do not join"]].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</table>
+<div class="note"><b>Suggestion:</b> don't choose one. Build one common format and one UI; let each approach feed it. Start with approach 1, add approach 2, then connectors for the tools a real customer already uses.</div></div>`}
+
+function home(){return `<div class="panel"><h2>Three doors, one room</h2><p class="sub">Click a door.</p><div class="grid" style="margin-top:12px">
+${[[1,"📄","Log translation","They share logs, we convert them","#5eead4"],[2,"📤","Our APIs","Their app sends data to us","#818cf8"],[3,"🧩","Third-party tools","We combine data from tracing and evaluation tools","#fbbf24"]].map(d=>`<button onclick="go(${d[0]})" style="border-top:5px solid ${d[4]};padding:22px;text-align:left"><span style="font-size:34px">${d[1]}</span><h3>${d[0]}. ${d[2]}</h3>${d[3]}</button>`).join("")}</div>
+<div class="flow" style="justify-content:center"><div class="node"><span class="ic">🤖</span>Any AI app</div><div class="pipe"></div><div class="node"><span class="ic">🚪</span>One of 3 doors</div><div class="pipe"></div><div class="node"><span class="ic">🧾</span>One common format</div><div class="pipe"></div><div class="node"><span class="ic">🗄️</span>Tables</div><div class="pipe"></div><div class="node"><span class="ic">🖥️</span>GlassBox UI / widget</div></div></div>
+<div class="panel"><h2>Our common format today</h2><p class="sub">One line per event. Block types: run, evidence, controls, review, event, explanation.</p><pre>${esc(OUR)}</pre></div>`}
+
+function render(){nav();view.innerHTML=[home,()=>flow(A1)+ways(),()=>flow(A2),()=>flow(A3)+tools(),ui,compare][tab]()}
+render();
+</script>
+</body>
+</html>
