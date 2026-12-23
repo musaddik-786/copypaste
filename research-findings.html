@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GlassBox Governance: integration research</title>
+<style>
+:root{--acc:#0f766e;--soft:#eef8f6;--text:#172033;--dim:#59647a;--line:#e1e6ef}
+*{box-sizing:border-box}
+body{font:16px/1.65 "Segoe UI",system-ui,sans-serif;background:#f6f8fb;color:var(--text);margin:0;padding:28px 18px}
+.wrap{max-width:980px;margin:auto}
+h1{font-size:27px;line-height:1.3;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}h3{font-size:17px;margin:20px 0 6px}
+p{margin:0 0 12px}ul,ol{margin:0 0 12px;padding-left:22px}li{margin-bottom:5px}
+.sub{color:var(--dim)}a{color:var(--acc)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;margin:16px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:14px}
+.key{background:var(--soft);border-radius:8px;padding:14px 18px;margin:12px 0}.key p:last-child{margin:0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}thead th{color:var(--acc);white-space:nowrap}
+details{border:1px solid var(--line);border-radius:8px;padding:11px 15px;margin-bottom:9px}
+summary{cursor:pointer}summary b{font-size:16px}details[open] summary{margin-bottom:10px}
+summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+pre{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font:13px/1.55 Consolas,monospace;margin:0 0 12px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 7px;color:var(--dim);white-space:nowrap}
+.new{color:#8a5a00;border-color:#f0d58c}
+dl{display:grid;grid-template-columns:150px 1fr;gap:7px 14px;margin:0}dt{font-weight:600}dd{margin:0}
+@media(max-width:600px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:9px}section{padding:17px}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>How GlassBox Governance can connect to any AI application</h1>
+<p class="sub">Fresh research, 23 December 2026. All customer examples are made up. Numbers in brackets like [1] link to the sources at the end.</p>
+<nav><a href="#answer">Short answer</a><a href="#idea">The main idea</a><a href="#all">All 15 approaches</a><a href="#cannot">"We cannot change anything"</a><a href="#translate">Log translation</a><a href="#market">The market</a><a href="#compare">Comparison</a><a href="#plan">What to build</a><a href="#debate">Debate answers</a><a href="#sources">Sources</a></nav>
+
+<section id="answer"><h2>Short answer</h2>
+<ol>
+<li><b>No single approach works for every customer.</b> Build one common format and several "doors" into it. Each customer uses the doors they can open.</li>
+<li><b>"We cannot change our application" usually means "we cannot change our code".</b> There is often still a lot available: their logs, their database, their cloud settings, or how the application is started.</li>
+<li><b>Our shortlist of three is good but misses the database.</b> Human approvals are usually saved in the application's own database, and tracing tools do not normally hold them.</li>
+<li><b>Approach 3 should be simplified.</b> Build one door for OpenTelemetry (the common standard for traces) instead of six separate tool connectors.</li>
+<li><b>AI should write the log translation rules, and a person should approve them.</b> Research shows AI is good at splitting logs into fields but much weaker at deciding what the fields mean.</li>
+<li><b>Full coverage with zero change cannot be promised.</b> If something was never recorded anywhere, nobody can recover it. GlassBox should show it as missing.</li>
+</ol></section>
+
+<section id="idea"><h2>The main idea: look for footprints</h2>
+<p>Think of an AI application as a person walking through a building. Even if you cannot speak to them, they leave footprints: door records, camera footage, a signature in the visitor book. An AI application does the same.</p>
+<div class="scroll"><table><thead><tr><th>Footprint</th><th>What it tells us</th><th>Example</th></tr></thead><tbody>
+<tr><td>Log files</td><td>What the developers chose to write</td><td>"ClaimDecisionAgent rec=APPR"</td></tr>
+<tr><td>Database</td><td>Business facts and human decisions</td><td>R. Sen approved C-401 at 11:40</td></tr>
+<tr><td>Calls to the AI model</td><td>Prompts, answers, tokens</td><td>"Assess this claim..." → "Approve"</td></tr>
+<tr><td>Calls to tools</td><td>What the agent looked up or did</td><td>get_policy("P-88")</td></tr>
+<tr><td>Running program</td><td>Order and timing of steps</td><td>Triage 2 s → Fraud 1 s → Decision 3 s</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px">Every approach below is a way of reading one of these footprints. They then all follow the same road:</p>
+<pre>Footprint → Collector → Translate to our 6 record types → Join by case → Tables → GlassBox UI / widget
+                              |
+                     keep the original record too</pre>
+<div class="key"><p><b>The hardest part is joining, not collecting.</b> A captured model call may say "Assess this claim" without saying it belongs to case C-401. We can join it by a shared request ID, a claim number inside the text, or a close time match. The last two are guesses, so GlassBox must label them "inferred".</p></div>
+</section>
+
+<section id="all"><h2>All 15 approaches</h2>
+<p>Grouped by how much the customer must change. Click one to open it. <span class="tag new">new</span> means it was not in our three-approach shortlist.</p>
+<div id="cards"></div></section>
+
+<section id="cannot"><h2>When the customer says "we cannot change anything"</h2>
+<p>Ask these questions in order. Each "yes" opens a door.</p>
+<ol>
+<li><b>Can we read your existing logs?</b> → approach 1 or 2</li>
+<li><b>Can we get read-only access to your database, or an export?</b> → approach 3. This is the best source for human approvals and case details.</li>
+<li><b>Does your application already have APIs we can read?</b> → approach 4</li>
+<li><b>Can your operations team change how the application starts, or a setting, without touching code?</b> → approaches 6 to 10</li>
+<li><b>Can a person upload a file or confirm missing facts?</b> → approach 5</li>
+</ol>
+<h3>What if the logs do not contain what we need?</h3>
+<p>Suppose the logs only say <code>10:02 request done 200 OK</code>. No translator, however clever, can find the AI's reason in that line. Then:</p>
+<ul>
+<li>Fill the gap from another footprint. For example, take the approval from the database.</li>
+<li>Show "not provided" on the UI, and say what would enable it.</li>
+<li>Never ask AI to guess the reason afterwards. That would be an invented explanation in an audit record.</li>
+</ul>
+<div class="key"><p><b>If the answer to all five questions is no, we cannot integrate.</b> It is better to say this early. Most such customers can still give a one-time file export.</p></div>
+</section>
+
+<section id="translate"><h2>Log translation, in detail</h2>
+<p>Translation is really two jobs, and they are not equally hard.</p>
+<div class="scroll"><table><thead><tr><th>Job</th><th>Example</th><th>How well AI does it</th></tr></thead><tbody>
+<tr><td><b>1. Split</b> the line into parts</td><td><code>rec=APPR conf=0.82</code> → two values</td><td><b>Good.</b> Elastic reports 94% parsing accuracy on public logs [1]. The Matryoshka study reports 0.97 and 0.91 on its two grouping and template scores, where 1.0 is perfect [2].</td></tr>
+<tr><td><b>2. Understand</b> what each part means</td><td>Is <code>APPR</code> an AI suggestion or a final approval?</td><td><b>Much weaker.</b> The same study scored about 0.42 to 0.76 when mapping logs to a large standard format, and calls this the most difficult step [2].*</td></tr>
+</tbody></table></div>
+<p class="sub" style="margin-top:8px">* Read through an automatic summary of the paper. Check the paper's table before quoting it. Our format has only six record types, so it may be easier, but we have not tested that.</p>
+
+<h3>A real example of why meaning is hard</h3>
+<p>I checked the public loan log we downloaded. It has 31,509 loan applications and 1,202,267 events. One event is called <code>A_Accepted</code>. The name suggests "loan approved". But <b>all 31,509 applications have that event, including 3,752 that were also denied.</b> So "accepted" there cannot mean the final approval. An AI judging by the name alone could show denied loans as approved. A person who knows the business must confirm the mapping.</p>
+
+<h3>Recommended method</h3>
+<ol>
+<li><b>Group</b> similar lines with normal code. A million lines may be only a few hundred patterns.</li>
+<li><b>AI proposes a rule</b> for each pattern, using our format rules and earlier approved examples.</li>
+<li><b>A person checks</b> the rules once, with real sample lines beside the result.</li>
+<li><b>Code applies the rules</b> to every line. This is cheap, fast and gives the same answer each time.</li>
+<li><b>AI reads only free text,</b> such as reviewer comments, and those values are marked "inferred".</li>
+<li><b>Unknown lines</b> are kept and counted. When a new pattern appears, repeat from step 2.</li>
+</ol>
+<p>This matches the direction of the market. Google's security product uses an AI agent to write parser code from sample logs, tests it, and tells users to validate it before production. It says this typically takes 30 to 90 minutes, and it is still a preview feature [3].</p>
+
+<h3>Where RAG, AI Foundry and prompts fit</h3>
+<div class="scroll"><table><thead><tr><th>Option</th><th>Role</th><th>Use it?</th></tr></thead><tbody>
+<tr><td>Prompt on every line</td><td>AI reads the whole log</td><td>Only for a small demo. Too expensive and slow for big logs.</td></tr>
+<tr><td>RAG</td><td>Finds our format rules and similar approved mappings to help step 2</td><td>Yes, once we have several customers. With one customer, put the rules directly in the prompt.</td></tr>
+<tr><td>Azure AI Foundry</td><td>The place where the model runs</td><td>Good if the customer allows Azure. Keep the model replaceable, because some will not.</td></tr>
+<tr><td>Grouping similar lines (log template mining)</td><td>Step 1</td><td>Yes. This is what makes large logs affordable.</td></tr>
+</tbody></table></div>
+<h3>How to check accuracy</h3>
+<ul>
+<li>Every value must be found in the original line.</li>
+<li>Lines in must equal lines translated + lines ignored + lines unknown.</li>
+<li>A person labels about 200 lines by hand, and we compare. Measure each record type separately; mistakes in "review" matter most.</li>
+<li>Test on formats the AI has not seen. In one benchmark, the best tool overall scored 0.00 for parsing accuracy on an unfamiliar log type [4].*</li>
+</ul></section>
+
+<section id="market"><h2>What the market does</h2>
+<div class="scroll"><table><thead><tr><th>Product</th><th>How it connects</th><th>What we learn</th></tr></thead><tbody>
+<tr><td>Microsoft Foundry [5]</td><td>External agents send OpenTelemetry traces and are registered with a matching agent ID. It needs a package and a startup call.</td><td>Microsoft is retiring its older gateway-based registration and now recommends the telemetry route.</td></tr>
+<tr><td>Microsoft Agent 365 [6]</td><td>Syncs a list of agents from platforms such as Amazon Bedrock and Google Vertex AI. An SDK gives deeper control.</td><td>An "agent list" can be filled without code, but a list is not a decision record.</td></tr>
+<tr><td>Splunk [7]</td><td>Starts a Python application through a wrapper command. LangGraph agents still need names added.</td><td>"Zero code" can still involve small changes. This page is now marked deprecated.</td></tr>
+<tr><td>New Relic [8]</td><td>An agent on the server watches calls to four AI providers. Recording prompts is off by default.</td><td>Capture without touching the application is a real product, but with limits.</td></tr>
+<tr><td>Kong, LiteLLM [9][10]</td><td>Model calls pass through a gateway, which can log prompts and answers.</td><td>Usually one address change. Only sees AI calls.</td></tr>
+<tr><td>Credo AI [11]</td><td>APIs, webhooks, SDKs and named integrations.</td><td>Appears focused on inventory, risk and policy. I found no public detail on importing agent traces.</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px"><b>The pattern:</b> the market is moving towards OpenTelemetry as the shared door, with gateways beside it. But OpenTelemetry has no standard way to say whether an output followed policy, or whether the person was authorised [12].</p>
+<div class="key"><p><b>This gap is our opportunity.</b> Most of these tools answer "what did the AI do, and how fast?" GlassBox should answer "was this case decided properly, with evidence, controls and a human?" I did not find a product that clearly offers complete case-level governance with no customer change, though this was not a full market survey.</p></div>
+</section>
+
+<section id="compare"><h2>Comparison</h2>
+<p>Ratings are my judgement, not measured results. "Approvals" asks whether the approach can show human decisions.</p>
+<div class="scroll"><table><thead><tr><th>Approach</th><th>Customer change</th><th>AI steps</th><th>Approvals</th><th>Effort for us</th><th>Main risk</th></tr></thead><tbody id="cmp"></tbody></table></div></section>
+
+<section id="plan"><h2>What to build, and in what order</h2>
+<pre> Logs ─────────┐
+ Database ─────┤
+ OpenTelemetry ┼→ Raw store → Translator → Common format → Case joiner → GlassBox UI
+ Gateway ──────┤              (approved      (6 types +                   + widget
+ Our API ──────┘               rules)         extra fields)               + "what is missing"</pre>
+<div class="scroll"><table><thead><tr><th>Order</th><th>Build</th><th>Why</th></tr></thead><tbody>
+<tr><td><b>First</b></td><td>Common format with raw storage; log translator; read-only database connector</td><td>Directly answers the leadership question. Logs show AI steps and the database shows approvals.</td></tr>
+<tr><td><b>Second</b></td><td>One OpenTelemetry receiver; the general API</td><td>The receiver accepts traces from many tools and frameworks. The API serves customers who can change code.</td></tr>
+<tr><td><b>Later</b></td><td>Gateway connector, specific tool connectors, cloud connectors</td><td>Only when a real customer needs one.</td></tr>
+<tr><td><b>Avoid for now</b></td><td>Server-level capture (approach 9) as our own build</td><td>Specialised and sensitive. Use an existing product if required.</td></tr>
+</tbody></table></div>
+<h3>What changes in our approach 3</h3>
+<p>The six tools do different jobs, so they should not be treated as six equal data sources:</p>
+<ul>
+<li><b>OpenTelemetry</b> is the door. Build this one.</li>
+<li><b>Phoenix, Langfuse and Azure Monitor</b> are places where a customer may already keep data. Add a connector only if they use one. Phoenix and Langfuse overlap.</li>
+<li><b>DeepEval and RAGAS</b> do not collect anything. We can run them ourselves on data we already have.</li>
+</ul>
+<h3>A small proof of concept</h3>
+<p><b>Pretend our own claims solution belongs to a customer who refuses to change it.</b> Use a local copy with test data, not the deployed system.</p>
+<ol>
+<li>Ignore the governance log code we added. Use only its ordinary logs and its database.</li>
+<li>Our code already defines a database table for approval requests. It holds the claim, status, who decided, when, and notes. Read that for the "review" records.</li>
+<li>Translate, join and show the case in GlassBox.</li>
+<li>Compare with our existing governance log, which acts as the <b>answer key</b>.</li>
+</ol>
+<p>The result is a sentence for leadership such as: "With zero code change we recovered X% of runs and Y% of reviews." That is stronger than an opinion. Then repeat the translation step on the public loan log to show it works outside insurance. That log is not from an AI application, so it has no prompts.</p>
+</section>
+
+<section id="debate"><h2>Hard questions and honest answers</h2>
+<details><summary><b>Can we really say "plug and play"?</b></summary><p>For connecting, mostly yes. For meaning, no: someone must confirm once what the customer's codes mean. A fair promise is "connect without code changes, confirm the mapping once, and see exactly what is covered".</p></details>
+<details><summary><b>What if the AI translates a log wrongly?</b></summary><p>AI writes rules, a person approves them, and code applies them. The original line stays one click away. A wrong rule can be corrected and all old lines translated again.</p></details>
+<details><summary><b>Why not just send all logs to the AI?</b></summary><p>Cost, speed and consistency. The same line could be read differently on two days, which is a problem for an audit record.</p></details>
+<details><summary><b>Why would a customer buy this if they have Datadog or Langfuse?</b></summary><p>Those show technical behaviour. GlassBox joins it with evidence, controls and human decisions for one business case. We can read from those tools instead of replacing them.</p></details>
+<details><summary><b>Can we be trusted with their private data?</b></summary><p>Offer to run the collector and translator inside their environment, mask private data before any model call, and use read-only access. Some customers will insist on this, so design for it early.</p></details>
+<details><summary><b>Logs can be edited. Is this real audit evidence?</b></summary><p>We can prove a record has not changed since we received it, by storing a digital fingerprint (hash). We cannot prove it was correct before that. Say this openly.</p></details>
+<details><summary><b>Does the law require this?</b></summary><p>Be careful. The EU AI Act requires high-risk systems to record events automatically [13], now applying from 2 December 2027 for stand-alone systems [14]. But its insurance entry covers <b>life and health</b> insurance pricing and risk assessment, not home or motor claims [15]. In the US, regulators in 12 states have been piloting an AI evaluation tool for insurers [16]. Ask the legal team before using either as a sales point.</p></details>
+<details><summary><b>Can GlassBox block a bad AI decision?</b></summary><p>Not when it only reads logs, databases or traces, because the action has already happened. Blocking needs a gateway or a call from the application. Today we should describe GlassBox as visibility and audit.</p></details>
+</section>
+
+<section id="sources"><h2>Sources and limits</h2>
+<ol id="src"></ol>
+<p><b>Not verified:</b> no approach was built or tested here. Vendor claims come from the vendors. For [2], [4] and [12] I relied partly on automatic page summaries, and [9], [10], [11] and [17] to [19] come from search result extracts. Check these pages before quoting them in a formal document.</p></section>
+</div>
+<script>
+const S=[["Elastic: automated log parsing in Streams","https://www.elastic.co/search-labs/blog/log-parsing-partitioning-automation-experiments-streams"],["Matryoshka: semantic-aware parsing for security logs","https://arxiv.org/html/2506.17512v1"],["Google SecOps: create parsers with AI","https://docs.cloud.google.com/chronicle/docs/event-processing/parsers-using-ai"],["Review and benchmark of LLM log parsers","https://arxiv.org/html/2504.04877v2"],["Microsoft Foundry: register an external agent","https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/register-external-agent"],["Microsoft Agent 365: connect existing agents","https://learn.microsoft.com/microsoft-agent-365/connect-existing-agents"],["Splunk: zero-code instrumentation for Python AI apps","https://help.splunk.com/en/splunk-observability-cloud/observability-for-ai/splunk-ai-agent-monitoring/set-up-ai-agent-monitoring/zero-code-instrumentation"],["New Relic: eBPF AI monitoring","https://docs.newrelic.com/docs/ebpf/ai-monitoring/"],["Kong: AI gateway logs","https://developer.konghq.com/ai-gateway/ai-logs/"],["LiteLLM: proxy logging","https://docs.litellm.ai/docs/proxy/logging"],["Credo AI: agent registry","https://credo.ai/ai-agent-registry"],["Kovrr: where the OpenTelemetry standard stops","https://www.kovrr.com/blog-post/opentelemetry-ai-governance-where-the-standard-stops"],["EU AI Act, Article 12","https://artificialintelligenceact.eu/article/12/"],["Gibson Dunn: new EU AI Act dates","https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/"],["EU AI Act, Annex III","https://artificialintelligenceact.eu/annex/3/"],["NAIC: artificial intelligence","https://content.naic.org/insurance-topics/artificial-intelligence"],["Red Hat: Debezium connector for PostgreSQL","https://docs.redhat.com/en/documentation/red_hat_integration/2020-q2/html/debezium_user_guide/debezium-connector-for-postgresql"],["agentgateway: MCP observability","https://agentgateway.dev/docs/mcp/mcp-observability/"],["Zuplo: audit agent tool calls","https://zuplo.com/blog/audit-agent-mcp-tool-calls"],["OpenTelemetry: Python zero-code","https://opentelemetry.io/docs/zero-code/python/"],["AgentSight: observing AI agents with eBPF","https://arxiv.org/html/2508.02736v2"],["Azure API Management: LLM logs","https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-llm-logs"],["LangGraph: checkpointers","https://docs.langchain.com/oss/python/langgraph/checkpointers"],["AWS: Bedrock model invocation logging","https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html"]];
+// n name, w new, how, ex, fills, build, cust, bad, fix, table: ch ai ap ef rk
+const G=[["Group A: the customer changes nothing in the application","They only give us access to what already exists.",[
+["Translate their log files",0,"We read the logs they already have and convert them into our format.","10:02:14 ClaimDecisionAgent rec=APPR conf=0.82","Runs, events and sometimes controls. Reviews only if they were logged.","Collector, translator, mapping approval screen.","Share the files and confirm what their codes mean.","The logs may not contain prompts, evidence or approvals.","Combine with the database (3). Show the rest as missing.","None","Depends","Rare","Medium","Wrong meaning"],
+["Connect to their log platform",1,"Many companies already send logs to Splunk, Datadog, Elastic or Azure Monitor. We read from there.","A saved search that returns all lines for claim C-401","Same as approach 1.","One connector per platform, then the same translator.","Give a read-only key.","Old logs may be deleted, or only a sample kept.","Copy new data regularly; ask about the retention period.","None","Depends","Rare","Low–Medium","Data expired"],
+["Read their database",1,"We read business tables with read-only access. We can check on a schedule, or follow each change as it happens (change data capture).","approval: C-401, Approved, R. Sen, 11:40, 'photos match'","Reviews, events and case details. Some AI outputs. If the app uses LangGraph with saved state, step history may be there too [23].","Database connector and a table mapping screen.","Give read-only access and explain the tables. Live change capture on PostgreSQL also needs a server setting [17].","A table may show only the latest value, not the history. The design may change without warning.","Take regular copies, or use change capture. Alert when columns change.","None or DB setting","Low","Good","Medium","Access refused"],
+["Read their existing APIs",1,"If the application already offers APIs, we call them to fetch case data.","GET case C-401 → status, amount, reviewer","Case details, events and reviews.","A configurable API reader.","Give access and documentation.","APIs often return the current status but not the AI's reasoning.","Use beside logs or traces.","None","Low","Good","Low–Medium","Missing detail"],
+["File upload and human confirmation",1,"They upload an export, or a reviewer fills a short form in GlassBox for facts recorded nowhere else.","Excel of 200 approvals, or 'Reviewed by R. Sen, reason: ...'","Any type, but it is after the fact.","Upload page, column mapping, short form.","A person does it.","Manual work, and forms can be filled late or wrongly.","Mark these records 'entered by a person' with name and time.","None","Low","Good","Low","Human effort"]]],
+["Group B: settings change, code does not","Their operations team changes how the application runs or connects.",[
+["OpenTelemetry automatic tracing",1,"A Python application can be started with a wrapper command that records steps automatically. Source code is not edited [20].","Before: python app.py\nAfter:  opentelemetry-instrument python app.py","Runs and timing. Evidence if document searches are captured.","One OpenTelemetry receiver and a trace mapping.","Install packages, change the start command, turn on prompt capture.","Coverage depends on language and framework. Case number is usually absent.","Test their exact framework first. Join by IDs found in the content.","Start command","Good","No","Medium","Uneven coverage"],
+["AI gateway",1,"All calls to the AI model pass through a middle point that keeps a copy.","Model address changes from provider → gateway → provider","Runs: prompts, answers, model and tokens.","Connector to common gateways, not our own gateway.","Change the model address and turn on content logging.","Sees only AI calls: no plain code rules, no approvals. It is also in the live path, so failure matters.","Use the customer's own gateway. Azure API Management can log prompts and answers when enabled [22].","Address setting","Good","No","Medium","Live path"],
+["Tool-call gateway (MCP)",1,"MCP is a common way for agents to use tools. A gateway in front of the tools records each call [18][19].","get_policy('P-88') → returned policy, 0.3 s","Runs (tool use) and evidence.","Connector to gateway logs.","Point the agent's tool address to the gateway.","Only works for tools that use MCP over the network.","Combine with 6 or 7.","Address setting","Tools only","No","Medium","Partial view"],
+["Server-level capture (eBPF)",1,"A program in the Linux system sees AI calls before they are encrypted, without touching the application [8][21].","Captured: call to model, prompt, answer","Runs: prompts and answers.","Use an existing product and read its data.","Security team installs an agent with high permissions.","Linux only, limited providers and encryption libraries, very sensitive. Often impossible on managed cloud services.","Keep as a last option.","Server agent","Good","No","High","Security refusal"],
+["Cloud provider AI logs",1,"The cloud platform can record model calls itself once this is switched on.","Amazon Bedrock model invocation logging [24]","Runs: prompts, answers and tokens.","One connector per cloud.","Switch it on and give read access.","Often off by default. Different on each cloud. No business context.","Join by request ID or claim number.","Cloud setting","Good","No","Medium","One per cloud"],
+["Agent list sync",1,"We read the list of agents from their AI platform.","Agents: Triage v3, Fraud v7, Decision v2","None of the six by itself. It tells us what should be sending data.","Connector per platform.","Give read access.","A list is not a record of decisions.","Use it to spot agents that send us nothing.","Access only","List only","No","Low–Medium","Not decisions"]]],
+["Group C: the customer changes code","More work for them, but the best data.",[
+["Our API",0,"Their application sends us each step and each human decision.","'Case C-401: R. Sen approved, reason: photos match'","All six types.","API, validation, documentation, keys.","Add a call at each important step.","Developers forget steps, or refuse.","Show which steps never arrive.","Code","Best","Best","Medium","Refusal"],
+["Our SDK",1,"A small library that wraps our API so that a few lines are enough. It retries and works in the background.","glassbox.review(case='C-401', action='approve')","All six types.","One library per language.","Install it and add a few lines.","We must maintain every language version.","Start with Python only.","Few lines","Best","Best","Medium–High","Maintenance"],
+["Event stream",1,"They publish events to a queue such as Kafka, and we listen. If they already publish events, this moves to Group A.","claim.approved {C-401, R. Sen}","Events and reviews; the others if published.","Queue listener and mapping.","Publish events or give read access.","Event content may be very small.","Fetch the missing details by API.","None or code","Depends","Good","Medium","Thin events"],
+["Third-party tool connectors",0,"We read data from tools such as Phoenix, Langfuse or Azure Monitor.","Langfuse trace: prompt v7, answer, tokens","Runs, evidence and quality scores.","A connector per tool.","None if they already use the tool. If not, they must set it up.","Tools overlap, IDs may not match, and approvals are normally absent.","Prefer one OpenTelemetry receiver. Build connectors on demand.","None if used; else setup","Good","Rare","High for many","IDs do not join"]]]];
+let k=0,h="",c="";
+const E=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;"),R=s=>s.replace(/\[(\d+)\]/g,(m,n)=>`<a href="#s${n}">[${n}]</a>`);
+for(const [t,d,a] of G){h+=`<h3>${t}</h3><p class="sub">${d}</p>`;
+for(const x of a){k++;h+=`<details><summary><b>${k}. ${x[0]}</b> ${x[1]?'<span class="tag new">new</span>':'<span class="tag">shortlisted</span>'}</summary><p>${R(x[2])}</p><pre>${R(E(x[3]))}</pre><dl>${[["It can fill",4],["We build",5],["Customer does",6],["Problem",7],["Way to deal",8]].map(([l,i])=>`<dt>${l}</dt><dd>${R(x[i])}</dd>`).join("")}</dl></details>`;
+c+=`<tr><td><b>${k}. ${x[0]}</b></td>${x.slice(9).map(v=>`<td>${v}</td>`).join("")}</tr>`}}
+cards.innerHTML=h;cmp.innerHTML=c;
+src.innerHTML=S.map(([n,u],i)=>`<li id="s${i+1}"><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("");
+document.querySelectorAll("section:not(#all):not(#sources) td,section:not(#all) p,section:not(#all) li:not([id])").forEach(e=>{if(!e.closest("#sources")&&!e.querySelector("a"))e.innerHTML=R(e.innerHTML)});
+</script>
+</body></html>
