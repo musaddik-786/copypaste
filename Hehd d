@@ -1,1 +1,46 @@
-we need to deep dive how we can translate the logs to our format , as there can be n number of ways to do that but logs can be very big and unstructured , we can either use RAG or any other ways etc, what can be a possible good way to do that
+Now i am interested in 3 approaches 
+
+1.Log file that we have to translate to our application format
+2.APIs so that the customer uses our apis so that we capture the data and show it in our glassbox application
+3.We use third party tools such as arize phoenix etc and combine its data and then show it in our glass box application
+Capability           Technology
+Agent Traceability - Arize Phoenix
+Prompt Traceability - Langfuse
+System Tracing - OpenTelemetry
+Application Monitoring -  Azure Monitor
+Evaluation - DeepEval
+Retrieval Evaluation - RAGAS (Optional)
+
+also for all 3 approaches it should be a plug and play functionality for eg: IF We have some data and some of it is missing , such that if we have agent data but missing the evaluation data then our glass box should act as dynamically as possible to showcase that on UI and also the glass box solution itself should act as a widget to any AI application.
+
+so create a good html looking page which is moving i mean it should be visually appealing to third person and easy to understand as well so create it in such a way that we toggle between the approaches and there should be an example for each approach of what input it takes (so a detailed logs should be visually seen ) and how the data is getting flowed from start to end for each approach ,
+
+for each approach we want to show the issue in that approach that we might face 
+for eg in first approach we might face issue in translating so that also should be shown in the html page and all possible ways to deal with that issue, for eg RAG approach, for eg AI foundry , LLM prompt (but it will cause problems for big log files) even after implementing any approach if the log files have some extra information that can be shown in glassbox we can miss that extra information because in RAG or ai foundry approach we are supposed to provide limited attributes to be extracted.also you are independent to think on this and make it in the html.
+
+ for eg in transalting the log file to our application format here you already what format our current solution is accepting we can go a step ahead and store the data in the table so that glass box solution uses this data, we can show this in the approach as well. 
+
+for eg in third approach we can show the exact logs we can get from each of the techframework or third party tools that i have mentioned be specific in what each of them can give us in the logs and what data it will take as input and so on 
+
+so as i said for each approach we need to show the issue at respective step that we might face but make sure the html page is dynamic and is easy to understand for the third person also it should be clickable and data flow should be clear what is happenenin in which step and so on
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
