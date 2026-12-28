@@ -1,73 +1,21 @@
-post 
-https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims
-
-{
-  "data": {
-    "attributes": {
-      "policyNumber": "54-586734",
-      "lossDate": "2026-12-10T00:00:00.000Z",
-      "description": "Insured Auto Accident",
-      "jurisdiction": {
-        "code": "CA"
-      },
-      "lossCause": {
-        "code": "vehcollision"
-      },
-      "lossLocation": {
-        "addressLine1": "503 2nd Ave.",
-        "city": "San Diego",
-        "country": "US",
-        "postalCode": "92101",
-        "state": {
-          "code": "CA"
-        }
-      },
-      "reportedByType": {
-        "code": "self"
-      },
-      "howReported": {
-        "code": "phone"
-      },
-      "reporter": {
-        "refid": "reporterId"
-      },
-      "mainContactType": {
-        "code": "self"
-      }
-    }
-  },
-  "included": {
-    "ClaimContact": [
-      {
-        "attributes": {
-          "contactSubtype": "Person",
-          "firstName": "Robert",
-          "lastName": "Farley"
-        },
-        "method": "post",
-        "refid": "reporterId",
-        "uri": "/claim/v1/claims/this/contacts"
-      }
-    ]
-  }
-}
-
-
-post 
-https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims/{{claimId}}/submit
-
-{
-    "data": {
-        "attributes": {
-            "initialAssignment": {
-                "autoAssign": true
-            }
-        }
-    }
-}
-
-get
-https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims/{{claimId}}/policy/vehicle-risk-units
-
-get
-https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims/{{claimId}}/policy/vehicle-risk-units/{{riskUnitId}}/coverages
+Allowed Loss Cause codes for Personal Auto
+animal
+leftcollision
+bikecollision
+fixedobjcoll
+vehcollision
+otherobjcoll
+pedcollision
+trainbuscoll
+loadingdamage
+FallingObject
+fire
+glassbreakage
+vandalism
+rearend
+riotandcivil
+rollover
+theftparts
+theftentire
+animalcollision
+firedamage
