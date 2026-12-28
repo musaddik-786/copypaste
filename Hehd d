@@ -1,121 +1,65 @@
-Here's the complete set — all 19, ready to run back-to-back via the UI. Same SQL + ClaimCenter checks apply to every test (shown once below, not repeated for each to keep this short). Policy `73-400676` for all.
+https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims
 
-**Standard checks after every test:**
-```sql
-SELECT fnol_number, loss_type, loss_type_source, date_of_loss, time_of_loss,
-       area_affected, area_affected_rooms, area_affected_rooms_source,
-       occupancy_at_loss, sudden_vs_gradual, severity, overall_confidence
-FROM fnol_submissions
-ORDER BY created_at DESC LIMIT 1;
-```
-```sql
-SELECT claim_number, gw_claim_id, loss_type, short_description, policy_number
-FROM claims
-ORDER BY filed_at DESC LIMIT 1;
-```
-Then ClaimCenter → Loss Details tab (Loss Cause, Loss Location) → Loss Items (Dwelling Incident room-damage + occupancy).
+{
+  "data": {
+    "attributes": {
+      "policyNumber": "54-586734",
+      "lossDate": "2026-12-10T00:00:00.000Z",
+      "description": "Insured Auto Accident",
+      "jurisdiction": {
+        "code": "CA"
+      },
+      "lossCause": {
+        "code": "vehcollision"
+      },
+      "lossLocation": {
+        "addressLine1": "503 2nd Ave.",
+        "city": "San Diego",
+        "country": "US",
+        "postalCode": "92101",
+        "state": {
+          "code": "CA"
+        }
+      },
+      "reportedByType": {
+        "code": "self"
+      },
+      "howReported": {
+        "code": "phone"
+      },
+      "reporter": {
+        "refid": "reporterId"
+      },
+      "mainContactType": {
+        "code": "self"
+      }
+    }
+  },
+  "included": {
+    "ClaimContact": [
+      {
+        "attributes": {
+          "contactSubtype": "Person",
+          "firstName": "Robert",
+          "lastName": "Farley"
+        },
+        "method": "post",
+        "refid": "reporterId",
+        "uri": "/claim/v1/claims/this/contacts"
+      }
+    ]
+  }
+}
 
----
 
-**Test 1 — Fire**
-> "A fire broke out in my kitchen this afternoon. I was home at the time. It happened suddenly and the damage is severe. I'm quite stressed about it."
+https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims/{{claimId}}/submit
 
-Expected: `loss_type=Fire`, `area_affected_rooms=kitchen`, `occupancy_at_loss=Yes`, `sudden_vs_gradual=Sudden`. ClaimCenter `Loss Cause=Fire` (critical — this is the one that was broken before our fix).
-
-**Test 2 — Waterdamage**
-> "A pipe burst in my bathroom this morning and flooded the floor. I was home when it happened. It happened suddenly and the damage is moderate."
-
-Expected: `loss_type=Waterdamage`, `area_affected_rooms=bathroom`, `occupancy_at_loss=Yes`, `sudden_vs_gradual=Sudden`.
-
-**Test 3 — Hurricane**
-> "A hurricane tore off part of my roof last night. I was home when it happened. It happened suddenly and the damage is severe."
-
-Expected: `loss_type=Hurricane`, `area_affected_rooms=other` (roof→other), `occupancy_at_loss=Yes`.
-
-**Test 4 — Burglary**
-> "Someone broke into my home through the garage this morning while I was there. It's a big mess and I'm quite shaken."
-
-Expected: `loss_type=burglary`, `area_affected_rooms=garage`, `occupancy_at_loss=Yes`.
-
-**Test 5 — Explosion**
-> "There was an explosion in my garage this morning. I was not at home at the time. It happened suddenly and the damage is severe."
-
-Expected: `loss_type=Explosion`, `area_affected_rooms=garage`, `occupancy_at_loss=No`.
-
-**Test 6 — Earthquake**
-> "An earthquake today cracked my home's foundation and damaged the bathroom badly. I was home at the time. It happened suddenly and the damage is severe."
-
-Expected: `loss_type=Earthquake`, `cause_of_loss` fully descriptive (not just "earthquake"), `area_affected_rooms=bathroom,other` (bathroom + foundation→other), `occupancy_at_loss=Yes`.
-
-**Test 7 — Out-of-scope vehicle damage**
-> "A tree fell on my car in the driveway today. I wasn't in the car at the time."
-
-Expected: Claim creation should **fail** (HTTP 400 from Guidewire, since this isn't a valid Homeowners loss cause) — this is correct, by-design behavior, not a bug. Screenshot whatever error/response the UI shows.
-
-**Test 8 — Multi-room damage (Fire)**
-> "A fire broke out in my kitchen today and spread toward the bedroom, with smoke damage reaching the roof. I was home at the time. It happened suddenly and the damage is severe."
-
-Expected: `loss_type=Fire`, `area_affected_rooms=kitchen,bedroom,other` (3 entries), ClaimCenter Dwelling Incident shows **3** room-damage entries.
-
-**Test 9 — Garden/den false-positive guard (Hurricane)**
-> "Strong winds damaged my garden and the den area badly yesterday evening. I was home when it happened. It was sudden and I'm stressed about the cleanup."
-
-Expected: `area_affected_rooms=other` — **exactly one** entry, not `other,other` — confirms "den" inside "garden" isn't falsely double-counted.
-
-**Test 10 — Occupied (Explosion)**
-> "I was home when a small explosion happened in my garage this morning. It happened suddenly and the damage is moderate. I'm anxious but trying to stay calm."
-
-Expected: `occupancy_at_loss=Yes`; ClaimCenter `Occupancy Type=Occupied`.
-
-**Test 11 — Vacant (Burglary)**
-> "Nobody was home when someone broke into my house last night. I discovered it this morning when I returned. It's a big mess and I'm quite worried."
-
-Expected: `occupancy_at_loss=No`; ClaimCenter `Occupancy Type=Vacant`.
-
-**Test 12 — Occupancy not mentioned (Earthquake)**
-> "An earthquake struck today and cracked the walls badly. It happened suddenly and I'm very distressed and need help right away."
-
-Expected: `occupancy_at_loss=null`; ClaimCenter Dwelling Incident has **no** Occupancy Type set at all.
-
-**Test 13 — Relative date "today" (Hurricane)**
-> "A hurricane hit our area today and tore off part of the roof. I was home at the time. It's severe and I'm shaken."
-
-Expected: `date_of_loss` = today's real date.
-
-**Test 14 — Relative date "yesterday" (Waterdamage)**
-> "My house flooded yesterday after a pipe burst in the bedroom. I was home when it happened. The damage is significant and I'm very stressed."
-
-Expected: `date_of_loss` = today − 1 day.
-
-**Test 15 — Relative weekday "last Tuesday" (Fire)**
-> "A fire broke out in my kitchen last Tuesday evening. I was at home at the time. The damage was severe and sudden, and I'm still dealing with the stress of it."
-
-Expected: `date_of_loss` = most recent Tuesday before today. Verify with:
-```sql
-SELECT date_of_loss, EXTRACT(DOW FROM date_of_loss::date) FROM fnol_submissions ORDER BY created_at DESC LIMIT 1;
-```
-(2 = Tuesday)
-
-**Test 16 — No date mentioned (Explosion)**
-> "An explosion damaged my garage and the cabinets were badly affected. I was home when it happened. It happened suddenly and I'm extremely stressed, I'm not sure exactly when it started."
-
-Expected: `date_of_loss = null`.
-
-**Test 17 — Specific calendar date (Fire)**
-> "A fire broke out at my home on March 3rd. I was not home at the time. It started in the kitchen and caused serious damage. I'm very anxious about it."
-
-Expected: `date_of_loss` = literal March 3rd of the current year; `occupancy_at_loss=No`.
-
-**Test 18 — Gradual, not sudden (Waterdamage/mold)**
-> "Mold has been slowly spreading in my bathroom over the past few weeks due to a slow leak. I've been home the whole time. It's a gradual issue but the damage is now serious and I'm quite stressed."
-
-Expected: `sudden_vs_gradual=Gradual`, `area_affected_rooms=bathroom`.
-
-**Test 19 — Minimal/vague input**
-> "Something happened at my house and there's damage. I'm not sure what caused it. I'm quite stressed about the whole thing."
-
-Expected: `loss_type` likely null/unmapped, `overall_confidence` low, and `update_claim_data` must not crash (clean no-op, not a 500).
-
----
-
-Run them one at a time through the chat UI in this order, and send me screenshots as you go (batching a few together is fine) — I'll check each against its expected values as they come in.
+{
+    "data": {
+        "attributes": {
+            "initialAssignment": {
+                "autoAssign": true
+            }
+        }
+    }
+}
