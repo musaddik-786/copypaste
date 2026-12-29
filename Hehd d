@@ -1,21 +1,603 @@
-Allowed Loss Cause codes for Personal Auto
-animal
-leftcollision
-bikecollision
-fixedobjcoll
-vehcollision
-otherobjcoll
-pedcollision
-trainbuscoll
-loadingdamage
-FallingObject
-fire
-glassbreakage
-vandalism
-rearend
-riotandcivil
-rollover
-theftparts
-theftentire
-animalcollision
-firedamage
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3 -m ingestion.ingest_manuals
+Total chunks created: 82
+---Chunk 0---
+Internal Use Only — Not for External Distribution
+Password Reset Policy
+IT Service Desk Knowledge Base
+Document Number KB-SEC-007
+Version 3.1
+Owner Identity & Access Management
+Classification Internal — Service Desk & Network Engineering
+Status Approved
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 2
+Table of Contents
+61. Overview
+62. Identity Platform Architecture
+63. Self-Service Reset
+64. Security Question Configuration
+---Chunk 1---
+64. Security Question Configuration
+75. IT-Assisted Reset
+76. Verifying Identity Over the Phone
+77. Verifying Identity Over Chat or Email
+78. Password Requirements
+89. Temporary Password Rules
+810. Account Lockout Behavior
+811. Distinguishing Lockout from Expiry
+912. Shared and Service Accounts
+913. Single Sign-On Integration Issues
+914. New Hire Password Setup
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 3
+---Chunk 2---
+915. Departing Employee Considerations
+1016. Compliance and Audit Requirements
+1017. Handling Urgent or VIP Requests
+1018. Escalation Criteria
+1019. Password History and Reuse Enforcement
+1120. Biometric and Passwordless Authentication
+1121. Directory Synchronization Delays
+1122. Password Manager Integration
+1223. Mobile Device Password Synchronization
+1224. Regional Data Residency Considerations
+1225. Handling Suspected Phishing-Related Resets
+1226. Shared Workstation Considerations
+---Chunk 3---
+1226. Shared Workstation Considerations
+1327. Self-Service Portal Outage Procedure
+1328. Audit Log Review Process
+1329. Training Checklist for New Agents
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 4
+1330. Glossary of Terms
+1331. Extended FAQ, Part One
+1432. Extended FAQ, Part Two
+1433. Step-by-Step: IT-Assisted Reset Procedure
+1434. Common Pitfalls in Verification
+1535. Regional Identity Platform Instances
+---Chunk 4---
+1535. Regional Identity Platform Instances
+1536. Password Policy Exceptions
+1537. Related Policies Cross-Reference
+1538. Document Control and Revision History
+1639. Escalation Contact Directory
+1640. Practice Scenarios for New Agents
+1641. Purpose and Scope
+1642. Roles and Responsibilities
+1743. Measuring Verification Compliance
+1744. Seasonal Considerations
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 5
+---Chunk 5---
+1745. Interaction With VPN Access
+1746. Appendix: Verification Method Quick Reference
+1847. Change Log Highlights
+1848. Related Internal Tools
+1849. Common Terminology Confusion
+1850. Detailed Walkthrough: Diagnosing an Unclear Report
+1951. Working With Security on Elevated-Privilege Accounts
+19Appendix B: Full Symptom Decision Table
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 6
+1. Overview
+---Chunk 6---
+1. Overview
+Password management is one of the highest-volume categories of ticket submitted to the service
+desk, and the majority of these requests can be resolved without any agent intervention at all
+through the self-service portal. This manual describes the full password lifecycle, from the rules
+governing password complexity through to the manual reset process agents must follow when
+self-service is unavailable, the account lockout behavior that frequently accompanies repeated
+---Chunk 7---
+failed login attempts, and the compliance obligations around identity verification that every agent
+must follow without exception.
+2. Identity Platform Architecture
+All password-governed systems in the organization authenticate against a single identity
+platform, which synchronizes credential state across email, the VPN, the internal ticketing
+platform, and all single-sign-on-enabled third-party applications within a window of approximately
+---Chunk 8---
+two minutes. This means a password reset performed through any one of these interfaces takes
+effect everywhere else shortly afterward, and a user reporting that their new password works in
+one system but not another is almost always experiencing this normal synchronization delay
+rather than a genuine fault, provided fewer than five minutes have passed since the reset.
+3. Self-Service Reset
+Employees can reset their own password at any time through the company self-service portal,
+---Chunk 9---
+available at identity.company.internal. The process requires the employee to correctly answer at
+least two of the three security questions configured when their account was first created. The
+portal is available twenty-four hours a day, seven days a week, and a successful reset takes
+effect immediately across all connected systems. If an employee cannot remember the answers
+to their security questions, self-service reset is not possible, and they must instead be routed to
+---Chunk 10---
+the IT-assisted reset process described below.
+4. Security Question Configuration
+Security questions are configured once, during the employee's first login after account creation,
+and cannot be changed afterward without going through the IT-assisted reset process at least
+once first. This is a deliberate security control, intended to prevent an attacker who has briefly
+gained access to an account from silently changing its recovery questions to lock the legitimate
+---Chunk 11---
+owner out. Agents frequently receive requests from employees who simply want to update their
+security questions without having forgotten their password; current policy does not support this
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 7
+request without a verified identity check, and agents should not attempt to grant it as a
+convenience, even for an employee who provides their current password correctly as proof.
+---Chunk 12---
+5. IT-Assisted Reset
+An IT-assisted reset is required whenever self-service reset is unavailable, for example when the
+employee cannot answer their security questions, or when the self-service portal itself is
+reporting an outage. Before performing a reset on an employee's behalf, the agent must verify
+the requester's identity using their employee ID and at minimum one additional piece of
+identifying information, such as their manager's name or office location. The agent then performs
+---Chunk 13---
+the reset through the administrative console, which generates a temporary password that the
+employee is required to change immediately upon their next login.
+6. Verifying Identity Over the Phone
+Identity verification is significantly harder to perform reliably over a phone call than in person,
+since the agent cannot visually confirm a badge or employee ID card. For phone-based reset
+requests specifically, the agent must additionally confirm the caller's phone number matches the
+---Chunk 14---
+number on file in the employee directory before proceeding, in addition to the standard employee
+ID and secondary identifier check. If the caller is using an unlisted or unfamiliar number, the
+agent should instead call the employee back on their directory-listed number rather than
+continuing the reset on the original call, even if the caller objects to the delay.
+7. Verifying Identity Over Chat or Email
+---Chunk 15---
+7. Verifying Identity Over Chat or Email
+Reset requests submitted purely through chat or email carry the highest risk of impersonation,
+since neither channel allows any form of voice or visual verification at all. Policy requires that any
+reset request received through chat or email be confirmed via a callback to the employee's
+directory-listed phone number before the reset is performed, regardless of how much identifying
+---Chunk 16---
+information was provided in the original message. An agent who performs a reset based on chat
+or email identification alone, without a callback, is in violation of this policy even if the reset later
+turns out to have been legitimate.
+8. Password Requirements
+All passwords in the organization must be a minimum of twelve characters in length and must
+include at least one numeric digit and one symbol character. The system will not accept any of
+---Chunk 17---
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 8
+the employee's previous five passwords, enforced automatically by the identity platform and not
+overridable by a support agent. Passwords expire automatically every ninety days, with an
+automated email reminder sent seven days before expiry. Service accounts and shared accounts
+follow a separate, longer expiry policy managed directly by the security team and outside the
+---Chunk 18---
+scope of this manual.
+9. Temporary Password Rules
+A temporary password generated during an IT-assisted reset is valid for exactly twenty-four
+hours and can only be used once to log in, after which the employee is immediately forced
+through the standard change-password flow before being granted further access. If the employee
+does not log in within that twenty-four hour window, the temporary password expires and a new
+---Chunk 19---
+one must be generated; agents cannot extend this window manually under any circumstances.
+Communicating the temporary password to the employee must be done through a method that is
+not the same channel used to request the reset, as a basic precaution against a compromised
+channel being used for both the request and the delivery.
+10. Account Lockout Behavior
+An account locks automatically after five consecutive failed login attempts within a fifteen-minute
+---Chunk 20---
+window, as a protection against automated password guessing. A locked account unlocks itself
+automatically after thirty minutes with no further action required. If an employee needs access
+restored sooner, an agent can manually unlock the account immediately through the
+administrative console, provided the standard identity verification steps have been completed
+first. Repeated lockouts on the same account within a short period should be treated as a
+---Chunk 21---
+possible security concern and escalated to the security team rather than simply unlocked each
+time.
+11. Distinguishing Lockout from Expiry
+A locked account and an expired password produce very similar symptoms from the employee's
+perspective, since both result in a login failure, but they require different resolutions and agents
+should not assume one without checking the account status directly in the administrative
+---Chunk 22---
+console. Attempting a password reset on an account that is actually locked, rather than expired,
+will not resolve the employee's access issue, since the lockout timer is independent of the
+password's validity; the lockout must be cleared first, separately from any reset action.
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 9
+12. Shared and Service Accounts
+---Chunk 23---
+12. Shared and Service Accounts
+Shared departmental accounts, such as a common mailbox used by a team, and automated
+service accounts used by internal applications, are explicitly excluded from the self-service reset
+portal. Resets for these account types must go through the security team directly rather than the
+standard service desk process, since they often have downstream dependencies on other
+systems that a standard reset would break. Any ticket requesting a reset for an account that does
+---Chunk 24---
+not correspond to an individual named employee should be reassigned to the security team
+queue rather than actioned directly.
+13. Single Sign-On Integration Issues
+Most third-party applications are integrated via single sign-on rather than having their own
+independent password, meaning a password reset performed centrally should resolve access to
+all of them simultaneously. Occasionally a specific third-party application caches an old
+---Chunk 25---
+authentication token and continues to reject the new password for a period after a reset; the
+resolution in this case is to have the employee fully sign out of that specific application, clear its
+local session data if it is a desktop application, and sign back in, rather than performing a further
+password reset which would not address a caching issue.
+14. New Hire Password Setup
+New employees receive their initial password through a sealed, one-time-use credential
+---Chunk 26---
+envelope process managed by human resources during onboarding, rather than through the
+service desk. If a new hire reports being unable to log in on their first day, the first step is always
+to confirm whether they have actually opened and used their onboarding credential envelope yet,
+since a surprising number of first-day tickets are simply caused by the new hire not realizing this
+envelope was the intended starting point, and attempting to guess or request a password
+instead.
+---Chunk 27---
+instead.
+15. Departing Employee Considerations
+Any reset request for an account belonging to an employee whose last working day has already
+passed, or who is currently on a termination hold, must be declined and escalated immediately to
+human resources and security rather than performed, regardless of how the request is phrased
+or who appears to be making it. This scenario is a known social engineering vector, where a
+---Chunk 28---
+departing or terminated employee's credentials are requested by a third party claiming to need
+access on their behalf, and agents must treat any such request as a security event rather than a
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 10
+routine reset.
+16. Compliance and Audit Requirements
+Every password reset performed through the administrative console is automatically logged with
+---Chunk 29---
+the acting agent's identity, the timestamp, and the identity verification method used, and this log
+is subject to periodic audit by the security and compliance teams. Agents who skip or abbreviate
+the identity verification steps described in this manual, even under pressure from an employee
+claiming urgency, create an audit finding against themselves personally, not just a process gap,
+and repeated findings are treated as a disciplinary matter rather than a training opportunity after
+---Chunk 30---
+the first occurrence.
+17. Handling Urgent or VIP Requests
+Requests from senior executives or described as urgent by the requester do not exempt an
+agent from any identity verification step in this manual; the verification requirements are identical
+regardless of the requester's seniority or the urgency expressed. Agents who feel pressured to
+skip verification steps for a VIP requester should escalate the request to their team lead rather
+---Chunk 31---
+than bypassing policy themselves, since the team lead has the authority to apply an approved
+expedited verification path that still meets compliance requirements, which an individual agent
+does not have the authority to improvise on their own.
+18. Escalation Criteria
+Escalate to the identity and access management team rather than the standard reset process
+when: the request involves a shared or service account; the employee has been locked out more
+---Chunk 32---
+than twice within a single week, indicating a possible security concern; the request cannot be
+verified through any of the approved identification methods in this manual; or the account
+belongs to a departing or terminated employee. All other standard reset and lockout scenarios
+should be resolved directly at the service desk level following the procedures in this manual.
+19. Password History and Reuse Enforcement
+---Chunk 33---
+19. Password History and Reuse Enforcement
+The identity platform stores a cryptographic hash of an employee's previous five passwords
+specifically to enforce the reuse restriction described earlier, and this history cannot be cleared
+or reset by a service desk agent under any circumstance, including at the employee's own
+request, since doing so would defeat the purpose of the control entirely. Occasionally an
+Northwind Corporate IT Services Password Reset Policy
+---Chunk 34---
+Internal Use Only — Not for External Distribution Page 11
+employee insists they are trying a password they have never used before and the system is
+rejecting it incorrectly; in practice this is almost always the employee misremembering a prior
+password's exact composition rather than a genuine system fault, and agents should not treat
+this as a bug to escalate without first double-checking the employee's assumption.
+20. Biometric and Passwordless Authentication
+---Chunk 35---
+20. Biometric and Passwordless Authentication
+A subset of managed laptops support passwordless sign-in via fingerprint or facial recognition as
+an alternative to typing a password, though this always falls back to the standard password if the
+biometric method fails three consecutive times, and a password reset therefore still fully resolves
+a login issue on these devices even though the employee may not have been using the
+---Chunk 36---
+password method day to day. Agents should be aware that an employee reporting they cannot
+log in on such a device may not know their current password at all, since they have not needed
+to type it in months, and a reset in this case should be treated as routine rather than as evidence
+of anything unusual.
+21. Directory Synchronization Delays
+For employees in offices where the local directory server syncs to the central identity platform on
+---Chunk 37---
+a schedule rather than in real time, a password reset performed centrally can take up to fifteen
+minutes to propagate to that local office's directory server, during which time a login attempt at
+that specific office may still fail with the old password already invalidated and the new one not yet
+active locally. This is a known and expected behavior for the affected offices, documented in the
+office-specific IT contact list, and should not be escalated as a fault unless the delay exceeds
+---Chunk 38---
+thirty minutes.
+22. Password Manager Integration
+Employees are encouraged, though not required, to use the company-provided password
+manager application, which can auto-generate and store a compliant password meeting all the
+complexity requirements described earlier without the employee needing to construct one
+manually. A common support request is an employee's password manager showing an old,
+no-longer-valid password after a reset performed through another channel, such as the
+---Chunk 39---
+self-service portal; this is simply because the password manager was not informed of the
+externally performed change, and the resolution is to have the employee manually update the
+stored entry, not a fault in either system.
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 12
+23. Mobile Device Password Synchronization
+Corporate email and other mobile-device-management-enrolled applications on a phone or tablet
+---Chunk 40---
+require the device to independently re-authenticate after a central password reset, and this does
+not always happen automatically the way it does for a laptop that remains logged into the
+network continuously. If an employee reports their phone is still prompting for the old password
+after a reset, the standard resolution is to have them manually remove and re-add the corporate
+email account profile on that device, which forces a fresh authentication with the new password,
+---Chunk 41---
+rather than waiting for automatic synchronization that may not occur promptly on mobile.
+24. Regional Data Residency Considerations
+Employees in certain regions have their identity records stored in a regionally isolated instance of
+the identity platform for data residency compliance reasons, and an agent in one region cannot
+perform a reset for an employee whose account resides in a different regional instance, even
+---Chunk 42---
+with full identity verification completed. If a reset request comes in for an employee who does not
+appear in the agent's local identity platform instance at all, this is the most likely explanation, and
+the ticket should be routed to the service desk queue covering that employee's actual home
+region rather than treated as an account-not-found error.
+25. Handling Suspected Phishing-Related Resets
+If an employee reports they believe their password may have been compromised, for example
+---Chunk 43---
+after clicking a suspicious link or receiving an unexpected authentication prompt they did not
+initiate, this is handled differently from a routine forgotten-password reset: in addition to resetting
+the password itself, the agent must open a security incident ticket and loop in the security team
+before closing out the original request, since a potentially compromised credential requires
+investigation into whether any unauthorized access already occurred, not just a forward-looking
+fix.
+---Chunk 44---
+fix.
+26. Shared Workstation Considerations
+Certain roles, such as warehouse and reception staff, use shared physical workstations logged in
+under a generic shift-based account rather than an individual employee's own credentials, and
+password reset requests for these shift accounts follow the shared-account escalation path
+described earlier rather than the standard individual employee process, even though the person
+---Chunk 45---
+calling in is a real, identifiable individual employee currently using that shared workstation.
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 13
+27. Self-Service Portal Outage Procedure
+During a confirmed outage of the self-service reset portal itself, communicated via the internal IT
+status page, the service desk temporarily waives the requirement to first attempt self-service
+---Chunk 46---
+before an IT-assisted reset, but all other identity verification requirements in this manual remain
+fully in effect and are not relaxed during a portal outage; agents should not interpret a portal
+outage as grounds for accepting a lower standard of identity verification, since the two are
+unrelated concerns.
+28. Audit Log Review Process
+The compliance team reviews a random sample of password reset audit log entries on a monthly
+---Chunk 47---
+basis, cross-referencing the recorded identity verification method against the ticket notes to
+confirm the described process was actually followed, not merely logged as followed. An agent
+whose ticket notes do not clearly document which specific verification method was used, even if
+a reset was ultimately performed correctly, will still generate an audit finding for incomplete
+documentation, which is treated as a distinct issue from an improperly performed reset itself.
+---Chunk 48---
+29. Training Checklist for New Agents
+Before handling password reset tickets independently, a new agent should be able to correctly
+distinguish a lockout from an expiry, explain why VIP or urgent requests do not change
+verification requirements, correctly identify which account types must be escalated rather than
+reset directly, and demonstrate the phone callback verification procedure for chat or
+email-originated requests. Team leads should sign off against this checklist before removing an
+---Chunk 49---
+agent from supervised review for this ticket category.
+30. Glossary of Terms
+Self-service reset: a password change performed entirely by the employee through the identity
+portal without agent involvement. IT-assisted reset: a reset performed by an agent on the
+employee's behalf after identity verification. Temporary password: a one-time-use password
+issued during an IT-assisted reset, valid for twenty-four hours. Lockout: an automatic, temporary
+---Chunk 50---
+block on login attempts following repeated failures, distinct from password expiry.
+31. Extended FAQ, Part One
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 14
+Can an employee reset their own password while on a call with the service desk? Yes, this is
+encouraged when self-service is available, since it avoids the additional identity verification
+burden of an agent-performed reset. Why does the portal sometimes ask for a phone-based
+---Chunk 51---
+code in addition to security questions? This additional step is triggered automatically for accounts
+flagged with elevated access privileges, such as finance or security team members, as an extra
+layer of protection. Does changing a password affect any files encrypted using the old
+password? No, file encryption in the organization is tied to the device's own encryption key, not
+directly to the login password.
+32. Extended FAQ, Part Two
+---Chunk 52---
+32. Extended FAQ, Part Two
+What happens if an employee enters their security questions incorrectly too many times? After
+three incorrect attempts within a session, the self-service portal temporarily disables further
+attempts for fifteen minutes as an anti-guessing measure, separate from the account lockout
+described earlier. Can a manager reset a direct report's password on their behalf? No, only the
+---Chunk 53---
+account owner or an authorized service desk agent following this manual's identity verification
+process may initiate a reset; a manager's request is not by itself sufficient authorization. Is there
+a limit to how many times self-service reset can be used? No, there is no limit on self-service
+usage, only on consecutive failed security-question attempts.
+33. Step-by-Step: IT-Assisted Reset Procedure
+First, request the employee's full name and employee ID. Second, verify the employee ID exists
+---Chunk 54---
+in the directory and matches the name given. Third, request one secondary identifier, such as
+manager's name or office location, and verify it against the directory record. Fourth, if the request
+originated via phone from an unlisted number, or via chat or email, perform the callback
+verification described earlier before proceeding further. Fifth, once verification is complete,
+perform the reset through the administrative console, which will generate a temporary password
+---Chunk 55---
+automatically. Sixth, communicate the temporary password to the employee through a channel
+different from the one the request was received on. Seventh, document the exact verification
+method used in the ticket notes before closing.
+34. Common Pitfalls in Verification
+A frequent agent error is treating a correct employee ID alone as sufficient verification, when
+policy explicitly requires a second identifier in all cases; an employee ID alone is easily guessed
+---Chunk 56---
+or known by a coworker and does not meet the bar for identity verification on its own. A second
+frequent error is accepting a secondary identifier that the employee themselves volunteers
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 15
+unprompted, such as immediately stating their manager's name before being asked, rather than
+the agent independently asking for it and comparing it against the directory, since a prepared
+---Chunk 57---
+answer volunteered too readily can itself be a social engineering indicator worth noting.
+35. Regional Identity Platform Instances
+The organization operates three regional identity platform instances for data residency
+compliance: one covering the Americas, one covering Europe, the Middle East, and Africa, and
+one covering Asia-Pacific. An agent's access within the internal administrative console is scoped
+---Chunk 58---
+to their own region's instance by default, and a cross-region reset request requires either
+escalation to a globally scoped identity team member or routing the ticket to the queue covering
+the employee's actual home region.
+36. Password Policy Exceptions
+A small number of legacy systems not yet migrated onto the central identity platform maintain
+their own independent password policy, which may differ from the twelve-character minimum
+---Chunk 59---
+described earlier; these systems are explicitly listed in the legacy systems appendix maintained
+by the identity and access management team, and agents should consult that list before
+assuming the standard policy in this manual applies universally to every system an employee
+might ask about.
+37. Related Policies Cross-Reference
+This manual should be read alongside the VPN Troubleshooting Guide, since an expired or
+---Chunk 60---
+locked password is one of the most common underlying causes of a reported VPN authentication
+failure, and alongside the organization's acceptable use policy, which governs acceptable
+password sharing practices, namely that passwords must never be shared under any
+circumstance, including with a manager or an IT agent outside of the verification process
+described in this manual.
+38. Document Control and Revision History
+---Chunk 61---
+38. Document Control and Revision History
+This manual is reviewed and reapproved by the identity and access management team on a
+semiannual basis, or sooner following any change to password complexity requirements or
+verification procedure. Agents should always confirm they are referencing the current published
+version on the internal knowledge base, since a past revision shortened the lockout duration
+Northwind Corporate IT Services Password Reset Policy
+---Chunk 62---
+Internal Use Only — Not for External Distribution Page 16
+from sixty minutes to the current thirty minutes, and agents working from an outdated local copy
+have previously given incorrect wait-time guidance to employees as a result.
+39. Escalation Contact Directory
+Requests requiring identity and access management escalation should be routed through the
+standard ticketing queue rather than direct contact wherever possible, to preserve a complete
+---Chunk 63---
+audit trail consistent with the compliance requirements described earlier; direct contact is
+reserved for actively suspected security incidents, such as the phishing scenario described
+above, rather than routine account-type escalations.
+40. Practice Scenarios for New Agents
+Scenario one: an employee calls in a panic saying they are locked out and have an urgent
+meeting in five minutes. Walk through why urgency does not change the verification requirement,
+---Chunk 64---
+and that a manual unlock after verification is in fact fast. Scenario two: a chat message arrives
+claiming to be from a senior executive requesting an urgent reset with no callback possible. Walk
+through why the callback requirement still applies regardless of claimed seniority. Scenario three:
+an employee asks to simply update their security questions without a full identity check, offering
+to read out their current password as proof. Walk through why current policy does not permit this
+---Chunk 65---
+shortcut.
+41. Purpose and Scope
+This manual exists to give service desk agents a single authoritative reference for password
+reset and account lockout handling, ensuring consistent identity verification regardless of which
+agent handles a given request. Its scope covers individual employee accounts on the central
+identity platform; it explicitly does not cover customer-facing or partner-facing authentication
+systems, which fall under a separate security team process not described here.
+---Chunk 66---
+42. Roles and Responsibilities
+The service desk is responsible for performing identity-verified resets and unlocks within the
+procedures documented in this manual. The identity and access management team is
+responsible for shared and service account resets, cross-region cases, and legacy system
+exceptions. The security team is responsible for any request involving a suspected compromise,
+as described in the phishing-related reset section, and for periodic audit review of reset activity.
+---Chunk 67---
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 17
+43. Measuring Verification Compliance
+Team leads review a sample of reset tickets each month specifically checking whether the
+documented verification method matches what the audit log recorded, independent of whether
+the reset itself was performed correctly. An agent who performs a technically correct reset but
+---Chunk 68---
+fails to document which verification method was used still generates a compliance finding, since
+the documentation requirement exists to make the process auditable after the fact, not merely to
+have been followed informally in the moment.
+44. Seasonal Considerations
+Lockout and reset ticket volume increases predictably in the first two weeks of January, for the
+same return-from-holiday reasons described in the VPN Troubleshooting Guide, and also rises
+---Chunk 69---
+briefly following any mandatory company-wide password policy change, since employees
+updating a long-memorized password for the first time are more likely to mistype it during the
+transition period. Neither pattern should be treated as evidence of a new systemic issue on its
+own.
+45. Interaction With VPN Access
+A locked or expired account will also prevent VPN authentication, producing a VPN error code
+that may lead a user to describe their issue as a network problem rather than a password
+---Chunk 70---
+problem; agents triaging an incoming VPN-categorized ticket should always rule out an
+account-level cause using this manual before assuming the issue is network-related, since
+misclassifying the root cause at intake leads to the ticket being investigated by the wrong team
+initially.
+46. Appendix: Verification Method Quick Reference
+In-person with visible badge: employee ID check sufficient on its own. Phone call from
+---Chunk 71---
+directory-listed number: employee ID plus one secondary identifier. Phone call from unlisted
+number: employee ID, one secondary identifier, and callback to directory-listed number. Chat or
+email: employee ID, one secondary identifier, and mandatory callback regardless of the
+information provided in the original message. This table is a fast reference only; agents should
+still read the corresponding full section before acting on an unfamiliar case.
+---Chunk 72---
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 18
+47. Change Log Highlights
+Version 2.0 introduced the biometric and passwordless authentication guidance following the
+rollout of fingerprint sign-in on managed laptops. Version 2.5 added the regional identity platform
+instance guidance after a cross-region misrouting incident. Version 3.0 restructured the manual
+---Chunk 73---
+to separate verification procedure from account-type exceptions more explicitly, following an
+audit finding that earlier versions blended the two in a way that led to inconsistent agent
+behavior. Version 3.1, the current version, added the phishing-related reset handling section.
+48. Related Internal Tools
+Agents should be familiar with the administrative console used to perform resets and unlocks,
+the employee directory used to verify secondary identifiers and phone numbers, and the internal
+---Chunk 74---
+IT status page used to confirm an active self-service portal outage before waiving the
+self-service-first requirement described earlier.
+49. Common Terminology Confusion
+Employees sometimes describe a password expiry as being hacked, since both produce a
+sudden and unexpected login failure from their perspective, which can lead an agent to
+over-investigate a routine expiry as a security incident if the employee's own description is taken
+---Chunk 75---
+at face value. Agents should independently confirm the account's actual status in the
+administrative console rather than relying solely on the employee's own characterization of what
+happened.
+50. Detailed Walkthrough: Diagnosing an Unclear Report
+When an employee's initial description does not clearly indicate whether they are facing a
+lockout, an expiry, or a genuinely forgotten password, the agent should ask a structured
+---Chunk 76---
+sequence of questions in this order: first, whether a specific error message was shown and if so
+its exact wording; second, whether the employee has attempted to log in more than five times
+recently, which would suggest lockout rather than expiry; third, whether they received the
+automated expiry warning email in the past week; and fourth, whether this is the first login
+attempt of the day on this particular device. These four answers, taken together, reliably
+---Chunk 77---
+distinguish between the three underlying causes without requiring the agent to check the
+administrative console as a first step in every single case.
+Northwind Corporate IT Services Password Reset Policy
+Internal Use Only — Not for External Distribution Page 19
+51. Working With Security on Elevated-Privilege Accounts
+Accounts belonging to employees with elevated system privileges, such as database
+administrators or domain administrators, require an additional verification step beyond the
+---Chunk 78---
+standard procedure: a second agent or team lead must independently confirm the requester's
+identity before any reset proceeds, regardless of how thoroughly the first agent has already
+verified it. This dual-control requirement exists specifically because a compromised
+elevated-privilege account represents a materially greater security risk than a compromised
+standard employee account, and is not optional or waivable at an individual agent's discretion
+under any circumstance.
+---Chunk 79---
+under any circumstance.
+Appendix B: Full Symptom Decision Table
+Symptom Likely Cause Reference
+Cannot log in, no specific error shownCould be lockout or expiry; verify account status firstSection 11
+Account shows locked in console Five consecutive failed attempts within 15 minutesSection 10
+Password rejected as previously usedReuse of one of the last five passwords Section 19
+New password works in email but not VPNNormal cross-system sync delay, under two minutesSection 2
+---Chunk 80---
+Temporary password no longer works24-hour validity window or single-use already consumedSection 9
+Phone still prompts for old passwordMobile device not yet re-authenticated post-resetSection 23
+Third-party app still rejects new passwordCached authentication token in that applicationSection 13
+Request from unlisted phone numberRequires callback verification before proceedingSection 6
+Request via chat or email only Mandatory callback required regardless of detail givenSection 7
+---Chunk 81---
+Repeated lockouts within one week Possible security concern; escalate, do not just unlockSection 18
+Request for a shared or service accountOut of self-service scope; route to security teamSection 12
+Employee reports possible phishing Open security incident ticket before closing the resetSection 25
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
