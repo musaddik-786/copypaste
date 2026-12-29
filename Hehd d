@@ -5,15 +5,7 @@ Traceback (most recent call last):
   File "/home/JarvisClaims/Musaddique/helpdesk/ingestion/ingest_manuals.py", line 186, in <module>
     count = ingest_manual(f"manuals/{name}")
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/ingestion/ingest_manuals.py", line 155, in ingest_manual
-    conn = get_connection()
-           ^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/common/db.py", line 17, in get_connection
-    return psycopg2.connect(
-           ^^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/psycopg2/__init__.py", line 122, in connect
-    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
-
+  File "/home/JarvisClaims/Musaddique/helpdesk/ingestion/ingest_manuals.py", line 161, in ingest_manual
+    raise ValueError(f"{file_name} is not registered in system_manuals")
+ValueError: manual_vpn_troubleshooting.pdf is not registered in system_manuals
 (venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
