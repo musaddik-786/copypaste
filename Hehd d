@@ -1,11 +1,1 @@
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3 -m ingestion.ingest_manuals
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/JarvisClaims/Musaddique/helpdesk/ingestion/ingest_manuals.py", line 186, in <module>
-    count = ingest_manual(f"manuals/{name}")
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/ingestion/ingest_manuals.py", line 161, in ingest_manual
-    raise ValueError(f"{file_name} is not registered in system_manuals")
-ValueError: manual_vpn_troubleshooting.pdf is not registered in system_manuals
-(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
+SELECT manual_id, title, file_name FROM system_manuals;
