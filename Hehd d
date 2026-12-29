@@ -1,17 +1,6 @@
 (venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3 -m ingestion.ingest_manuals
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/JarvisClaims/Musaddique/helpdesk/ingestion/ingest_manuals.py", line 71, in <module>
-    response = client.embeddings.create(
-               ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/openai/resources/embeddings.py", line 113, in create
-    return self._post(
-           ^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/openai/_base_client.py", line 1479, in post
-    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/openai/_base_client.py", line 1253, in request
-    raise self._make_status_error_from_response(err.response) from None
-openai.PermissionDeniedError: Error code: 403 - Access denied due to Virtual Network/Firewall rules.
+password vs login  : 0.4786783576079259
+password vs printer: 0.25616476905450014
+3072
+[-0.0287628173828125, 0.026885986328125, 0.005496978759765625, -0.00864410400390625, 0.012359619140625]
 (venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
