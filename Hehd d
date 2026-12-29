@@ -1,73 +1,19 @@
-import os
-from dotenv import load_dotenv
-from openai import AzureOpenAI
-from pypdf import PdfReader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from MCP.common.db import get_connection
-
-load_dotenv()
-
-client = AzureOpenAI(
-    azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
-    api_key=os.getenv("AZURE_OPENAI_API_KEY"),
-    api_version=os.getenv("AZURE_OPENAI_API_VERSION"),
-)
-
-
-def extract_text_from_pdf(file_path: str) -> str:
-    reader = PdfReader(file_path)
-    full_text = ""
-    for page in reader.pages:
-        full_text += page.extract_text() + "\n"
-    return full_text
-
-
-def chunk_text(full_text: str):
-    splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
-    return splitter.split_text(full_text)
-
-
-def embed_chunks(chunks: list[str]) -> list[list[float]]:
-    response = client.embeddings.create(
-        model=os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT"),
-        input=chunks,
-        dimensions=1536,
-    )
-    return [item.embedding for item in response.data]
-
-
-def ingest_manual(file_path: str) -> int:
-    file_name = os.path.basename(file_path)
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3 -m ingestion.ingest_manuals
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/JarvisClaims/Musaddique/helpdesk/ingestion/ingest_manuals.py", line 186, in <module>
+    count = ingest_manual(f"manuals/{name}")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/JarvisClaims/Musaddique/helpdesk/ingestion/ingest_manuals.py", line 155, in ingest_manual
     conn = get_connection()
-    try:
-        curr = conn.cursor()
-        curr.execute("SELECT manual_id FROM system_manuals WHERE file_name = %s", (file_name,))
-        row = curr.fetchone()
-        if row is None:
-            raise ValueError(f"{file_name} is not registered in system_manuals")
-        manual_id = row["manual_id"]
+           ^^^^^^^^^^^^^^^^
+  File "/home/JarvisClaims/Musaddique/helpdesk/MCP/common/db.py", line 17, in get_connection
+    return psycopg2.connect(
+           ^^^^^^^^^^^^^^^^^
+  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/psycopg2/__init__.py", line 122, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "localhost" (::1), port 5432 failed: fe_sendauth: no password supplied
 
-        chunks = chunk_text(extract_text_from_pdf(file_path))
-        embeddings = embed_chunks(chunks)
-
-        curr.execute("DELETE FROM manual_chunks WHERE manual_id = %s", (manual_id,))
-        for chunk, embedding in zip(chunks, embeddings):
-            curr.execute(
-                "INSERT INTO manual_chunks (manual_id, chunk_text, embedding) "
-                "VALUES (%s, %s, %s::vector)",
-                (manual_id, chunk, str(embedding)),
-            )
-        conn.commit()
-    finally:
-        conn.close()
-    return len(chunks)
-
-
-if __name__ == "__main__":
-    for name in [
-        "manual_vpn_troubleshooting.pdf",
-        "manual_password_reset_policy.pdf",
-        "manual_printer_setup.pdf",
-    ]:
-        count = ingest_manual(f"manuals/{name}")
-        print(f"{name}: {count} chunks stored")
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
