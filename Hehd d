@@ -1,43 +1,17 @@
-response = client.embeddings.create(
-    model=os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT"),
-    input=[
-        "My password is locked",
-        "I cannot log in to my account",
-        "The printer has a paper jam",
-    ],
-)
-
-a = response.data[0].embedding
-b = response.data[1].embedding
-c = response.data[2].embedding
-
-
-def similarity(x, y):
-    return sum(i * j for i, j in zip(x, y))
-
-
-print("password vs login  :", similarity(a, b))
-print("password vs printer:", similarity(a, c))
-
-
-import os
-from dotenv import load_dotenv
-from openai import AzureOpenAI
-
-load_dotenv()
-
-client = AzureOpenAI(
-    azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
-    api_key=os.getenv("AZURE_OPENAI_API_KEY"),
-    api_version=os.getenv("AZURE_OPENAI_API_VERSION"),
-)
-
-response = client.embeddings.create(
-    model=os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT"),
-    input=["My password is locked"],
-)
-
-numbers = response.data[0].embedding
-
-print(len(numbers))
-print(numbers[:5])
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ python3 -m ingestion.ingest_manuals
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/JarvisClaims/Musaddique/helpdesk/ingestion/ingest_manuals.py", line 71, in <module>
+    response = client.embeddings.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/openai/resources/embeddings.py", line 113, in create
+    return self._post(
+           ^^^^^^^^^^^
+  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/openai/_base_client.py", line 1479, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/JarvisClaims/Musaddique/helpdesk/venv/lib/python3.11/site-packages/openai/_base_client.py", line 1253, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.PermissionDeniedError: Error code: 403 - Access denied due to Virtual Network/Firewall rules.
+(venv) JarvisClaims@JarvisClaims:~/Musaddique/helpdesk$ 
