@@ -1,1 +1,4 @@
-SELECT manual_id, title, file_name FROM system_manuals;
+INSERT INTO system_manuals (title, system_name, file_name, uploaded_at) VALUES
+('VPN Troubleshooting Guide', 'VPN', 'manual_vpn_troubleshooting.pdf', NOW()),
+('Password Reset Policy', 'Identity', 'manual_password_reset_policy.pdf', NOW()),
+('Printer Setup and Troubleshooting', 'Printer', 'manual_printer_setup.pdf', NOW());
