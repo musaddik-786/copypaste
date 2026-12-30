@@ -1,4 +1,107 @@
-INSERT INTO system_manuals (title, system_name, file_name, uploaded_at) VALUES
-('VPN Troubleshooting Guide', 'VPN', 'manual_vpn_troubleshooting.pdf', NOW()),
-('Password Reset Policy', 'Identity', 'manual_password_reset_policy.pdf', NOW()),
-('Printer Setup and Troubleshooting', 'Printer', 'manual_printer_setup.pdf', NOW());
+get
+https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims/{{claimId}}/policy/vehicle-risk-units
+
+response
+{
+    "count": 1,
+    "data": [
+        {
+            "attributes": {
+                "RUNumber": 1,
+                "id": "cc:SqAKMwtpWvY7Gq2Oytauw",
+                "vehicleId": "cc:SLxbraRi61UUHScOrZmQ-"
+            },
+            "checksum": "f54c7a5b10ba68cf450ce09eaa7cf1d7",
+            "links": {
+                "self": {
+                    "href": "/claim/v1/claims/cc:SLcd8r8sbuleZCiSjaSdy/policy/vehicle-risk-units/cc:SqAKMwtpWvY7Gq2Oytauw",
+                    "methods": [
+                        "get"
+                    ]
+                }
+            }
+        }
+    ],
+    "links": {
+        "first": {
+            "href": "/claim/v1/claims/cc:SLcd8r8sbuleZCiSjaSdy/policy/vehicle-risk-units",
+            "methods": [
+                "get"
+            ]
+        },
+        "self": {
+            "href": "/claim/v1/claims/cc:SLcd8r8sbuleZCiSjaSdy/policy/vehicle-risk-units",
+            "methods": [
+                "get"
+            ]
+        }
+    }
+}
+
+so as you can see we need this vehicle id from this above response and below is the update claims api 
+
+post
+https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims/{{claimId}}
+below is the request body
+{
+  "data": {
+    "attributes": {
+      "lossCause": {
+        "code": "vehcollision"
+      },
+      "lossLocation": {
+        "addressLine1": "503 2nd Ave.",
+        "city": "San Diego",
+        "country": "US",
+        "postalCode": "92101",
+        "state": {
+          "code": "CA"
+        }
+      }
+    }
+  },
+  "included": {
+    "VehicleIncident": [
+      {
+        "attributes": {
+          "collision": true,
+          "damageDescription": "Insured vehicle collided with another vehicle at an intersection, causing damage to the front bumper.",
+          "lossParty": {
+            "code": "insured"
+          },
+          "vehicle": {
+            "id": "cc:S3dhYjG8vlCJuwDX9DX17" <here we are supposed to provide that vehicle id that we got from above response is that clear?>
+          }
+        },
+        "method": "post",
+        "uri": "/claim/v1/claims/{{claimId}}/vehicle-incidents"
+      }
+    ]
+  }
+}
+
+so in the UI you already know right what all fields we capture in policyholder persona and save it in our database tables as i provided you the excel ,
+we want those fields to be fed here in the update claims api request body dynamically as these are the
+Allowed Loss Cause codes for Personal Auto
+animal
+leftcollision
+bikecollision
+fixedobjcoll
+vehcollision
+otherobjcoll
+pedcollision
+trainbuscoll
+loadingdamage
+FallingObject
+fire
+glassbreakage
+vandalism
+rearend
+riotandcivil
+rollover
+theftparts
+theftentire
+animalcollision
+firedamage
+
+after this i will work on the database table popualtion of the queries that you gave are you clear now?
