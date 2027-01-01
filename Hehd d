@@ -1,107 +1,40 @@
-get
-https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims/{{claimId}}/policy/vehicle-risk-units
+for p in 5000 7720 7730 8900 8920 8950 9000 9020 9100 9120; do fuser -k $p/tcp 2>/dev/null; done
 
-response
-{
-    "count": 1,
-    "data": [
-        {
-            "attributes": {
-                "RUNumber": 1,
-                "id": "cc:SqAKMwtpWvY7Gq2Oytauw",
-                "vehicleId": "cc:SLxbraRi61UUHScOrZmQ-"
-            },
-            "checksum": "f54c7a5b10ba68cf450ce09eaa7cf1d7",
-            "links": {
-                "self": {
-                    "href": "/claim/v1/claims/cc:SLcd8r8sbuleZCiSjaSdy/policy/vehicle-risk-units/cc:SqAKMwtpWvY7Gq2Oytauw",
-                    "methods": [
-                        "get"
-                    ]
-                }
-            }
-        }
-    ],
-    "links": {
-        "first": {
-            "href": "/claim/v1/claims/cc:SLcd8r8sbuleZCiSjaSdy/policy/vehicle-risk-units",
-            "methods": [
-                "get"
-            ]
-        },
-        "self": {
-            "href": "/claim/v1/claims/cc:SLcd8r8sbuleZCiSjaSdy/policy/vehicle-risk-units",
-            "methods": [
-                "get"
-            ]
-        }
-    }
-}
+Policyholder_MCP
+cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP
+source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
+python3 main.py
 
-so as you can see we need this vehicle id from this above response and below is the update claims api 
+Policyholder_orchestrator
+cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/FNOLOrchestrator
+source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
+python3 server.py
 
-post
-https://cc-sandbox-gwcpdev.hexaware.zeta1-andromeda.guidewire.net/rest/claim/v1/claims/{{claimId}}
-below is the request body
-{
-  "data": {
-    "attributes": {
-      "lossCause": {
-        "code": "vehcollision"
-      },
-      "lossLocation": {
-        "addressLine1": "503 2nd Ave.",
-        "city": "San Diego",
-        "country": "US",
-        "postalCode": "92101",
-        "state": {
-          "code": "CA"
-        }
-      }
-    }
-  },
-  "included": {
-    "VehicleIncident": [
-      {
-        "attributes": {
-          "collision": true,
-          "damageDescription": "Insured vehicle collided with another vehicle at an intersection, causing damage to the front bumper.",
-          "lossParty": {
-            "code": "insured"
-          },
-          "vehicle": {
-            "id": "cc:S3dhYjG8vlCJuwDX9DX17" <here we are supposed to provide that vehicle id that we got from above response is that clear?>
-          }
-        },
-        "method": "post",
-        "uri": "/claim/v1/claims/{{claimId}}/vehicle-incidents"
-      }
-    ]
-  }
-}
+Adjuster_MCP
+cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP
+source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
+uvicorn main:app --host 0.0.0.0 --port 8900
 
-so in the UI you already know right what all fields we capture in policyholder persona and save it in our database tables as i provided you the excel ,
-we want those fields to be fed here in the update claims api request body dynamically as these are the
-Allowed Loss Cause codes for Personal Auto
-animal
-leftcollision
-bikecollision
-fixedobjcoll
-vehcollision
-otherobjcoll
-pedcollision
-trainbuscoll
-loadingdamage
-FallingObject
-fire
-glassbreakage
-vandalism
-rearend
-riotandcivil
-rollover
-theftparts
-theftentire
-animalcollision
-firedamage
+Adjuster_orchestrator
+cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/AdjusterAgents/AdjusterOrchestrator
+source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
+python3 server.py
 
-after this i will work on the database table popualtion of the queries that you gave are you clear now?
+ClaimAnalyst_MCP
+cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/ClaimAnalystAgents/MCP
+source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
+uvicorn main:app --host 0.0.0.0 --port 8950
+
+UI
+cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/claims-solution-integration
+PORT=5000 ADJUSTER_MCP_URL=http://localhost:8900 CLAIM_ANALYST_MCP_URL=http://localhost:8950 POLICYHOLDER_MCP_URL=http://localhost:7720 node_modules/.bin/vite --config vite.config.ts
+
+SIU MCP
+cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/SIUAgents/MCP
+source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
+python3 main.py
+
+VedorMCP
+cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/VendorManagerAgents/MCP
+source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
+python3 main.py
