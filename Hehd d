@@ -1,40 +1,345 @@
-for p in 5000 7720 7730 8900 8920 8950 9000 9020 9100 9120; do fuser -k $p/tcp 2>/dev/null; done
+response 1
+{
+    "data": {
+        "attributes": {
+            "accountNumber": "Account 1",
+            "agent": {
+                "displayName": "Karen Egertson",
+                "id": "cc:SwOZs32UrPzNlp9smlTfz",
+                "type": "ClaimContact",
+                "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SwOZs32UrPzNlp9smlTfz"
+            },
+            "cancellationDate": "2026-11-06T08:56:55.604Z",
+            "currency": {
+                "code": "eur",
+                "name": "EUR"
+            },
+            "effectiveDate": "2026-08-05T04:00:00.000Z",
+            "expirationDate": "2027-08-04T04:00:00.000Z",
+            "id": "cc:SAZWVmfKlLQ-5JEZwfD7B",
+            "insured": {
+                "displayName": "Robert Farley",
+                "id": "cc:SdUC45A0XAZFEW-HRwJxw",
+                "type": "ClaimContact",
+                "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SdUC45A0XAZFEW-HRwJxw"
+            },
+            "originalEffectiveDate": "2017-11-24T05:00:00.000Z",
+            "policyNumber": "54-586734",
+            "policyType": {
+                "code": "PersonalAuto",
+                "name": "Personal Auto"
+            },
+            "producerCode": "1793955415923",
+            "producerCodeOfService": "1793955415923",
+            "status": {
+                "code": "inforce",
+                "name": "In force"
+            },
+            "underwritingCo": {
+                "code": "parent",
+                "name": "Acme Insurance Parent Co."
+            },
+            "underwritingGroup": {
+                "code": "acme_auto",
+                "name": "Acme Auto"
+            },
+            "verifiedPolicy": true
+        },
+        "checksum": "0",
+        "links": {
+            "coverages": {
+                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/coverages",
+                "methods": [
+                    "get"
+                ]
+            },
+            "endorsements": {
+                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/endorsements",
+                "methods": [
+                    "get"
+                ]
+            },
+            "location-based-risk-units": {
+                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/location-based-risk-units",
+                "methods": [
+                    "get"
+                ]
+            },
+            "locations": {
+                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/locations",
+                "methods": [
+                    "get"
+                ]
+            },
+            "self": {
+                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy",
+                "methods": [
+                    "get"
+                ]
+            },
+            "trip-risk-units": {
+                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/trip-risk-units",
+                "methods": [
+                    "get"
+                ]
+            },
+            "vehicle-risk-units": {
+                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/vehicle-risk-units",
+                "methods": [
+                    "get"
+                ]
+            }
+        }
+    }
+}
 
-Policyholder_MCP
-cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/MCP
-source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
-python3 main.py
 
-Policyholder_orchestrator
-cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/PolicyholderAgents/FNOLOrchestrator
-source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
-python3 server.py
 
-Adjuster_MCP
-cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/AdjusterAgents/MCP
-source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
-uvicorn main:app --host 0.0.0.0 --port 8900
 
-Adjuster_orchestrator
-cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/AdjusterAgents/AdjusterOrchestrator
-source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
-python3 server.py
+response 2
+{
+    "count": 3,
+    "data": [
+        {
+            "attributes": {
+                "authorizationID": "Skq5Fx9bMj3HkDDPIZuUX",
+                "cellPhone": {
+                    "countryCode": {
+                        "code": "US",
+                        "name": "United States (1)"
+                    },
+                    "displayName": "650-333-3333",
+                    "number": "6503333333"
+                },
+                "contactProhibited": false,
+                "contactSubtype": "Person",
+                "displayName": "Karen Egertson",
+                "emailAddress1": "0000@guidewire.com",
+                "emailAddress2": "0000@hotmail.com",
+                "firstName": "Karen",
+                "id": "cc:SwOZs32UrPzNlp9smlTfz",
+                "lastName": "Egertson",
+                "primaryPhone": "213-457-6378",
+                "primaryPhoneType": {
+                    "code": "work",
+                    "name": "Work"
+                },
+                "roles": [
+                    {
+                        "active": true,
+                        "relatedTo": {
+                            "displayName": "54-586734",
+                            "id": "cc:SAZWVmfKlLQ-5JEZwfD7B",
+                            "type": "Policy",
+                            "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy"
+                        },
+                        "role": {
+                            "code": "agent",
+                            "name": "Agent"
+                        }
+                    }
+                ],
+                "workPhone": {
+                    "displayName": "213-457-6378",
+                    "number": "2134576378"
+                }
+            },
+            "checksum": "42f7b2af65b3292b75ae8c7802e0e49a",
+            "links": {
+                "self": {
+                    "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SwOZs32UrPzNlp9smlTfz",
+                    "methods": [
+                        "delete",
+                        "get",
+                        "patch"
+                    ]
+                }
+            }
+        },
+        {
+            "attributes": {
+                "authorizationID": "S6TB3xQpbXAA4SPBHUGmQ",
+                "cellPhone": {
+                    "countryCode": {
+                        "code": "US",
+                        "name": "United States (1)"
+                    },
+                    "displayName": "650-333-3333",
+                    "number": "6503333333"
+                },
+                "contactProhibited": false,
+                "contactSubtype": "Person",
+                "displayName": "Robert Farley",
+                "emailAddress1": "0000@guidewire.com",
+                "emailAddress2": "0000@hotmail.com",
+                "firstName": "Robert",
+                "id": "cc:SdUC45A0XAZFEW-HRwJxw",
+                "lastName": "Farley",
+                "primaryPhone": "619-275-2346",
+                "primaryPhoneType": {
+                    "code": "work",
+                    "name": "Work"
+                },
+                "roles": [
+                    {
+                        "active": true,
+                        "relatedTo": {
+                            "displayName": "54-586734",
+                            "id": "cc:SAZWVmfKlLQ-5JEZwfD7B",
+                            "type": "Policy",
+                            "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy"
+                        },
+                        "role": {
+                            "code": "insured",
+                            "name": "Insured"
+                        }
+                    }
+                ],
+                "workPhone": {
+                    "displayName": "619-275-2346",
+                    "number": "6192752346"
+                }
+            },
+            "checksum": "a9bbcb3311ae4923df0f74e104eeb0c8",
+            "links": {
+                "self": {
+                    "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SdUC45A0XAZFEW-HRwJxw",
+                    "methods": [
+                        "delete",
+                        "get",
+                        "patch"
+                    ]
+                }
+            }
+        },
+        {
+            "attributes": {
+                "authorizationID": "S16ueZd3-iZ-yp83jTpib",
+                "contactProhibited": false,
+                "contactSubtype": "Person",
+                "displayName": "Robert Farley",
+                "firstName": "Robert",
+                "id": "cc:SIkWTweE3IxT_cgdoUil1",
+                "lastName": "Farley",
+                "roles": [
+                    {
+                        "active": true,
+                        "relatedTo": {
+                            "displayName": "000-00-000478",
+                            "id": "cc:SbOzEIZYRgd9D7vnZQEi0",
+                            "type": "Claim",
+                            "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0"
+                        },
+                        "role": {
+                            "code": "reporter",
+                            "name": "Reporter"
+                        }
+                    }
+                ]
+            },
+            "checksum": "d7d7c1f495e9e26ad2e499429c46c997",
+            "links": {
+                "self": {
+                    "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SIkWTweE3IxT_cgdoUil1",
+                    "methods": [
+                        "delete",
+                        "get",
+                        "patch"
+                    ]
+                }
+            }
+        }
+    ],
+    "links": {
+        "first": {
+            "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts",
+            "methods": [
+                "get"
+            ]
+        },
+        "self": {
+            "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts",
+            "methods": [
+                "get"
+            ]
+        }
+    }
+}
 
-ClaimAnalyst_MCP
-cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/ClaimAnalystAgents/MCP
-source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
-uvicorn main:app --host 0.0.0.0 --port 8950
 
-UI
-cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/claims-solution-integration
-PORT=5000 ADJUSTER_MCP_URL=http://localhost:8900 CLAIM_ANALYST_MCP_URL=http://localhost:8950 POLICYHOLDER_MCP_URL=http://localhost:7720 node_modules/.bin/vite --config vite.config.ts
 
-SIU MCP
-cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/SIUAgents/MCP
-source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
-python3 main.py
-
-VedorMCP
-cd ~/Ramakrishna/claims-SLM-Finetune_full/AgentVerse_Claims_motor/Jarvis_claims_agents_v3_copy_new/VendorManagerAgents/MCP
-source ~/Ramakrishna/claims-SLM-Finetune_full/slm-env/bin/activate
-python3 main.py
+response 3
+{
+    "data": {
+        "attributes": {
+            "authorizationID": "Skq5Fx9bMj3HkDDPIZuUX",
+            "cellPhone": {
+                "countryCode": {
+                    "code": "US",
+                    "name": "United States (1)"
+                },
+                "displayName": "650-333-3333",
+                "number": "6503333333"
+            },
+            "contactProhibited": false,
+            "contactSubtype": "Person",
+            "displayName": "Karen Egertson",
+            "emailAddress1": "0000@guidewire.com",
+            "emailAddress2": "0000@hotmail.com",
+            "firstName": "Karen",
+            "id": "cc:SwOZs32UrPzNlp9smlTfz",
+            "lastName": "Egertson",
+            "primaryAddress": {
+                "addressLine1": "908 Angels Landing Rd.",
+                "addressType": {
+                    "code": "home",
+                    "name": "Home"
+                },
+                "city": "Anaheim",
+                "country": "US",
+                "displayName": "908 Angels Landing Rd., Anaheim, CA 91352",
+                "id": "cc:SmAyryJQA095An9n1vNTy",
+                "postalCode": "91352",
+                "state": {
+                    "code": "CA",
+                    "name": "California"
+                }
+            },
+            "primaryPhone": "213-457-6378",
+            "primaryPhoneType": {
+                "code": "work",
+                "name": "Work"
+            },
+            "roles": [
+                {
+                    "active": true,
+                    "relatedTo": {
+                        "displayName": "54-586734",
+                        "id": "cc:SAZWVmfKlLQ-5JEZwfD7B",
+                        "type": "Policy",
+                        "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy"
+                    },
+                    "role": {
+                        "code": "agent",
+                        "name": "Agent"
+                    }
+                }
+            ],
+            "workPhone": {
+                "displayName": "213-457-6378",
+                "number": "2134576378"
+            }
+        },
+        "checksum": "42f7b2af65b3292b75ae8c7802e0e49a",
+        "links": {
+            "self": {
+                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SwOZs32UrPzNlp9smlTfz",
+                "methods": [
+                    "delete",
+                    "get",
+                    "patch"
+                ]
+            }
+        }
+    }
+}
