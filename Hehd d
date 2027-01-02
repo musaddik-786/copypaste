@@ -1,343 +1,384 @@
-response 1
+this is the response of submit claim and i hope you know this is the claim number we store in our table from now on so that we can show in on the UI just as we aredoing in the homeowners solution
 {
     "data": {
         "attributes": {
-            "accountNumber": "Account 1",
-            "agent": {
-                "displayName": "Karen Egertson",
-                "id": "cc:SwOZs32UrPzNlp9smlTfz",
-                "type": "ClaimContact",
-                "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SwOZs32UrPzNlp9smlTfz"
+            "allValidationLevelsReached": [
+                {
+                    "code": "payment",
+                    "name": "Ability to pay"
+                },
+                {
+                    "code": "external",
+                    "name": "Send to external system"
+                },
+                {
+                    "code": "iso",
+                    "name": "Valid for ISO"
+                },
+                {
+                    "code": "newloss",
+                    "name": "New loss completion"
+                },
+                {
+                    "code": "loadsave",
+                    "name": "Load and save"
+                }
+            ],
+            "assignedByUser": {
+                "displayName": "Super User",
+                "id": "default_data:1",
+                "type": "User",
+                "uri": "/admin/v1/users/default_data:1"
             },
-            "cancellationDate": "2026-11-06T08:56:55.604Z",
-            "currency": {
-                "code": "eur",
-                "name": "EUR"
+            "assignedGroup": {
+                "displayName": "Auto1 - TeamC",
+                "id": "demo_sample:33",
+                "type": "Group",
+                "uri": "/admin/v1/groups/demo_sample:33"
             },
-            "effectiveDate": "2026-08-05T04:00:00.000Z",
-            "expirationDate": "2027-08-04T04:00:00.000Z",
-            "id": "cc:SAZWVmfKlLQ-5JEZwfD7B",
+            "assignedUser": {
+                "displayName": "Claims Autopilot",
+                "id": "claims_autopilot:1",
+                "type": "User",
+                "uri": "/admin/v1/users/claims_autopilot:1"
+            },
+            "assignmentStatus": {
+                "code": "assigned",
+                "name": "Assigned"
+            },
+            "claimNumber": "000-00-000487",
+            "description": "Insured Auto Accident",
+            "flagged": {
+                "code": "neverflagged",
+                "name": "Never flagged"
+            },
+            "howReported": {
+                "code": "phone",
+                "name": "Phone"
+            },
+            "id": "cc:Sovov59a1vB8U75aTEZA4",
             "insured": {
                 "displayName": "Robert Farley",
-                "id": "cc:SdUC45A0XAZFEW-HRwJxw",
+                "id": "cc:S5inwNttfBD_LvnM5ae3U",
                 "type": "ClaimContact",
-                "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SdUC45A0XAZFEW-HRwJxw"
+                "uri": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/contacts/cc:S5inwNttfBD_LvnM5ae3U"
             },
-            "originalEffectiveDate": "2017-11-24T05:00:00.000Z",
-            "policyNumber": "54-586734",
-            "policyType": {
-                "code": "PersonalAuto",
-                "name": "Personal Auto"
+            "jurisdiction": {
+                "code": "CA",
+                "name": "California"
             },
-            "producerCode": "1793955415923",
-            "producerCodeOfService": "1793955415923",
-            "status": {
-                "code": "inforce",
-                "name": "In force"
+            "lobCode": {
+                "code": "PersonalAutoLine",
+                "name": "Personal Auto Line"
             },
-            "underwritingCo": {
-                "code": "parent",
-                "name": "Acme Insurance Parent Co."
+            "lossCause": {
+                "code": "vehcollision",
+                "name": "Collision with motor vehicle"
             },
-            "underwritingGroup": {
-                "code": "acme_auto",
-                "name": "Acme Auto"
-            },
-            "verifiedPolicy": true
-        },
-        "checksum": "0",
-        "links": {
-            "coverages": {
-                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/coverages",
-                "methods": [
-                    "get"
-                ]
-            },
-            "endorsements": {
-                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/endorsements",
-                "methods": [
-                    "get"
-                ]
-            },
-            "location-based-risk-units": {
-                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/location-based-risk-units",
-                "methods": [
-                    "get"
-                ]
-            },
-            "locations": {
-                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/locations",
-                "methods": [
-                    "get"
-                ]
-            },
-            "self": {
-                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy",
-                "methods": [
-                    "get"
-                ]
-            },
-            "trip-risk-units": {
-                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/trip-risk-units",
-                "methods": [
-                    "get"
-                ]
-            },
-            "vehicle-risk-units": {
-                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy/vehicle-risk-units",
-                "methods": [
-                    "get"
-                ]
-            }
-        }
-    }
-}
-
-
-
-
-response 2
-{
-    "count": 3,
-    "data": [
-        {
-            "attributes": {
-                "authorizationID": "Skq5Fx9bMj3HkDDPIZuUX",
-                "cellPhone": {
-                    "countryCode": {
-                        "code": "US",
-                        "name": "United States (1)"
-                    },
-                    "displayName": "650-333-3333",
-                    "number": "6503333333"
-                },
-                "contactProhibited": false,
-                "contactSubtype": "Person",
-                "displayName": "Karen Egertson",
-                "emailAddress1": "0000@guidewire.com",
-                "emailAddress2": "0000@hotmail.com",
-                "firstName": "Karen",
-                "id": "cc:SwOZs32UrPzNlp9smlTfz",
-                "lastName": "Egertson",
-                "primaryPhone": "213-457-6378",
-                "primaryPhoneType": {
-                    "code": "work",
-                    "name": "Work"
-                },
-                "roles": [
-                    {
-                        "active": true,
-                        "relatedTo": {
-                            "displayName": "54-586734",
-                            "id": "cc:SAZWVmfKlLQ-5JEZwfD7B",
-                            "type": "Policy",
-                            "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy"
-                        },
-                        "role": {
-                            "code": "agent",
-                            "name": "Agent"
-                        }
-                    }
-                ],
-                "workPhone": {
-                    "displayName": "213-457-6378",
-                    "number": "2134576378"
-                }
-            },
-            "checksum": "42f7b2af65b3292b75ae8c7802e0e49a",
-            "links": {
-                "self": {
-                    "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SwOZs32UrPzNlp9smlTfz",
-                    "methods": [
-                        "delete",
-                        "get",
-                        "patch"
-                    ]
-                }
-            }
-        },
-        {
-            "attributes": {
-                "authorizationID": "S6TB3xQpbXAA4SPBHUGmQ",
-                "cellPhone": {
-                    "countryCode": {
-                        "code": "US",
-                        "name": "United States (1)"
-                    },
-                    "displayName": "650-333-3333",
-                    "number": "6503333333"
-                },
-                "contactProhibited": false,
-                "contactSubtype": "Person",
-                "displayName": "Robert Farley",
-                "emailAddress1": "0000@guidewire.com",
-                "emailAddress2": "0000@hotmail.com",
-                "firstName": "Robert",
-                "id": "cc:SdUC45A0XAZFEW-HRwJxw",
-                "lastName": "Farley",
-                "primaryPhone": "619-275-2346",
-                "primaryPhoneType": {
-                    "code": "work",
-                    "name": "Work"
-                },
-                "roles": [
-                    {
-                        "active": true,
-                        "relatedTo": {
-                            "displayName": "54-586734",
-                            "id": "cc:SAZWVmfKlLQ-5JEZwfD7B",
-                            "type": "Policy",
-                            "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy"
-                        },
-                        "role": {
-                            "code": "insured",
-                            "name": "Insured"
-                        }
-                    }
-                ],
-                "workPhone": {
-                    "displayName": "619-275-2346",
-                    "number": "6192752346"
-                }
-            },
-            "checksum": "a9bbcb3311ae4923df0f74e104eeb0c8",
-            "links": {
-                "self": {
-                    "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SdUC45A0XAZFEW-HRwJxw",
-                    "methods": [
-                        "delete",
-                        "get",
-                        "patch"
-                    ]
-                }
-            }
-        },
-        {
-            "attributes": {
-                "authorizationID": "S16ueZd3-iZ-yp83jTpib",
-                "contactProhibited": false,
-                "contactSubtype": "Person",
-                "displayName": "Robert Farley",
-                "firstName": "Robert",
-                "id": "cc:SIkWTweE3IxT_cgdoUil1",
-                "lastName": "Farley",
-                "roles": [
-                    {
-                        "active": true,
-                        "relatedTo": {
-                            "displayName": "000-00-000478",
-                            "id": "cc:SbOzEIZYRgd9D7vnZQEi0",
-                            "type": "Claim",
-                            "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0"
-                        },
-                        "role": {
-                            "code": "reporter",
-                            "name": "Reporter"
-                        }
-                    }
-                ]
-            },
-            "checksum": "d7d7c1f495e9e26ad2e499429c46c997",
-            "links": {
-                "self": {
-                    "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SIkWTweE3IxT_cgdoUil1",
-                    "methods": [
-                        "delete",
-                        "get",
-                        "patch"
-                    ]
-                }
-            }
-        }
-    ],
-    "links": {
-        "first": {
-            "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts",
-            "methods": [
-                "get"
-            ]
-        },
-        "self": {
-            "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts",
-            "methods": [
-                "get"
-            ]
-        }
-    }
-}
-
-
-
-response 3
-{
-    "data": {
-        "attributes": {
-            "authorizationID": "Skq5Fx9bMj3HkDDPIZuUX",
-            "cellPhone": {
-                "countryCode": {
-                    "code": "US",
-                    "name": "United States (1)"
-                },
-                "displayName": "650-333-3333",
-                "number": "6503333333"
-            },
-            "contactProhibited": false,
-            "contactSubtype": "Person",
-            "displayName": "Karen Egertson",
-            "emailAddress1": "0000@guidewire.com",
-            "emailAddress2": "0000@hotmail.com",
-            "firstName": "Karen",
-            "id": "cc:SwOZs32UrPzNlp9smlTfz",
-            "lastName": "Egertson",
-            "primaryAddress": {
-                "addressLine1": "908 Angels Landing Rd.",
-                "addressType": {
-                    "code": "home",
-                    "name": "Home"
-                },
-                "city": "Anaheim",
+            "lossDate": "2026-12-10T00:00:00.000Z",
+            "lossLocation": {
+                "addressLine1": "503 2nd Ave.",
+                "city": "San Diego",
                 "country": "US",
-                "displayName": "908 Angels Landing Rd., Anaheim, CA 91352",
-                "id": "cc:SmAyryJQA095An9n1vNTy",
-                "postalCode": "91352",
+                "displayName": "503 2nd Ave., San Diego, CA 92101",
+                "id": "cc:SY7DJ7Qewgj1oQGOhgnuE",
+                "policyAddress": false,
+                "postalCode": "92101",
                 "state": {
                     "code": "CA",
                     "name": "California"
                 }
             },
-            "primaryPhone": "213-457-6378",
-            "primaryPhoneType": {
-                "code": "work",
-                "name": "Work"
+            "lossType": {
+                "code": "AUTO",
+                "name": "Auto"
             },
-            "roles": [
+            "mainContactType": {
+                "code": "self",
+                "name": "Self/Insured"
+            },
+            "policyAddresses": [
                 {
-                    "active": true,
-                    "relatedTo": {
-                        "displayName": "54-586734",
-                        "id": "cc:SAZWVmfKlLQ-5JEZwfD7B",
-                        "type": "Policy",
-                        "uri": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/policy"
-                    },
-                    "role": {
-                        "code": "agent",
-                        "name": "Agent"
+                    "addressLine1": "503 2nd Ave.",
+                    "city": "San Diego",
+                    "country": "US",
+                    "displayName": "503 2nd Ave., San Diego, CA 92101",
+                    "id": "cc:S1JvjCEbuZClGAV1NxtNJ",
+                    "policyAddress": true,
+                    "policyLabel": "Policy Contact Address (Insured)",
+                    "postalCode": "92101",
+                    "state": {
+                        "code": "CA",
+                        "name": "California"
                     }
                 }
             ],
-            "workPhone": {
-                "displayName": "213-457-6378",
-                "number": "2134576378"
+            "policyNumber": "54-586734",
+            "reportedByType": {
+                "code": "self",
+                "name": "Self/Insured"
+            },
+            "reportedDate": "2027-01-02T04:59:23.109Z",
+            "reporter": {
+                "displayName": "Robert Farley",
+                "id": "cc:SkV8gE_Jd58zyi05pn7nB",
+                "type": "ClaimContact",
+                "uri": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/contacts/cc:SkV8gE_Jd58zyi05pn7nB"
+            },
+            "segment": {
+                "code": "auto_low",
+                "name": "Auto - low complexity"
+            },
+            "state": {
+                "code": "open",
+                "name": "Open"
+            },
+            "strategy": {
+                "code": "unknown",
+                "name": "Unknown"
+            },
+            "validationLevel": {
+                "code": "payment",
+                "name": "Ability to pay"
             }
         },
-        "checksum": "42f7b2af65b3292b75ae8c7802e0e49a",
+        "checksum": "3d0f0a3e35d7d2ff2e6e8ea6913e875f",
         "links": {
-            "self": {
-                "href": "/claim/v1/claims/cc:SbOzEIZYRgd9D7vnZQEi0/contacts/cc:SwOZs32UrPzNlp9smlTfz",
+            "activities": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/activities",
                 "methods": [
-                    "delete",
+                    "get",
+                    "post"
+                ]
+            },
+            "activity-assignees": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/activity-assignees",
+                "methods": [
+                    "get"
+                ]
+            },
+            "activity-patterns": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/activity-patterns",
+                "methods": [
+                    "get"
+                ]
+            },
+            "assessment-summaries": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/assessment-summaries",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "assign": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/assign",
+                "methods": [
+                    "post"
+                ]
+            },
+            "check-sets": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/check-sets",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "checks": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/checks",
+                "methods": [
+                    "get"
+                ]
+            },
+            "close": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/close",
+                "methods": [
+                    "post"
+                ]
+            },
+            "contact-role-owners": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/contact-role-owners",
+                "methods": [
+                    "get"
+                ]
+            },
+            "contacts": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/contacts",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "documents": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/documents",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "exposures": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/exposures",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "financial-calculations": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/financial-calculations",
+                "methods": [
+                    "get"
+                ]
+            },
+            "fixed-property-incidents": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/fixed-property-incidents",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "general-incidents": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/general-incidents",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "history-events": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/history-events",
+                "methods": [
+                    "get"
+                ]
+            },
+            "injury-incidents": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/injury-incidents",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "intake-interactions": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/intake-interactions",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "matters": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/matters",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "medical-treatments": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/medical-treatments",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "notes": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/notes",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "payments": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/payments",
+                "methods": [
+                    "get"
+                ]
+            },
+            "policy": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/policy",
+                "methods": [
+                    "get"
+                ]
+            },
+            "property-incidents-ext": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/property-incidents-ext",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "recoveries": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/recoveries",
+                "methods": [
+                    "get"
+                ]
+            },
+            "recovery-reserve-sets": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/recovery-reserve-sets",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "recovery-reserves": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/recovery-reserves",
+                "methods": [
+                    "get"
+                ]
+            },
+            "recovery-sets": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/recovery-sets",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "related-objects": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/related-objects",
+                "methods": [
+                    "get"
+                ]
+            },
+            "reserve-sets": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/reserve-sets",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "reserves": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/reserves",
+                "methods": [
+                    "get"
+                ]
+            },
+            "self": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4",
+                "methods": [
                     "get",
                     "patch"
+                ]
+            },
+            "service-requests": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/service-requests",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "subrogation-summaries": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/subrogation-summaries",
+                "methods": [
+                    "get",
+                    "post"
+                ]
+            },
+            "validate": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/validate",
+                "methods": [
+                    "post"
+                ]
+            },
+            "vehicle-incidents": {
+                "href": "/claim/v1/claims/cc:Sovov59a1vB8U75aTEZA4/vehicle-incidents",
+                "methods": [
+                    "get",
+                    "post"
                 ]
             }
         }
